@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -106,17 +106,17 @@ namespace NINA.Plugin.SequencerPlus {
         public override bool ShouldTrigger(ISequenceItem previousItem, ISequenceItem nextItem) {
             if (InFlight) return false;
             SafetyMonitorInfo info = safetyMediator.GetInfo();
-            if (!info.IsSafe) return false;
-            if (TriggerRunner.Triggers.FirstOrDefault() == null) return false;
-            return TriggerRunner.Triggers.FirstOrDefault().ShouldTrigger(previousItem, nextItem);
+            if (info?.IsSafe != true) return false;
+            var trigger = TriggerRunner.Triggers.FirstOrDefault();
+            return trigger != null && trigger.Status != SequenceEntityStatus.DISABLED && trigger.ShouldTrigger(previousItem, nextItem);
         }
 
         public override bool ShouldTriggerAfter(ISequenceItem previousItem, ISequenceItem nextItem) {
             if (InFlight) return false;
             SafetyMonitorInfo info = safetyMediator.GetInfo();
-            if (!info.IsSafe) return false;
-            if (TriggerRunner.Triggers.FirstOrDefault() == null) return false;
-            return TriggerRunner.Triggers.FirstOrDefault().ShouldTriggerAfter(previousItem, nextItem);
+            if (info?.IsSafe != true) return false;
+            var trigger = TriggerRunner.Triggers.FirstOrDefault();
+            return trigger != null && trigger.Status != SequenceEntityStatus.DISABLED && trigger.ShouldTriggerAfter(previousItem, nextItem);
         }
 
         public override void AfterParentChanged() {

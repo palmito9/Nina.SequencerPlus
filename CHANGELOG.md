@@ -1,6 +1,23 @@
 ﻿# Sequencer+ — Changelog
 
-## 3.29.0.12 — 2026-05-10
+## 4.0.0.0 - 2026-08-05
+
+**N.I.N.A. 3.3 expression integration**
+
+- Raised the minimum N.I.N.A. version to 3.3.0.1053 and aligned all N.I.N.A. packages to that nightly build.
+- Moved retained Sequencer+ workflows to N.I.N.A.'s core expressions, expandable strings, annotation-driven generated expression properties and symbol broker.
+- Added automatic saved-sequence migration from superseded Sequencer+ entities to their core equivalents.
+- Kept DIY Trigger as a distinct Sequencer+ workflow, including both before-instruction and after-instruction trigger behavior.
+- Kept If/Then/Else, When, When Unsafe, Conditional Trigger, Once Safe, Safe Trigger, Smart Subframe Exposure, arrays, functions, messaging, Add Image Pattern and the dockable expression panel.
+- Removed the local expression engine, duplicate core entities and direct expression-parser dependencies.
+- Added regression tests for migration mappings, expression aliases, arrays, functions, conditional and trigger branches, serialization, conversion, symbols and runtime WPF templates.
+- Preserved apostrophes and escaped characters when string values pass through functions or array instructions.
+- Preserved the Sequencer+-specific `Altitude`, `DateTime`, conversion and array aggregation functions through the core function broker.
+- Consolidated local installation and GitHub release automation around `InstallPlugin=false`, Release test execution and net10 plugin-only packaging.
+
+---
+
+## 3.29.0.12 - 2026-05-10
 
 **Bug fixes**
 

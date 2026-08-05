@@ -5,6 +5,8 @@ VisualStudioVersion = 18.5.11723.231 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SequencerPlus", "SequencerPlus.csproj", "{31C7498E-558D-4B3D-82BC-0CDD9FD5C6B6}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SequencerPlus.Tests", "SequencerPlus.Tests\SequencerPlus.Tests.csproj", "{8C28C13F-0A48-4870-AB12-8A3A6AC8DF55}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{31C7498E-558D-4B3D-82BC-0CDD9FD5C6B6}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{31C7498E-558D-4B3D-82BC-0CDD9FD5C6B6}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{31C7498E-558D-4B3D-82BC-0CDD9FD5C6B6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8C28C13F-0A48-4870-AB12-8A3A6AC8DF55}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8C28C13F-0A48-4870-AB12-8A3A6AC8DF55}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8C28C13F-0A48-4870-AB12-8A3A6AC8DF55}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8C28C13F-0A48-4870-AB12-8A3A6AC8DF55}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

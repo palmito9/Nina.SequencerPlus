@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -116,14 +116,14 @@ namespace NINA.Plugin.SequencerPlus {
             AddItem(TriggerRunner, new StopGuiding(guiderMediator) { Name = "Stop Guiding", Icon = GuiderIcon }); ;
             AddItem(TriggerRunner, new PassMeridian(telescopeMediator, profileService) { Name = "Wait to Pass Meridian", Icon = MeridianFlipIcon });
             AddItem(TriggerRunner, new DoFlip(telescopeMediator, domeMediator, domeFollower) { Name = "Flip Scope", Icon = MeridianFlipIcon });
-            AddItem(TriggerRunner, new WaitForTimeSpan() { Name = "Settle (Wait for Time Span)", Icon = HourglassIcon, Time = 10 });
+            AddItem(TriggerRunner, new NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan() { Name = "Settle (Wait for Time Span)", Icon = HourglassIcon, Time = 10 });
             AddItem(TriggerRunner, new RunAutofocus(profileService, history, cameraMediator, filterWheelMediator, focuserMediator,
                 autoFocusVMFactory) { Name = "Run Autofocus", Icon = CameraIcon });
             NINA.Sequencer.SequenceItem.Platesolving.Center c = new(profileService, telescopeMediator, imagingMediator, filterWheelMediator, guiderMediator,
                 domeMediator, domeFollower, plateSolverFactory, windowServiceFactory) { Name = "Slew and center", Icon = PlatesolveIcon };
             AddItem(TriggerRunner, c);
             AddItem(TriggerRunner, new StartGuiding(guiderMediator) { Name = "Start Guiding", Icon = GuiderIcon });
-            AddItem(TriggerRunner, new WaitForTimeSpan() { Name = "Settle (Wait for Time Span)", Icon = HourglassIcon, Time = 5 });
+            AddItem(TriggerRunner, new NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan() { Name = "Settle (Wait for Time Span)", Icon = HourglassIcon, Time = 5 });
 
             PauseTimeBeforeMeridian = profileService.ActiveProfile.MeridianFlipSettings.PauseTimeBeforeMeridian;
             MaxMinutesAfterMeridian = profileService.ActiveProfile.MeridianFlipSettings.MaxMinutesAfterMeridian;

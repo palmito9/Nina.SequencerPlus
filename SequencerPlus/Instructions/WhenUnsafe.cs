@@ -1,4 +1,4 @@
-﻿#region "copyright"
+#region "copyright"
 
 /*
     Copyright © 2016 - 2023 Stefan Berg <isbeorn86+NINA@googlemail.com> and the N.I.N.A. contributors
@@ -23,6 +23,8 @@ using NINA.WPF.Base.Interfaces.Mediator;
 using NINA.Sequencer;
 using NINA.Core.Utility;
 using NINA.Sequencer.SequenceItem;
+using NINA.Sequencer.Logic;
+using CoreVariable = NINA.Sequencer.SequenceItem.Expressions.Variable;
 
 namespace NINA.Plugin.SequencerPlus {
 
@@ -82,11 +84,11 @@ namespace NINA.Plugin.SequencerPlus {
             WasSafe = safe;
             
             double safeValue = Double.NaN;
-            Symbol sym = Symbol.FindSymbol("SAFE", item.Parent);
-            if (sym != null && (sym is not SetVariable sv || sv.Executed)) {
+            UserSymbol sym = UserSymbol.FindSymbol("SAFE", item.Parent);
+            if (sym != null && (sym is not CoreVariable sv || sv.Executed)) {
                 // If "SAFE" is defined, and it's either not a Variable (i.e. a Constant) or it's an executed variable,
                 // SAFE is the value
-                Symbol.LogOnce("SAFE is defined with value: " + sym.Expr.Value);
+                UserSymbol.LogOnce("SAFE is defined with value: " + sym.Expr.Value);
                 SPLogger.Debug("SAFE is defined with value: " + sym.Expr.Value);
                 safeValue = sym.Expr.Value;
                 return (safeValue != 0);

@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using System.Runtime.InteropServices;
 
 [assembly: Guid("9bb66de3-b145-433c-b07b-1c432454817a")]
@@ -8,13 +8,13 @@ using System.Runtime.InteropServices;
 
 [assembly: AssemblyTitle("Sequencer+")]
 [assembly: AssemblyDescription("Advanced Sequencer on steroids.\n" +
-    "Adds variables, expressions, conditional logic, reusable functions, safety triggers, DIY Meridian Flip, and enhanced(+) versions of standard NINA instructions to the Advanced Sequencer.")]
+    "Adds conditional logic, reusable functions, arrays, safety workflows, DIY Trigger, DIY Meridian Flip, Smart Subframe Exposure, messaging and image-pattern tools using NINA's core expression system.")]
 
 [assembly: AssemblyCompany(" Carl Björk (Elveteek Sàrl)")]
 [assembly: AssemblyProduct("SequencerPlus")] 
 [assembly: AssemblyCopyright("Copyright © 2026 Elveteek Sàrl - Carl Björk")]
 
-[assembly: AssemblyMetadata("MinimumApplicationVersion", "3.3.0.0")]
+[assembly: AssemblyMetadata("MinimumApplicationVersion", "3.3.0.1053")]
 
 [assembly: AssemblyMetadata("License", "MPL-2.0")]
 [assembly: AssemblyMetadata("LicenseURL", "https://www.mozilla.org/en-US/MPL/2.0/")]
@@ -22,14 +22,14 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyMetadata("ChangelogURL", "https://github.com/palmito9/Nina.SequencerPlus/blob/main/CHANGELOG.md")]
 [assembly: AssemblyMetadata("Homepage", "https://elveteek.ch/nina-plugins/sequencer-plus")]
 
-[assembly: AssemblyMetadata("Tags", "Sequencer,Utility,Constants,Variables,Expressions,Safety,Interrupt,If,When")]
+[assembly: AssemblyMetadata("Tags", "Sequencer,Utility,Expressions,Functions,Arrays,Safety,DIYTrigger,Interrupt,If,When")]
 
 [assembly: AssemblyMetadata("FeaturedImageURL", "https://github.com/palmito9/Nina.SequencerPlus/blob/main/images/SequencerPlus_icon.png?raw=true")]
 [assembly: AssemblyMetadata("ScreenshotURL", "https://github.com/palmito9/Nina.SequencerPlus/blob/main/images/SequencerPlus_DIYMeridianFlip.png?raw=true")]
 [assembly: AssemblyMetadata("AltScreenshotURL", "https://github.com/palmito9/Nina.SequencerPlus/blob/main/images/SequencerPlus_WhenUnsafe.png?raw=true")]
 [assembly: AssemblyMetadata("LongDescription", @"## This plugin contains a variety of useful instructions that enhance the power of the Advanced Sequencer.  The set of these instructions is expected to increase over time; consider them 'utility' instructions.  Many of these instructions allow you to take arbitrary sets of actions when specific circumstances arise; you specify these actions by dragging instructions into place, just as you would to create any instruction set or template.
 
-## Among the more powerful Sequencer+ instructions are those related to Constants, Variables, and Expressions, and the Template by Reference instruction.
+## Sequencer+ uses NINA's built-in Expressions, scoped and global Variables, Expandable Strings and live symbols. It adds distinctive workflows including If/Then/Else, When, DIY Trigger, Functions, Arrays, Template by Reference and Smart Subframe Exposure.
 
 
 # Documentation draft for Sequencer+ is now available, check homepage.  This documentation is a work in progress, still many screenshots and details to be added, but it should give you a good idea of how to use the plugin and its various instructions.

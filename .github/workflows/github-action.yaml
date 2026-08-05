@@ -36,27 +36,18 @@ jobs:
           mkdir packages
           mkdir "packages/${{ env.PLUGIN_NAME }}"
 
-      - name: Build .NET Assemblies
+      - name: Build and test .NET assemblies
         run: |
-          dotnet restore
-          dotnet build "${{ env.PLUGIN_SLN_NAME }}.sln" -c Release -p:PostBuildEvent= -p:Version=${{ github.ref_name }}
+          dotnet restore "${{ env.PLUGIN_SLN_NAME }}.sln"
+          dotnet build "${{ env.PLUGIN_SLN_NAME }}.sln" -c Release --no-restore -p:InstallPlugin=false -p:Version=${{ github.ref_name }}
+          dotnet test "SequencerPlus.Tests/SequencerPlus.Tests.csproj" -c Release --no-build --no-restore -p:InstallPlugin=false
 
 
       # Add all necessary files that the plugin needs to the packages folder - basically all items that are normally in your post build event on your local builds
       - name: Prepare package
         run: |
-          Copy-Item "bin/Release/net8.0-windows8.0/${{ env.PLUGIN_DLL_NAME }}.dll" "packages/${{ env.PLUGIN_NAME }}/${{ env.PLUGIN_DLL_NAME }}.dll" -Force
-          Copy-Item "bin/Release/net8.0-windows8.0/${{ env.PLUGIN_DLL_NAME }}.pdb" "packages/${{ env.PLUGIN_NAME }}/${{ env.PLUGIN_DLL_NAME }}.pdb" -Force
-          Copy-Item "bin/Release/net8.0-windows8.0/NCalc.Sync.dll" "packages/${{ env.PLUGIN_NAME }}/NCalc.Sync.dll" -Force
-          Copy-Item "bin/Release/net8.0-windows8.0/NCalc.Core.dll" "packages/${{ env.PLUGIN_NAME }}/NCalc.Core.dll" -Force
-          Copy-Item "bin/Release/net8.0-windows8.0/Parlot.dll" "packages/${{ env.PLUGIN_NAME }}/Parlot.dll" -Force
-          Copy-Item "bin/Release/net8.0-windows8.0/ExtendedNumerics.BigDecimal.dll" "packages/${{ env.PLUGIN_NAME }}/ExtendedNumerics.BigDecimal.dll" -Force
-          Copy-Item "bin/Release/net8.0-windows8.0/Microsoft.Extensions.Logging.dll" "packages/${{ env.PLUGIN_NAME }}/Microsoft.Extensions.Logging.dll" -Force
-          Copy-Item "bin/Release/net8.0-windows8.0/Microsoft.Extensions.Logging.Abstractions.dll" "packages/${{ env.PLUGIN_NAME }}/Microsoft.Extensions.Logging.Abstractions.dll" -Force
-          Copy-Item "bin/Release/net8.0-windows8.0/Microsoft.Extensions.Logging.Configuration.dll" "packages/${{ env.PLUGIN_NAME }}/Microsoft.Extensions.Logging.Configuration.dll" -Force
-          Copy-Item "bin/Release/net8.0-windows8.0/Microsoft.Extensions.Logging.Console.dll" "packages/${{ env.PLUGIN_NAME }}/Microsoft.Extensions.Logging.Console.dll" -Force
-          Copy-Item "bin/Release/net8.0-windows8.0/Microsoft.Extensions.Logging.TraceSource.dll" "packages/${{ env.PLUGIN_NAME }}/Microsoft.Extensions.Logging.TraceSource.dll" -Force
-          Copy-Item "bin/Release/net8.0-windows8.0/Microsoft.Extensions.Options.dll" "packages/${{ env.PLUGIN_NAME }}/Microsoft.Extensions.Options.dll" -Force
+          Copy-Item "bin/Release/net10.0-windows/${{ env.PLUGIN_DLL_NAME }}.dll" "packages/${{ env.PLUGIN_NAME }}/${{ env.PLUGIN_DLL_NAME }}.dll" -Force
+          Copy-Item "bin/Release/net10.0-windows/${{ env.PLUGIN_DLL_NAME }}.pdb" "packages/${{ env.PLUGIN_NAME }}/${{ env.PLUGIN_DLL_NAME }}.pdb" -Force
           
       - name: Create Plugin archives and manifests
         run: |
@@ -139,8 +130,9 @@ jobs:
 
       - name: Create pull request
         shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.PAT }}
         run: |
-          echo "${{ secrets.PAT }}" | gh auth login --with-token
           gh pr create \
             --title "Add manifest for ${{ env.PLUGIN_NAME }} ${{ github.ref_name }}" \
             --body "Automatically generated manifest for release ${{ github.ref_name }}" \

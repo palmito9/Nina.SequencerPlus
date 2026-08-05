@@ -1,4 +1,4 @@
-﻿#region "copyright"
+#region "copyright"
 
 /*
     Copyright © 2016 - 2023 Stefan Berg <isbeorn86+NINA@googlemail.com> and the N.I.N.A. contributors
@@ -24,6 +24,9 @@ using System.Threading.Tasks;
 using NINA.Sequencer.SequenceItem;
 using NINA.Sequencer.Container;
 using NINA.Core.Utility;
+using NINA.Sequencer.Logic;
+using NINA.Plugin.SequencerPlus.Runtime;
+using NINA.Sequencer.Generators;
 
 namespace NINA.Plugin.SequencerPlus {
 
@@ -33,23 +36,18 @@ namespace NINA.Plugin.SequencerPlus {
     [ExportMetadata("Category", "Sequencer+ (Fun-ctions)")]
     [Export(typeof(ISequenceItem))]
     [JsonObject(MemberSerialization.OptIn)]
-    public class Return : SequenceItem, IValidatable {
+    [UsesExpressions]
+    public partial class Return : SequenceItem, IValidatable {
+        private readonly FunctionArgumentBinder argumentBinder = new FunctionArgumentBinder();
 
         [ImportingConstructor]
         public Return(IFocuserMediator focuserMediator) {
             this.focuserMediator = focuserMediator;
-            RExpr = new Expr(this);
+            ResultExpression.Type = "Any";
         }
 
         private Return(Return cloneMe) : this(cloneMe.focuserMediator) {
             CopyMetaData(cloneMe);
-            RExpr = new Expr(this, cloneMe.RExpr.Expression, "Integer");
-            RExpr.Default = 0;
-        }
-
-        public override object Clone() {
-            return new Return(this) {
-            };
         }
 
         public override void AfterParentChanged() {
@@ -57,8 +55,19 @@ namespace NINA.Plugin.SequencerPlus {
             Validate();
         }
 
+        [IsExpression]
+        public partial double Result { get; set; }
+
         [JsonProperty]
-        public Expr RExpr { get; set; }
+        [Obsolete("Use ResultExpression instead.")]
+        public Expression RExpr {
+            get => ResultExpression;
+            set {
+                ResultExpression.Definition = value?.Definition ?? string.Empty;
+                RaisePropertyChanged(nameof(RExpr));
+            }
+        }
+        public bool ShouldSerializeRExpr() => false;
 
 
         private IFocuserMediator focuserMediator;
@@ -68,9 +77,10 @@ namespace NINA.Plugin.SequencerPlus {
         public string RelativePositionExpr {
             get => null;
             set {
-                RExpr.Expression = value;
+                ResultExpression.Definition = value;
             }
         }
+        public bool ShouldSerializeRelativePositionExpr() => false;
 
         private IList<string> issues = new List<string>();
 
@@ -91,19 +101,13 @@ namespace NINA.Plugin.SequencerPlus {
                     foreach (var item in p.Items) {
                         p.Status = NINA.Core.Enum.SequenceEntityStatus.FINISHED;
                     }
-                    string resultName = c.ResultExpr.Expression;
+                    string resultName = c.ResultVariableExpression.Definition;
                     if (resultName == null || resultName.Length == 0) {
                         return Task.CompletedTask; // throw new SequenceEntityFailedException("There must be a result Variable specified in order to use the Return instruction");
                     }
-                    Symbol sym = Symbol.FindSymbol(resultName, tc);
-                    if (sym != null && sym is SetVariable sv) {
-                        RExpr.Evaluate();
-                        Logger.Warning("Call " + tc.Items[0].Name + " with Arg1 = " + c.Arg1Expr.ValueString + " is returning: " + RExpr.ValueString);
-                        sv.Definition = RExpr.Value.ToString();
-                        c.ResultExpr.Evaluate();
-                    } else {
-                        throw new SequenceEntityFailedException("Result Variable is not defined");
-                    }
+                    Logger.Warning("Call " + tc.Items[0].Name + " with Arg1 = " + c.Argument1Expression.ValueString + " is returning: " + ResultExpression.ValueString);
+                    argumentBinder.AssignResult(resultName, ResultExpression, tc);
+                    c.ResultVariableExpression.Evaluate();
                     return Task.CompletedTask;
                 }
                 p = p.Parent;
@@ -114,14 +118,14 @@ namespace NINA.Plugin.SequencerPlus {
         public bool Validate() {
             var i = new List<string>();
 
-            RExpr.Validate();
+            Expression.ValidateExpressions(i, ResultExpression);
             Issues = i;
             RaisePropertyChanged("Issues");
             return i.Count == 0;
         }
 
         public override string ToString() {
-            return $"Category: {Category}, Item: {nameof(Return)}, Result: {RExpr.Value}";
+            return $"Category: {Category}, Item: {nameof(Return)}, Result: {ResultExpression.Value}";
         }
     }
 }

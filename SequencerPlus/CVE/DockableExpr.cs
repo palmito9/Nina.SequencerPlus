@@ -1,7 +1,9 @@
-﻿using NINA.Equipment.Equipment.MyFilterWheel;
+using NINA.Equipment.Equipment.MyFilterWheel;
 using NINA.Profile;
 using NINA.Sequencer;
 using NINA.Sequencer.Container;
+using NINA.Sequencer.Logic;
+using NINA.Sequencer.SequenceItem.Expressions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,20 +11,20 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace NINA.Plugin.SequencerPlus {
-    public class DockableExpr : Expr {
+    public class DockableExpr : Expression {
 
-        public DockableExpr (string expression) : base(new SetVariable(), expression) {
-            SequenceEntity.AttachNewParent(PseudoRoot);
+        public DockableExpr(string expression, ISymbolBroker symbolBroker = null) : base(expression, PseudoRoot) {
+            SymbolBroker = symbolBroker;
         }
 
         public static SequenceRootContainer PseudoRoot = new SequenceRootContainer();
 
-        public override string Expression {
+        public string Expression {
             get {
-                return base.Expression;
+                return Definition;
             }
             set {
-                base.Expression = value;
+                Definition = value;
                 // Note it's changed; save the list, remove empty items...
                 if (value != null && value.Length == 0) {
                     // Remove it...
@@ -58,10 +60,10 @@ namespace NINA.Plugin.SequencerPlus {
 
                 ISequenceEntity runningItem = SequencerPlusPlugin.GetRunningItem();
                 if (runningItem != null) {
-                    SequenceEntity = runningItem;
+                    Context = runningItem;
                 }
 
-                Symbol s = Symbol.FindSymbol(Expression, SequenceEntity.Parent);
+                UserSymbol s = UserSymbol.FindSymbol(Expression, Context?.Parent);
                 return (s != null);
             }
             set { }
@@ -102,7 +104,7 @@ namespace NINA.Plugin.SequencerPlus {
             long start = DateTimeOffset.Now.ToUnixTimeSeconds() - ONE_YEAR;
             long end = start + (2 * ONE_YEAR);
             if (value > start && value < end) {
-                DateTime dt = ConvertFromUnixTimestamp(value).ToLocalTime();
+                DateTime dt = DateTimeOffset.FromUnixTimeSeconds(Convert.ToInt64(value)).LocalDateTime;
                 if (dt.Day == DateTime.Now.Day + 1) {
                     return dt.ToShortTimeString() + " tomorrow";
                 } else if (dt.Day == DateTime.Now.Day - 1) {

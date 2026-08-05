@@ -1,4 +1,4 @@
-﻿
+
 using Newtonsoft.Json;
 using NINA.Core.Model;
 using NINA.Sequencer.SequenceItem;
@@ -20,6 +20,10 @@ using NINA.Profile.Interfaces;
 using NINA.Sequencer.Serialization;
 using System.Runtime.Serialization;
 using System.Windows;
+using NINA.Sequencer.Logic;
+using Expression = NINA.Sequencer.Logic.Expression;
+using NINA.Plugin.SequencerPlus.Runtime;
+using NINA.Sequencer.Generators;
 
 namespace NINA.Plugin.SequencerPlus {
     [ExportMetadata("Name", "Call")]
@@ -28,7 +32,8 @@ namespace NINA.Plugin.SequencerPlus {
     [ExportMetadata("Category", "Sequencer+ (Fun-ctions)")]
     [Export(typeof(ISequenceItem))]
     [JsonObject(MemberSerialization.OptIn)]
-    public class Call : IfCommand, IValidatable {
+    [UsesExpressions]
+    public partial class Call : IfCommand, IValidatable {
 
         static protected ISequenceMediator sequenceMediator;
         static protected ISequenceNavigationVM sequenceNavigationVM;
@@ -38,6 +43,7 @@ namespace NINA.Plugin.SequencerPlus {
         private static IProfileService profileService;
         private static ISequencerFactory sequencerFactory;
         private static object TemplateLock = new object();  
+        private readonly FunctionArgumentBinder argumentBinder = new FunctionArgumentBinder();
 
         public static int instanceNumber = 0;
 
@@ -72,13 +78,12 @@ namespace NINA.Plugin.SequencerPlus {
                 }
             }
 
-            Arg1Expr = new Expr(this);
-            Arg2Expr = new Expr(this);
-            Arg3Expr = new Expr(this);
-            Arg4Expr = new Expr(this);
-            Arg5Expr = new Expr(this);
-            Arg6Expr = new Expr(this);
-            ResultExpr = new Expr(this);
+            Argument1Expression.Type = "Any";
+            Argument2Expression.Type = "Any";
+            Argument3Expression.Type = "Any";
+            Argument4Expression.Type = "Any";
+            Argument5Expression.Type = "Any";
+            Argument6Expression.Type = "Any";
         }
 
         [OnSerializing]
@@ -111,81 +116,63 @@ namespace NINA.Plugin.SequencerPlus {
                 } else {
                     Condition = (IfContainer)copyMe.Condition.Clone();
                 }
+                TemplateName = copyMe.TemplateName;
+                selectedTemplate = copyMe.selectedTemplate;
             }
         }
 
-        private Expr _Arg1Expr = null;
+        [IsExpression]
+        public partial double Argument1 { get; set; }
 
-        [JsonProperty]
-        public Expr Arg1Expr {
-            get => _Arg1Expr;
-            set {
-                _Arg1Expr = value;
-                RaisePropertyChanged();
-            }
-        }
+        [IsExpression]
+        public partial double Argument2 { get; set; }
 
-        private Expr _Arg2Expr = null;
+        [IsExpression]
+        public partial double Argument3 { get; set; }
 
-        [JsonProperty]
-        public Expr Arg2Expr {
-            get => _Arg2Expr;
-            set {
-                _Arg2Expr = value;
-                RaisePropertyChanged();
-            }
-        }
+        [IsExpression]
+        public partial double Argument4 { get; set; }
 
-        private Expr _Arg3Expr = null;
+        [IsExpression]
+        public partial double Argument5 { get; set; }
 
-        [JsonProperty]
-        public Expr Arg3Expr {
-            get => _Arg3Expr;
-            set {
-                _Arg3Expr = value;
-                RaisePropertyChanged();
-            }
-        }
-        private Expr _Arg4Expr = null;
+        [IsExpression]
+        public partial double Argument6 { get; set; }
 
-        [JsonProperty]
-        public Expr Arg4Expr {
-            get => _Arg4Expr;
-            set {
-                _Arg4Expr = value;
-                RaisePropertyChanged();
-            }
-        }
-        private Expr _Arg5Expr = null;
+        [IsExpression]
+        public partial string ResultVariable { get; set; }
 
-        [JsonProperty]
-        public Expr Arg5Expr {
-            get => _Arg5Expr;
-            set {
-                _Arg5Expr = value;
-                RaisePropertyChanged();
-            }
-        }
-        private Expr _Arg6Expr = null;
+        [JsonProperty, Obsolete("Use Argument1Expression instead.")]
+        public Expression Arg1Expr { get => Argument1Expression; set => CopyDefinition(value, Argument1Expression, nameof(Arg1Expr)); }
+        public bool ShouldSerializeArg1Expr() => false;
 
-        [JsonProperty]
-        public Expr Arg6Expr {
-            get => _Arg6Expr;
-            set {
-                _Arg6Expr = value;
-                RaisePropertyChanged();
-            }
-        }
+        [JsonProperty, Obsolete("Use Argument2Expression instead.")]
+        public Expression Arg2Expr { get => Argument2Expression; set => CopyDefinition(value, Argument2Expression, nameof(Arg2Expr)); }
+        public bool ShouldSerializeArg2Expr() => false;
 
-        private Expr _ResultExpr = null;
+        [JsonProperty, Obsolete("Use Argument3Expression instead.")]
+        public Expression Arg3Expr { get => Argument3Expression; set => CopyDefinition(value, Argument3Expression, nameof(Arg3Expr)); }
+        public bool ShouldSerializeArg3Expr() => false;
 
-        [JsonProperty]
-        public Expr ResultExpr {
-            get => _ResultExpr;
-            set {
-                _ResultExpr = value;
-                RaisePropertyChanged();
-            }
+        [JsonProperty, Obsolete("Use Argument4Expression instead.")]
+        public Expression Arg4Expr { get => Argument4Expression; set => CopyDefinition(value, Argument4Expression, nameof(Arg4Expr)); }
+        public bool ShouldSerializeArg4Expr() => false;
+
+        [JsonProperty, Obsolete("Use Argument5Expression instead.")]
+        public Expression Arg5Expr { get => Argument5Expression; set => CopyDefinition(value, Argument5Expression, nameof(Arg5Expr)); }
+        public bool ShouldSerializeArg5Expr() => false;
+
+        [JsonProperty, Obsolete("Use Argument6Expression instead.")]
+        public Expression Arg6Expr { get => Argument6Expression; set => CopyDefinition(value, Argument6Expression, nameof(Arg6Expr)); }
+        public bool ShouldSerializeArg6Expr() => false;
+
+        [JsonProperty, Obsolete("Use ResultVariableExpression instead.")]
+        public Expression ResultExpr { get => ResultVariableExpression; set => CopyDefinition(value, ResultVariableExpression, nameof(ResultExpr)); }
+        public bool ShouldSerializeResultExpr() => false;
+
+        private void CopyDefinition(Expression source, Expression target, string propertyName) {
+            target.Definition = source?.Definition ?? string.Empty;
+            RaisePropertyChanged(propertyName);
         }
 
         public int Id { get; set; }
@@ -254,30 +241,6 @@ namespace NINA.Plugin.SequencerPlus {
             }
         }
 
-        public override object Clone() {
-            Call clone = new Call(this);
-            clone.TemplateName = TemplateName;
- 
-            if (TemplateName != null && templateController != null) {
-                TemplatedSequenceContainer tc = FindTemplate(TemplateName);
-                if (tc != null) {
-                    SelectedTemplate = tc;
-                    TemplateName = tc.Container.Name;
-                    RaisePropertyChanged("TemplateNameIsTrue");
-                }
-            }
-
-            clone.Arg1Expr = new Expr(clone, this.Arg1Expr.Expression, "Any");
-            clone.Arg2Expr = new Expr(clone, this.Arg2Expr.Expression, "Any");
-            clone.Arg3Expr = new Expr(clone, this.Arg3Expr.Expression, "Any");
-            clone.Arg4Expr = new Expr(clone, this.Arg4Expr.Expression, "Any");
-            clone.Arg5Expr = new Expr(clone, this.Arg5Expr.Expression, "Any");
-            clone.Arg6Expr = new Expr(clone, this.Arg6Expr.Expression, "Any");
-            clone.ResultExpr = new Expr(clone, this.ResultExpr.Expression);
-
-            return clone;
-        }
-
         private Stack<string> cycleStack = new Stack<string>();
 
         private TemplatedSequenceContainer FindTemplate(string name) {
@@ -302,30 +265,22 @@ namespace NINA.Plugin.SequencerPlus {
             base.ResetProgress();
             //Instructions.Items.Clear();
             Instructions.IsExpanded = false;
-            if (Symbol.SymbolCache.TryGetValue(Parent, out var cached)) {
-                if (Arg1Expr.Expression.Length > 0) cached.TryRemove("Arg1", out _);
-                if (Arg2Expr.Expression.Length > 0) cached.TryRemove("Arg2", out _);
-                if (Arg3Expr.Expression.Length > 0) cached.TryRemove("Arg3", out _);
-                if (Arg4Expr.Expression.Length > 0) cached.TryRemove("Arg4", out _);
-                if (Arg5Expr.Expression.Length > 0) cached.TryRemove("Arg5", out _);
-                if (Arg6Expr.Expression.Length > 0) cached.TryRemove("Arg6", out _);
+            if (UserSymbol.SymbolCache.TryGetValue(Parent, out var cached)) {
+                if (Argument1Expression.Definition.Length > 0) cached.TryRemove("Arg1", out _);
+                if (Argument2Expression.Definition.Length > 0) cached.TryRemove("Arg2", out _);
+                if (Argument3Expression.Definition.Length > 0) cached.TryRemove("Arg3", out _);
+                if (Argument4Expression.Definition.Length > 0) cached.TryRemove("Arg4", out _);
+                if (Argument5Expression.Definition.Length > 0) cached.TryRemove("Arg5", out _);
+                if (Argument6Expression.Definition.Length > 0) cached.TryRemove("Arg6", out _);
             }
         }
 
         private static int CallID = 0;
 
-        private void AssignArgument (Expr expr, string name) {
-            expr.Refresh();
-            if (expr.Expression.StartsWith("_")) {
-                SetVariable.SetVariableReference(name, expr.Expression, Parent);
-                Logger.Info("Call by reference " + name + ", expression = " + expr.Expression.Substring(1));
-            } else if (expr.Value == double.NegativeInfinity) {
-                SetVariable.SetVariableReference(name, "@" + expr.StringValue, Parent);
-                Logger.Info("Call by reference " + name + ", expression = " + expr.StringValue);
-            } else if (!Double.IsNaN(expr.Value)) {
-                new SetVariable(name, expr.ValueString, Parent);
-                Logger.Info("Call by value " + name + ", expression = " + expr.Expression + " evaluated to " + expr.ValueString);
-            }
+        private void AssignArgument(Expression expr, string name) {
+            if (string.IsNullOrWhiteSpace(expr.Definition)) return;
+            argumentBinder.Bind(expr, name, Parent);
+            Logger.Info("Call argument " + name + ", expression = " + expr.Definition + " evaluated to " + expr.ValueString);
         }
 
         public async override Task Execute(IProgress<ApplicationStatus> progress, CancellationToken token) {
@@ -334,12 +289,12 @@ namespace NINA.Plugin.SequencerPlus {
                 throw new SequenceEntityFailedException("Selected Function/Template not found");
             }
 
-            AssignArgument(Arg1Expr, "Arg1");
-            AssignArgument(Arg2Expr, "Arg2");
-            AssignArgument(Arg3Expr, "Arg3");
-            AssignArgument(Arg4Expr, "Arg4");
-            AssignArgument(Arg5Expr, "Arg5");
-            AssignArgument(Arg6Expr, "Arg6");
+            AssignArgument(Argument1Expression, "Arg1");
+            AssignArgument(Argument2Expression, "Arg2");
+            AssignArgument(Argument3Expression, "Arg3");
+            AssignArgument(Argument4Expression, "Arg4");
+            AssignArgument(Argument5Expression, "Arg5");
+            AssignArgument(Argument6Expression, "Arg6");
 
             var templateName = tc.Container.Name;
             TemplatedSequenceContainer tsc = FindTemplate(templateName);
@@ -359,7 +314,7 @@ namespace NINA.Plugin.SequencerPlus {
             RaisePropertyChanged("IsExpanded");
 
             Logger.Info("Call, Execute " + clone.Name + ", Symbols:");
-            if (Symbol.SymbolCache.TryGetValue(Parent, out var symbols)) {
+            if (UserSymbol.SymbolCache.TryGetValue(Parent, out var symbols)) {
                 foreach (var symbol in symbols) {
                     Logger.Info(symbol.Value.ToString());
                 }
@@ -405,7 +360,7 @@ namespace NINA.Plugin.SequencerPlus {
                 }
             }
 
-            Expr.AddExprIssues(i, Arg1Expr, Arg2Expr, Arg3Expr, Arg4Expr, Arg5Expr, Arg6Expr, ResultExpr);
+            Expression.ValidateExpressions(i, Argument1Expression, Argument2Expression, Argument3Expression, Argument4Expression, Argument5Expression, Argument6Expression, ResultVariableExpression);
 
             Issues = i;
             return i.Count == 0;

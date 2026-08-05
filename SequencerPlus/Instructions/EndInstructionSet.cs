@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -18,6 +18,7 @@ using System.Reflection;
 using NINA.Core.Utility;
 using NINA.Sequencer.Container;
 using NINA.Core.Enum;
+using NINA.Sequencer.Logic;
 
 namespace NINA.Plugin.SequencerPlus {
     [ExportMetadata("Name", "End Instruction Set")]
@@ -122,7 +123,7 @@ namespace NINA.Plugin.SequencerPlus {
         public bool Validate() {
             var i = new List<string>();
 
-            if (Symbol.IsAttachedToRoot(this)) {
+            if (UserSymbol.IsAttachedToRoot(this)) {
                 if (InstructionSetName == null || InstructionSetName.Length == 0) {
                     InstructionSetName = InstructionSetNames[0];
                 } else if (FindInstructionSet() == null) {

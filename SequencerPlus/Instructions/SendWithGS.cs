@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using NINA.Core.Model;
 using NINA.Sequencer.SequenceItem;
 using System;
@@ -7,10 +7,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using NINA.Sequencer.DragDrop;
 using System.Windows.Input;
-using System.Text.RegularExpressions;
 using NINA.Core.Utility;
 using Serilog.Debugging;
 using Google.Protobuf.WellKnownTypes;
+using NINA.Sequencer.Logic;
 
 namespace NINA.Plugin.SequencerPlus {
     [ExportMetadata("Name", "Send via Ground Station")]
@@ -43,28 +43,10 @@ namespace NINA.Plugin.SequencerPlus {
         public ICommand DropIntoIfCommand { get; set; }
 
         public string ProcessedScript(string message) {
-            string value = message;
-            if (value != null) {
-                while (true) {
-                    string toReplace = Regex.Match(value, @"\{([^\}]+)\}").Groups[1].Value;
-                    if (toReplace == null) {
-                        Logger.Error("toReplace is null?");
-                        break;
-                    }
-                    if (toReplace.Length == 0) break;
-                    Expr ex = new Expr(this, toReplace, "Any");
-                    if (ex.Error != null) {
-                        Logger.Warning("Send via Ground Station, error processing script, " + ex.Error);
-                        value = value.Replace("{" + toReplace + "}", ex.Error);
-                    } else if (ex.StringValue != null) {
-                        value = value.Replace("{" + toReplace + "}", ex.StringValue);
-                    } else {
-                        value = value.Replace("{" + toReplace + "}", ex.ValueString);
-                    }
-                    Logger.Info("Replacing " + toReplace + " with " + ex.ValueString);
-                }
-            }
-            return value;
+            var expandable = new ExpandableString(message);
+            expandable.SetSymbolBroker(SymbolBroker);
+            expandable.SetParent(Parent);
+            return expandable.Expanded;
         }
 
 

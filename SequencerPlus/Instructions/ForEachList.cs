@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using NINA.Core.Model;
 using NINA.Sequencer.SequenceItem;
 using NINA.Sequencer.Validations;
@@ -157,8 +157,6 @@ namespace NINA.Plugin.SequencerPlus {
             return $"Category: {Category}, Item: {nameof(ForEachList)}, Variable: {Variable}, List Expression: {ListExpression}";
         }
 
-        public IList<string> Switches { get; set; } = null;
-
         protected bool IsAttachedToRoot() {
             ISequenceContainer p = Parent;
             while (p != null) {
@@ -190,9 +188,6 @@ namespace NINA.Plugin.SequencerPlus {
                     _ = v.Validate();
                 }
             }
-
-            Switches = Symbol.GetSwitches();
-            RaisePropertyChanged("Switches");
 
             Issues = i;
             RaisePropertyChanged("Issues");

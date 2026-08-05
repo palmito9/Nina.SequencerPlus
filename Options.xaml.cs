@@ -1,4 +1,4 @@
-﻿using NINA.Core.Utility;
+using NINA.Core.Utility;
 using NINA.Profile;
 using System;
 using System.Collections.Generic;
@@ -18,10 +18,6 @@ namespace NINA.Plugin.SequencerPlus {
 
         public Options() {
             InitializeComponent();
-        }
-
-        public void ShowConstants(object sender, ToolTipEventArgs e) {
-            Symbol.ShowSymbols(sender);
         }
 
     }

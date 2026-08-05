@@ -1,5 +1,6 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using NINA.Core.Model;
+using NINA.Core.Enum;
 using NINA.Core.Utility;
 using NINA.Sequencer.Container;
 using NINA.Sequencer.DragDrop;
@@ -104,6 +105,7 @@ namespace NINA.Plugin.SequencerPlus {
             if (InFlight) return false;
             if (TriggerRunner.Triggers.FirstOrDefault() == null) return false;
             var trigger = TriggerRunner.Triggers.FirstOrDefault();
+            if (trigger.Status == SequenceEntityStatus.DISABLED) return false;
             var result = trigger.ShouldTrigger(previousItem, nextItem);
             if (result) {
                 Logger.Info("DIY Trigger " + trigger.Name + " ShouldTrigger returning true");
@@ -115,6 +117,7 @@ namespace NINA.Plugin.SequencerPlus {
             if (InFlight) return false;
             if (TriggerRunner.Triggers.FirstOrDefault() == null) return false;
             var trigger = TriggerRunner.Triggers.FirstOrDefault();
+            if (trigger.Status == SequenceEntityStatus.DISABLED) return false;
             var result = trigger.ShouldTriggerAfter(previousItem, nextItem);
             if (result) {
                 Logger.Info("DIY Trigger " + trigger.Name + " ShouldTriggerAfter returning true");

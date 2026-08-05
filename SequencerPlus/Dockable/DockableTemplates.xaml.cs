@@ -1,7 +1,7 @@
-﻿using Accord.Math;
-using AvalonDock.Controls;
+using Accord.Math;
 using NINA.Core.Utility;
 using NINA.Core.Utility.Extensions;
+using NINA.Sequencer.Logic;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -19,7 +19,6 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
-using ToastNotifications.Utilities;
 
 
 namespace NINA.Plugin.SequencerPlus {
@@ -59,7 +58,7 @@ namespace NINA.Plugin.SequencerPlus {
 
         public void EditExpr(object sender, RoutedEventArgs e) {
             Grid fe = ((FrameworkElement)sender).Parent as Grid;
-            Expr expr = fe.DataContext as Expr;
+            DockableExpr expr = fe.DataContext as DockableExpr;
             if (expr == null) return;
 
             Popup popup = fe.FindName("popup") as Popup;
@@ -84,12 +83,12 @@ namespace NINA.Plugin.SequencerPlus {
                 }
                 Grid g = popup.Parent as Grid;
                 if (g == null) return;
-                Expr expr = g.DataContext as Expr;
+                DockableExpr expr = g.DataContext as DockableExpr;
                 if (expr == null) return;
                 string text = ((TextBox)sender).Text;
-                Symbol sym = Symbol.FindSymbol(expr.Expression, expr.SequenceEntity.Parent);
+                UserSymbol sym = UserSymbol.FindSymbol(expr.Expression, expr.Context?.Parent);
                 if (sym != null) {
-                    sym.Definition = text;
+                    sym.Expr.Definition = text;
                     sym.Expr.Evaluate();
                     Logger.Info("Setting " + expr.Expression + " to " + text + " in Sequencer+ Panel");
                 }
@@ -108,7 +107,7 @@ namespace NINA.Plugin.SequencerPlus {
                 }
             }
 
-            Expr target = ((FrameworkElement)sender).DataContext as Expr;
+            DockableExpr target = ((FrameworkElement)sender).DataContext as DockableExpr;
             ObservableCollection<DockableExpr> exprs = SequencerPlusPluginDockable.ExpressionList;
             if (target == null) return;
             int targetIndex = -1;

@@ -1,4 +1,4 @@
-﻿using NINA.Astrometry;
+using NINA.Astrometry;
 using NINA.Astrometry.Interfaces;
 using NINA.Core.Utility;
 using NINA.Equipment.Equipment.MyTelescope;
@@ -11,6 +11,7 @@ using NINA.Sequencer.Conditions;
 using NINA.Sequencer.Container;
 using NINA.Sequencer.SequenceItem;
 using NINA.Sequencer.Trigger;
+using NINA.Sequencer.Logic;
 using NINA.WPF.Base.Mediator;
 using NINA.WPF.Base.ViewModel;
 using Nito.Mvvm;
@@ -34,12 +35,15 @@ namespace NINA.Plugin.SequencerPlus {
     public class SequencerPlusPluginDockable : DockableVM {
 
         [ImportingConstructor]
-        public SequencerPlusPluginDockable(IProfileService profileService) : base(profileService) {
+        public SequencerPlusPluginDockable(IProfileService profileService, ISymbolBroker symbolBroker) : base(profileService) {
             Title = "Sequencer+ Panel";
+            this.symbolBroker = symbolBroker;
 
-            ExpressionString = Symbol.SequencerPlusPluginObject.DockableExprs;
+            ExpressionString = SequencerPlusPlugin.Instance?.DockableExprs ?? string.Empty;
             BuildExprList();
         }
+
+        private readonly ISymbolBroker symbolBroker;
 
         private static bool InhibitSave { get; set; } = false;
 
@@ -48,7 +52,7 @@ namespace NINA.Plugin.SequencerPlus {
         private void BuildExprList() {
             InhibitSave = true;
             if (Exp == null) {
-                Exp = new DockableExpr("foo");
+                Exp = new DockableExpr("foo", symbolBroker);
                 Exp.Evaluate();
             }
             try {
@@ -56,7 +60,7 @@ namespace NINA.Plugin.SequencerPlus {
                 foreach (string s in l) {
                     if (s.Length > 0) {
                         string[] parts = s.Split(EXPR_INTERNAL_DIVIDER);
-                        DockableExpr expr = new DockableExpr(parts[0]);
+                        DockableExpr expr = new DockableExpr(parts[0], symbolBroker);
 
                         // Update radio buttons!
                         if (parts.Length > 1) {
@@ -80,14 +84,14 @@ namespace NINA.Plugin.SequencerPlus {
                 runningItem = SequencerPlusPlugin.GetRunningItem();
             }
             foreach (DockableExpr e in ExpressionList) {
-                ISequenceEntity se = e.SequenceEntity;
+                ISequenceEntity se = e.Context;
                 if (runningItem != null) {
-                    e.SequenceEntity = runningItem;
+                    e.Context = runningItem;
                 }
 
                 e.Refresh();
                 if (runningItem != null) {
-                    e.SequenceEntity = se;
+                    e.Context = se;
                 }
             }
             return Task.CompletedTask;
@@ -110,7 +114,7 @@ namespace NINA.Plugin.SequencerPlus {
                 count++;
             }
             Logger.Info("SaveDockableExprs saving " + count + " Exprs");
-            Symbol.SequencerPlusPluginObject.DockableExprs = sb.ToString();
+            if (SequencerPlusPlugin.Instance != null) SequencerPlusPlugin.Instance.DockableExprs = sb.ToString();
         }
 
         public string ExpressionString { get; private set; }
@@ -127,7 +131,7 @@ namespace NINA.Plugin.SequencerPlus {
         public ICommand AddInstruction => addInstruction ??= new GalaSoft.MvvmLight.Command.RelayCommand(PerformAddInstruction);
 
         private void PerformAddInstruction() {
-            ExpressionList.Add(new DockableExpr("New"));
+            ExpressionList.Add(new DockableExpr("New", symbolBroker));
             SaveDockableExprs();
         }
     }

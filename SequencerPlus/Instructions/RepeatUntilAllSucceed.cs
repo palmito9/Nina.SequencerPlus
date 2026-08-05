@@ -1,4 +1,4 @@
-﻿
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,6 +29,9 @@ using System.Threading;
 using NINA.Core.Enum;
 using NINA.Sequencer.Validations;
 using System.Runtime.CompilerServices;
+using NINA.Sequencer.Logic;
+using NINA.Sequencer.Generators;
+using NINA.Sequencer.SequenceItem.Expressions;
 
 namespace NINA.Plugin.SequencerPlus {
 
@@ -38,7 +41,8 @@ namespace NINA.Plugin.SequencerPlus {
     [ExportMetadata("Category", "Sequencer+ (Misc)")]
     [Export(typeof(ISequenceItem))]
     [JsonObject(MemberSerialization.OptIn)]
-    public class RepeatUntilAllSucceed : IfCommand, IValidatable {
+    [UsesExpressions]
+    public partial class RepeatUntilAllSucceed : IfCommand, IValidatable {
 
         [ImportingConstructor]
         public RepeatUntilAllSucceed() : base() {
@@ -47,7 +51,6 @@ namespace NINA.Plugin.SequencerPlus {
             Instructions.PseudoParent = this;
             Instructions.Name = Name;
             Instructions.Icon = Icon;
-            WaitExpr = new Expr(this, "60");
            
         }
 
@@ -59,17 +62,22 @@ namespace NINA.Plugin.SequencerPlus {
                 Instructions.PseudoParent = this;
                 Instructions.Name = Name;
                 Instructions.Icon = Icon;
-                WaitExpr = new Expr(this, cloneMe.WaitExpr.Expression);
             }
         }
 
-        public override object Clone() {
-            return new RepeatUntilAllSucceed(this) {
-            };
-        }
+        [IsExpression(Default = 60, Range = [0, ExpressionRange.NO_MAXIMUM])]
+        public partial double WaitSeconds { get; set; }
 
         [JsonProperty]
-        public Expr WaitExpr { get; set; }
+        [Obsolete("Use WaitSecondsExpression instead.")]
+        public Expression WaitExpr {
+            get => WaitSecondsExpression;
+            set {
+                WaitSecondsExpression.Definition = value?.Definition ?? string.Empty;
+                RaisePropertyChanged(nameof(WaitExpr));
+            }
+        }
+        public bool ShouldSerializeWaitExpr() => false;
 
         public override void ResetProgress() {
             Status = NINA.Core.Enum.SequenceEntityStatus.CREATED;
@@ -134,8 +142,9 @@ namespace NINA.Plugin.SequencerPlus {
                     break;
                 }
 
-                if (WaitExpr.Value > 0) {
-                    await NINA.Core.Utility.CoreUtil.Wait(TimeSpan.FromSeconds(WaitExpr.Value), true, token, progress, failedItem.Name + " instruction failed; waiting to repeat");
+                WaitSecondsExpression.Evaluate();
+                if (WaitSeconds > 0) {
+                    await NINA.Core.Utility.CoreUtil.Wait(TimeSpan.FromSeconds(WaitSeconds), true, token, progress, failedItem.Name + " instruction failed; waiting to repeat");
                 }
             }
             Logger.Info("RetryUntilAllSucceed finished after " + attempts + " attempt" + (attempts == 1 ? "." : "s."));
@@ -156,12 +165,12 @@ namespace NINA.Plugin.SequencerPlus {
 
             var i = new List<string>();
 
-            string val = ValidateTime(WaitExpr.Value);
+            string val = ValidateTime(WaitSeconds);
             if (val != String.Empty) {
                 i.Add(val);
             }
 
-            WaitExpr.Validate();
+            Expression.ValidateExpressions(i, WaitSecondsExpression);
 
             Issues = i;
             return (i.Count == 0);

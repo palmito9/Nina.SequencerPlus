@@ -24,9 +24,7 @@ The release includes:
 - `Microsoft.Extensions.Logging.dll`
 - `Microsoft.Extensions.Logging.TraceSource.dll`
 - `Microsoft.Extensions.Options.dll`
-- `NCalc.Core.dll`
-- `NCalc.Sync.dll`
-- `Parlot.dll`
+- expression-parser dependencies used by the historical release
 - `FIlter_Logger.flt`
 
 ### Branch Structure
@@ -47,21 +45,21 @@ The complete original branch set, including all 51 branches, is available in the
 
 ## About Sequencer+
 
-Sequencer+ is the continuation of Sequencer Powerups under a new name — a clean break required to avoid conflicts with the original plugin. It is a powerful plugin for N.I.N.A.'s Advanced Sequencer that brings programmatic control to your imaging sequences. Where the built-in sequencer provides a fixed set of instructions with static parameters, Sequencer+ lets you introduce variables, expressions, constants, conditional logic, reusable functions, and dynamic triggers — turning your imaging sequence into something closer to a programmable automation script.
+Sequencer+ is the continuation of Sequencer Powerups under a new name. It extends N.I.N.A.'s Advanced Sequencer with conditional logic, reusable functions, arrays and dynamic triggers. Current releases use N.I.N.A.'s core expressions, variables, expandable strings and live symbols so sequences interoperate with the rest of N.I.N.A.
 
 It is particularly valuable for users who want to build sophisticated, reusable, and self-adapting sequences, especially for remote or unattended observatory operation.
 
 ### Variables and Constants
 
-At the heart of Sequencer+ is a variable system. You can define **Constants** (fixed key-value pairs) and **Variables** (values that can change during sequence execution) and reference them throughout your sequence using expressions. This means you can define exposure time or gain once at the top of your sequence, and have every instruction that needs it read from that single definition — no more hunting through dozens of instructions to change one value.
+Use N.I.N.A.'s built-in scoped variables, global variables and constants throughout expressions. Sequencer+ also publishes profile constants, roof status and Target Scheduler values through the core symbol broker.
 
 ### Expressions
 
-Most numeric parameters in enhanced instructions accept **Expressions** — mathematical or logical formulas that are evaluated at runtime. Expressions can reference variables, constants, and live NINA data such as current HFR, focuser position, or temperature. This allows sequences to adapt dynamically to conditions as they evolve through the night.
+Sequencer+ expression-bearing workflows use the same expression objects, controls and live symbols as core N.I.N.A. Expressions can reference variables, constants and live N.I.N.A. data such as current HFR, focuser position or temperature.
 
-### Enhanced Instructions
+### Distinctive Instructions
 
-Sequencer+ provides enhanced versions of many built-in NINA instructions, identified by a `+` suffix (e.g. `Smart Exposure+`, `Cool Camera+`, `Switch Filter+`, `Wait for Time+`, `Annotation+`). These enhanced versions accept Expressions in their parameter fields, allowing dynamic rather than static configuration. For example, `Cool Camera+` can set the target temperature from a variable rather than a hard-coded value.
+N.I.N.A. now provides expression-backed camera, focuser, rotator, switch, dome, coordinate, filter and imaging instructions directly. Sequencer+ keeps workflows that remain distinctive, including Smart Subframe Exposure+, If/Then/Else, When, safety triggers, Functions, Arrays, Annotation+, messaging and Add Image Pattern.
 
 ### Template by Reference
 
@@ -70,6 +68,8 @@ One of the most powerful features is **Template by Reference**, which turns NINA
 ### Functions
 
 Building on Template by Reference, Sequencer+ introduces **Functions**: templates that can be called with up to six arguments and can return a value by setting a variable. Functions can even be recursive. This makes it possible to build genuinely reusable logic, such as computing a value, making a decision, or encapsulating a complex multi-step procedure that varies based on input.
+
+Sequencer+ also retains its distinctive expression functions through N.I.N.A.'s core function broker: `Altitude`, `CtoF`, `MStoMPH`, `KPHtoMPH`, `Length`, `SumOfValues`, `AverageOfValues` and the legacy `DateTime` compatibility function.
 
 ### Triggers
 
@@ -84,9 +84,9 @@ Sequencer+ adds four new **Triggers** to complement NINA's built-in ones:
 
 A fully customisable version of the meridian flip. Rather than executing a fixed flip procedure, DIY Meridian Flip exposes all the individual steps — waiting to pass the meridian, performing the flip, recentering, resuming guiding — as editable instructions inside a container. You can reorder, add, or remove steps to suit your exact setup and workflow.
 
-### External Script+
+### External scripts
 
-An enhanced version of NINA's External Script instruction with two key additions: variable values can be passed into the called batch script, and a single return value can be received back into the sequence via the reserved word `EXITCODE`. This opens the door to integrating external tools, logging systems, or custom hardware control into a NINA sequence.
+Use N.I.N.A.'s core External Script instruction. It expands expressions and publishes the result as the `NINA_LastExternalScriptExitCode` symbol.
 
 ---
 

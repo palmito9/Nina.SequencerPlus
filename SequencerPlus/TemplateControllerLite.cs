@@ -1,4 +1,4 @@
-﻿#region "copyright"
+#region "copyright"
 
 /*
     Copyright © 2016 - 2023 Stefan Berg <isbeorn86+NINA@googlemail.com> and the N.I.N.A. contributors
@@ -33,7 +33,6 @@ using NINA.Core.Utility.Notification;
 using NINA.Core.Locale;
 using System.Threading.Tasks;
 using NINA.Sequencer;
-using System.Data.Entity.Migrations.Model;
 using System.Diagnostics;
 
 namespace NINA.Plugin.SequencerPlus {

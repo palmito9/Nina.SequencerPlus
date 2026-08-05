@@ -1,4 +1,4 @@
-﻿#region "copyright"
+#region "copyright"
 
 /*
     Copyright © 2016 - 2024 Stefan Berg <isbeorn86+NINA@googlemail.com> and the N.I.N.A. contributors
@@ -22,8 +22,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using NINA.Core.Locale;
 using NINA.Sequencer.SequenceItem;
-using System.Text.RegularExpressions;
 using NINA.Core.Utility;
+using NINA.Sequencer.Logic;
 
 namespace NINA.Plugin.SequencerPlus {
 
@@ -58,13 +58,13 @@ namespace NINA.Plugin.SequencerPlus {
             }
         }
 
-        private string script;
+        private readonly ExpandableString expandableScript = new ExpandableString();
 
         [JsonProperty]
         public string Script {
-            get => script;
+            get => expandableScript.Value;
             set {
-                script = value;
+                expandableScript.Value = value;
                 _ = ProcessedScript;
                 RaisePropertyChanged();
                 RaisePropertyChanged(nameof(ProcessedScript));
@@ -81,21 +81,14 @@ namespace NINA.Plugin.SequencerPlus {
         private string iProcessedScript;
         public string ProcessedScript {
             get {
-                string value = Script;
+                expandableScript.SetSymbolBroker(SymbolBroker);
+                expandableScript.SetParent(Parent);
+                expandableScript.Invalidate();
+                string value = expandableScript.Expanded;
                 RaisePropertyChanged();
-                if (value != null) {
-                    while (true) {
-                        string toReplace = Regex.Match(value, @"\{([^\}]+)\}").Groups[1].Value;
-                        if (toReplace.Length == 0) break;
-                        Expr ex = new Expr(this, toReplace);
-                        ProcessedScriptError = null;
-                        if (ex.Error != null) {
-                            ProcessedScriptError = ex.Error;
-                            //Logger.Warning("External Script +, error processing script, " + ex.Error);
-                            return "Error";
-                        }
-                        value = value.Replace("{" + toReplace + "}", ex.ValueString);
-                    }
+                ProcessedScriptError = expandableScript.Error;
+                if (ProcessedScriptError == null && Script?.Contains('{') == true && value?.Contains("Error") == true) {
+                    ProcessedScriptError = "One or more embedded expressions are invalid";
                 }
                 iProcessedScript = value;
                 RaisePropertyChanged("ProcessedScriptAnnotated");
@@ -106,9 +99,9 @@ namespace NINA.Plugin.SequencerPlus {
 
         public string ProcessedScriptError { get; set; } = null;
 
-        public override async Task Execute(IProgress<ApplicationStatus> progress, CancellationToken token) {
-            await Symbol.UpdateSwitchWeatherData();
+        public override Task Execute(IProgress<ApplicationStatus> progress, CancellationToken token) {
             Logger.Warning("User log: " + ProcessedScript);
+            return Task.CompletedTask;
         }
 
         public bool Validate() {
@@ -122,6 +115,9 @@ namespace NINA.Plugin.SequencerPlus {
         }
 
         public override void AfterParentChanged() {
+            base.AfterParentChanged();
+            expandableScript.SetParent(Parent);
+            expandableScript.SetSymbolBroker(SymbolBroker);
             Validate();
         }
 

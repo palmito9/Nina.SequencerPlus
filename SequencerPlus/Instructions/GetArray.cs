@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using NINA.Core.Model;
 using NINA.Sequencer.SequenceItem;
 using System;
@@ -9,8 +9,11 @@ using System.Text.RegularExpressions;
 using NINA.Sequencer.Validations;
 using System.Collections.Generic;
 using System.Reflection;
-using Antlr.Runtime;
 using NINA.Core.Utility;
+using NINA.Sequencer.Logic;
+using NINA.Sequencer.SequenceItem.Expressions;
+using NINA.Plugin.SequencerPlus.Runtime;
+using NINA.Sequencer.Generators;
 
 namespace NINA.Plugin.SequencerPlus {
     [ExportMetadata("Name", "Get from Array")]
@@ -19,16 +22,14 @@ namespace NINA.Plugin.SequencerPlus {
     [ExportMetadata("Category", "Sequencer+ (Fun-ctions)")]
     [Export(typeof(ISequenceItem))]
     [JsonObject(MemberSerialization.OptIn)]
+    [UsesExpressions]
 
-    public class GetArray : SequenceItem, IValidatable {
+    public partial class GetArray : SequenceItem, IValidatable {
 
         [ImportingConstructor]
         public GetArray() : base() {
             Name = Name;
             Icon = Icon;
-            IExpr = new Expr(this);
-            VExpr = new Expr(this);
-            NameExpr = new Expr(this);
         }
 
         public GetArray(GetArray copyMe) : base(copyMe) {
@@ -39,46 +40,47 @@ namespace NINA.Plugin.SequencerPlus {
             }
         }
 
-        public override object Clone() {
-            GetArray clone = new GetArray(this);
-            clone.IExpr = new Expr(clone, this.IExpr.Expression, "Any");
-            clone.VExpr = new Expr(clone, this.VExpr.Expression);
-            clone.NameExpr = new Expr(clone, this.NameExpr.Expression);
-            return clone;
-        }
+        [IsExpression]
+        public partial string ArrayName { get; set; }
 
+        [IsExpression(Range = [0, ExpressionRange.NO_MAXIMUM])]
+        public partial int Index { get; set; }
 
-        private Expr _NameExpr = null;
+        [IsExpression]
+        public partial string ResultVariable { get; set; }
 
         [JsonProperty]
-        public Expr NameExpr {
-            get => _NameExpr;
+        [Obsolete("Use ArrayNameExpression instead.")]
+        public Expression NameExpr {
+            get => ArrayNameExpression;
             set {
-                _NameExpr = value;
-                RaisePropertyChanged();
+                ArrayNameExpression.Definition = value?.Definition ?? string.Empty;
+                RaisePropertyChanged(nameof(NameExpr));
             }
         }
-        private Expr _IExpr = null;
+        public bool ShouldSerializeNameExpr() => false;
 
         [JsonProperty]
-        public Expr IExpr {
-            get => _IExpr;
+        [Obsolete("Use IndexExpression instead.")]
+        public Expression IExpr {
+            get => IndexExpression;
             set {
-                _IExpr = value;
-                RaisePropertyChanged();
+                IndexExpression.Definition = value?.Definition ?? string.Empty;
+                RaisePropertyChanged(nameof(IExpr));
             }
         }
-
-        private Expr _VExpr = null;
+        public bool ShouldSerializeIExpr() => false;
 
         [JsonProperty]
-        public Expr VExpr {
-            get => _VExpr;
+        [Obsolete("Use ResultVariableExpression instead.")]
+        public Expression VExpr {
+            get => ResultVariableExpression;
             set {
-                _VExpr = value;
-                RaisePropertyChanged();
+                ResultVariableExpression.Definition = value?.Definition ?? string.Empty;
+                RaisePropertyChanged(nameof(VExpr));
             }
         }
+        public bool ShouldSerializeVExpr() => false;
 
         public static readonly String VALID_SYMBOL = "^[a-zA-Z][a-zA-Z0-9-+_]*$";
 
@@ -86,11 +88,12 @@ namespace NINA.Plugin.SequencerPlus {
         public string Identifier {
             get { return null; }
             set {
-                NameExpr.Expression = value;
+                ArrayNameExpression.Definition = value;
             }
         }
+        public bool ShouldSerializeIdentifier() => false;
         public override string ToString() {
-            return $"Get Array: {NameExpr.StringValue} at {IExpr.Value}, into Variable {VExpr.Expression}";
+            return $"Get Array: {ArrayNameExpression.StringValue} at {IndexExpression.Value}, into Variable {ResultVariableExpression.Definition}";
         }
 
         private IList<string> issues = new List<string>();
@@ -105,19 +108,22 @@ namespace NINA.Plugin.SequencerPlus {
         public bool Validate() {
             IList<string> i = new List<string>();
 
-            if (NameExpr.StringValue != null) {
-                if (NameExpr.StringValue.Length == 0) {
+            if (ArrayNameExpression.StringValue != null) {
+                if (ArrayNameExpression.StringValue.Length == 0) {
                     i.Add("A name for the Array must be specified");
-                } else if (!Regex.IsMatch(NameExpr.StringValue, VALID_SYMBOL)) {
+                } else if (!Regex.IsMatch(ArrayNameExpression.StringValue, VALID_SYMBOL)) {
                     i.Add("The name of an Array must be alphanumeric");
                     //} else if (!Symbol.Arrays.ContainsKey(Identifier)) {
                     //    i.Add("The Array named '" + Identifier + "' has not been initialized");
-                } else if (IExpr != null && IExpr.Expression != null && IExpr.Expression.Length == 0) {
+                } else if (string.IsNullOrEmpty(IndexExpression.Definition)) {
                     i.Add("The Array index must be specified");
                 }
             }
 
-            Expr.AddExprIssues(i, IExpr, VExpr, NameExpr);
+            Expression.ValidateExpressions(i, IndexExpression);
+            if (!Regex.IsMatch(ArrayNameExpression.Definition ?? string.Empty, VALID_SYMBOL)) {
+                Expression.ValidateExpressions(i, ArrayNameExpression);
+            }
 
             Issues = i;
             RaisePropertyChanged("Issues");
@@ -125,33 +131,35 @@ namespace NINA.Plugin.SequencerPlus {
         }
 
         public override Task Execute(IProgress<ApplicationStatus> progress, CancellationToken token) {
-            Symbol.Array arr;
-            if (!Symbol.Arrays.TryGetValue(NameExpr.StringValue, out arr)) {
-                throw new SequenceEntityFailedException("The Array named '" + Identifier + " has not been initialized");
-            }
+            ArrayNameExpression.Evaluate();
+            IndexExpression.Evaluate();
             object value;
-            if (!arr.TryGetValue(IExpr.ValueString, out value)) {
-                Logger.Warning("There is no value at index " + (int)IExpr.Value + " in Array " + Identifier + "; returning -1");
-                value = -1;
-                //throw new SequenceEntityFailedException("There was no value for index " + IExpr.Value + " in Array " + Identifier);
+            try {
+                value = SequenceArrayStore.Shared.Get(ResolveName(), checked((int)IndexExpression.Value));
+            } catch (Exception ex) {
+                throw new SequenceEntityFailedException(ex.Message);
             }
 
-            string resultName = VExpr.Expression;
+            string resultName = ResultVariableExpression.Definition;
             if (resultName == null || resultName.Length == 0) {
                 throw new SequenceEntityFailedException("There must be a result Variable specified in order to use the Get from Array instruction");
             }
-            Symbol sym = Symbol.FindSymbol(resultName, Parent);
-            if (sym != null && sym is SetVariable sv) {
-                if (value is string vs) {
-                    value = "'" + vs + "'";
-                }
-                sv.Definition = value.ToString();
+            UserSymbol sym = UserSymbol.FindSymbol(resultName, Parent);
+            if (sym is Variable sv && sv.Executed) {
+                sv.Expr.Definition = ExpressionLiteral.Format(value);
+                sv.Expr.Evaluate();
+                UserSymbol.SymbolDirty(sv);
                 Logger.Info("Setting Variable " + sv + " to " + value);
             } else {
-                throw new SequenceEntityFailedException("Result Variable is not defined: " + VExpr.Expression);
+                throw new SequenceEntityFailedException("Result Variable is not defined or has not executed: " + ResultVariableExpression.Definition);
             }
 
             return Task.CompletedTask;
+        }
+
+        private string ResolveName() {
+            if (Regex.IsMatch(ArrayNameExpression.Definition ?? string.Empty, VALID_SYMBOL)) return ArrayNameExpression.Definition;
+            return ArrayNameExpression.StringValue ?? ArrayNameExpression.ValueString;
         }
     }
 }

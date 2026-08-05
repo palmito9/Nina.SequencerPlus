@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Threading.Tasks;
 
 using System.Threading;
@@ -91,10 +91,10 @@ namespace NINA.Plugin.SequencerPlus {
 
                     string expr = exprsList[vv];
 
-                    ResetVariable rv = new ResetVariable();
+                    var rv = new NINA.Sequencer.SequenceItem.Expressions.ResetVariable();
                     rv.AttachNewParent(Parent);
                     rv.Variable = var;
-                    rv.Expr.Expression = expr;
+                    rv.Expr.Definition = expr;
                     Logger.Info("ForEach iteration: Variable = " + var + ", Expression: " + expr);
                     sb.Append(var + " = " + expr + "  ");
                     await rv.Execute(progress, token);

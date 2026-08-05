@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using NINA.Core.Model;
 using NINA.Sequencer.SequenceItem;
 using NINA.Sequencer.Validations;
@@ -20,7 +20,10 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using Accord.IO;
 using System.Text;
-using Antlr.Runtime;
+using NINA.Sequencer.Logic;
+using NINA.Plugin.SequencerPlus.Runtime;
+using System.Globalization;
+using NINA.Sequencer.Generators;
 
 namespace NINA.Plugin.SequencerPlus {
     [ExportMetadata("Name", "For Each in Array")]
@@ -30,12 +33,12 @@ namespace NINA.Plugin.SequencerPlus {
     [Export(typeof(ISequenceItem))]
     [Export(typeof(ISequenceContainer))]
     [JsonObject(MemberSerialization.OptIn)]
+    [UsesExpressions]
 
-    public class ForEachInArray : ForEachList, IValidatable {
+    public partial class ForEachInArray : ForEachList, IValidatable {
 
         [ImportingConstructor]
         public ForEachInArray() : base() {
-            NameExpr = new Expr(this);
         }
 
         public ForEachInArray(ForEachInArray copyMe) : this() {
@@ -43,6 +46,13 @@ namespace NINA.Plugin.SequencerPlus {
                 CopyMetaData(copyMe);
                 ValueVariable = copyMe.ValueVariable;
                 IndexVariable = copyMe.IndexVariable;
+                Items = new ObservableCollection<ISequenceItem>(copyMe.Items.Select(item => item.Clone() as ISequenceItem));
+                foreach (var item in Items) {
+                    item.AttachNewParent(this);
+                }
+                if (Conditions.Count == 0) {
+                    Add(new LoopCondition());
+                }
             }
         }
 
@@ -69,38 +79,28 @@ namespace NINA.Plugin.SequencerPlus {
         }
 
 
-        private Expr _NameExpr = null;
+        [IsExpression]
+        public partial string ArrayName { get; set; }
 
         [JsonProperty]
-        public Expr NameExpr {
-            get => _NameExpr;
+        [Obsolete("Use ArrayNameExpression instead.")]
+        public Expression NameExpr {
+            get => ArrayNameExpression;
             set {
-                _NameExpr = value;
-                RaisePropertyChanged();
+                ArrayNameExpression.Definition = value?.Definition ?? string.Empty;
+                RaisePropertyChanged(nameof(NameExpr));
             }
         }
+        public bool ShouldSerializeNameExpr() => false;
 
         [JsonProperty]
         public string Array {
             get { return null; }
             set {
-                NameExpr.Expression = value;
+                ArrayNameExpression.Definition = value;
             }
         }
-
-        public override object Clone() {
-            ForEachInArray ic = new ForEachInArray(this);
-            ic.Items = new ObservableCollection<ISequenceItem>(Items.Select(i => i.Clone() as ISequenceItem));
-            foreach (var item in ic.Items) {
-                item.AttachNewParent(ic);
-            }
-            AttachNewParent(Parent);
-            if (ic.Conditions.Count == 0) {
-                ic.Add(new LoopCondition());
-            }
-            ic.NameExpr = new Expr(ic, this.NameExpr.Expression);
-            return ic;
-        }
+        public bool ShouldSerializeArray() => false;
 
         public static readonly String VALID_SYMBOL = "^[a-zA-Z][a-zA-Z0-9-+_]*$";
 
@@ -113,10 +113,10 @@ namespace NINA.Plugin.SequencerPlus {
                 return "There must be a value variable specified";
             }
 
-            if (NameExpr.StringValue != null) {
-                if (NameExpr.StringValue.Length == 0) {
+            if (ArrayNameExpression.StringValue != null) {
+                if (ArrayNameExpression.StringValue.Length == 0) {
                     return "A name for the Array must be specified";
-                } else if (!Regex.IsMatch(NameExpr.StringValue, VALID_SYMBOL)) {
+                } else if (!Regex.IsMatch(ArrayNameExpression.StringValue, VALID_SYMBOL)) {
                     return "The name of an Array must be alphanumeric";
                  }
             }
@@ -125,30 +125,24 @@ namespace NINA.Plugin.SequencerPlus {
         }
 
         public override string ToString() {
-            return $"Category: {Category}, Item: {nameof(ForEachInArray)}, IndexVariable: {IndexVariable}, ValueVariable: {ValueVariable}, Array: {NameExpr.Expression}";
+            return $"Category: {Category}, Item: {nameof(ForEachInArray)}, IndexVariable: {IndexVariable}, ValueVariable: {ValueVariable}, Array: {ArrayNameExpression.Definition}";
         }
 
         public override Task Execute(IProgress<ApplicationStatus> progress, CancellationToken token) {
-            Symbol.Array a = new Symbol.Array();
-
-            if (NameExpr.StringValue != null) {
-                if (NameExpr.StringValue.Length == 0) {
-                    throw new SequenceEntityFailedException("An Array must be specified and must have been initialized");
-                }
-
-                if (!Symbol.Arrays.ContainsKey(NameExpr.StringValue)) {
-                    throw new SequenceEntityFailedException("The Array specified does not exist");
-                }
-
-                if (!Symbol.Arrays.TryGetValue(NameExpr.StringValue, out a)) {
-                    throw new SequenceEntityFailedException("Huh?  Key exists but not Array??");
-                }
+            ArrayNameExpression.Evaluate();
+            IReadOnlyList<object> values;
+            try {
+                values = SequenceArrayStore.Shared.Snapshot(ResolveName());
+            } catch (Exception ex) {
+                throw new SequenceEntityFailedException(ex.Message);
             }
 
-            ETokens = new string[a.Count];
+            ETokens = new string[values.Count];
             int i = 0;
-            foreach (var kvp in a) {
-                ETokens[i++] = kvp.Key + "," + kvp.Value;
+            foreach (var value in values) {
+                string definition = ExpressionLiteral.Format(value);
+                ETokens[i] = i.ToString(CultureInfo.InvariantCulture) + "," + definition;
+                i++;
             }
 
             if (Conditions.Count > 0) {
@@ -179,11 +173,18 @@ namespace NINA.Plugin.SequencerPlus {
                 i.Add(e);
             }
 
-            Expr.AddExprIssues(i, NameExpr);
+            if (!Regex.IsMatch(ArrayNameExpression.Definition ?? string.Empty, VALID_SYMBOL)) {
+                Expression.ValidateExpressions(i, ArrayNameExpression);
+            }
 
             Issues = i;
             RaisePropertyChanged("Issues");
             return i.Count == 0;
+        }
+
+        private string ResolveName() {
+            if (Regex.IsMatch(ArrayNameExpression.Definition ?? string.Empty, VALID_SYMBOL)) return ArrayNameExpression.Definition;
+            return ArrayNameExpression.StringValue ?? ArrayNameExpression.ValueString;
         }
     }
 }

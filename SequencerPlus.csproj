@@ -11,60 +11,32 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <CheckForOverflowUnderflow>false</CheckForOverflowUnderflow>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <PluginInstallDirectory Condition="'$(PluginInstallDirectory)' == ''">$(LocalAppData)\NINA\Plugins\3.0.0\Sequencer Plus</PluginInstallDirectory>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Remove="SequencerPlus\CVE\ExpressionConverter.cs" />
-    <Compile Remove="SequencerPlus\CVE\GlobalConstantView.xaml.cs" />
-    <Compile Remove="SequencerPlus\CVE\ISettable.cs" />
-    <Compile Remove="SequencerPlus\CVE\Runner.cs" />
-    <Compile Remove="SequencerPlus\CVE\RunnerInstruction.cs" />
-    <Compile Remove="SequencerPlus\CVE\ValidityConverter.cs" />
-    <Compile Remove="SequencerPlus\IfResults.cs" />
+    <Compile Remove="SequencerPlus.Tests\**\*.cs" />
     <Compile Remove="SequencerPlus\Instructions\AutofocusAfterInstructions.cs" />
     <Compile Remove="SequencerPlus\Instructions\IfSafe.cs" />
     <Compile Remove="SequencerPlus\Instructions\IfSafeUnsafe.cs" />
     <Compile Remove="SequencerPlus\Instructions\IfUnsafe.cs" />
     <Compile Remove="SequencerPlus\Instructions\RunAutofocus.cs" />
     <Compile Remove="SequencerPlus\Instructions\SequenceBlockView.xaml.cs" />
-    <Compile Remove="SequencerPlus\Instructions\SetVariable.cs" />
     <Compile Remove="SequencerPlus\InterruptWait.cs" />
     <Compile Remove="SequencerPlus\PrependToLastImage.cs" />
     <Compile Remove="SequencerPlus\SetConstantView.xaml.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Page Remove="SequencerPlus\CVE\GlobalConstantView.xaml" />
+    <EmbeddedResource Remove="SequencerPlus.Tests\**\*" />
+    <None Remove="SequencerPlus.Tests\**\*" />
     <Page Remove="SequencerPlus\Instructions\SequenceBlockView.xaml" />
     <Page Remove="SequencerPlus\SetConstantView.xaml" />
   </ItemGroup>
   <ItemGroup>
-    <Reference Include="ReachFramework" />
-    <Reference Include="System.Net" />
-    <Reference Include="System.Printing" />
-    <Reference Include="System.Windows" />
-    <!-- ToastNotifications — no net10.0-compatible NuGet; reference from local NuGet cache -->
-    <Reference Include="ToastNotifications">
-      <HintPath>$(UserProfile)\.nuget\packages\toastnotifications\2.5.1\lib\net40\ToastNotifications.dll</HintPath>
-    </Reference>
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
-    <PackageReference Include="NINA.Plugin" Version="3.3.0.1037-nightly" />
-    <PackageReference Include="NINA.CustomControlLibrary" Version="3.3.0.1037-nightly" />
-    <PackageReference Include="NINA.Sequencer.Generators" Version="3.3.0.1037-nightly">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
-    <PackageReference Include="NCalcSync" Version="5.2.11" />
-    <PackageReference Include="NCalc.Core" Version="5.2.11" />
-    <PackageReference Include="Antlr3.Runtime" Version="3.5.1" />
-    <PackageReference Include="Dirkster.AvalonDock" Version="4.60.0" />
-    <PackageReference Include="DotNetProjects.Extended.Wpf.Toolkit" Version="5.0.129" />
-    <PackageReference Include="Parlot" Version="1.3.3" />
-    <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0" />
-    <PackageReference Include="Microsoft.DotNet.UpgradeAssistant.Extensions.Default.Analyzers" Version="0.4.355802">
+    <PackageReference Include="NINA.Plugin" Version="3.3.0.1053-nightly" />
+    <PackageReference Include="NINA.CustomControlLibrary" Version="3.3.0.1053-nightly" />
+    <PackageReference Include="NINA.Sequencer.Generators" Version="3.3.0.1053-nightly">
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.Windows.Compatibility" Version="8.0.0" />
   </ItemGroup>
   <ItemGroup>
     <Compile Update="Properties\Settings.Designer.cs">
@@ -79,7 +51,8 @@
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
   </ItemGroup>
-  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
-    <Exec Command="&#xD;&#xA;if not exist &quot;%25localappdata%25\NINA\Plugins\3.0.0&quot; mkdir &quot;%25localappdata%25\NINA\Plugins\3.0.0&quot;&#xD;&#xA;if not exist &quot;%25localappdata%25\NINA\Plugins\3.0.0\Sequencer Plus&quot; mkdir &quot;%25localappdata%25\NINA\Plugins\3.0.0\Sequencer Plus&quot;&#xD;&#xA;xcopy &quot;$(TargetPath)&quot; &quot;%25localappdata%25\NINA\Plugins\3.0.0\Sequencer Plus&quot; /h/i/c/k/e/r/y&#xD;&#xA;if exist &quot;$(TargetDir)NCalc.Sync.dll&quot; xcopy &quot;$(TargetDir)NCalc.Sync.dll&quot; &quot;%25localappdata%25\NINA\Plugins\3.0.0\Sequencer Plus&quot; /h/k/r/y&#xD;&#xA;if exist &quot;$(TargetDir)NCalc.Core.dll&quot; xcopy &quot;$(TargetDir)NCalc.Core.dll&quot; &quot;%25localappdata%25\NINA\Plugins\3.0.0\Sequencer Plus&quot; /h/k/r/y&#xD;&#xA;if exist &quot;$(TargetDir)Parlot.dll&quot; xcopy &quot;$(TargetDir)Parlot.dll&quot; &quot;%25localappdata%25\NINA\Plugins\3.0.0\Sequencer Plus&quot; /h/k/r/y&#xD;&#xA;if exist &quot;$(TargetDir)ExtendedNumerics.BigDecimal.dll&quot; xcopy &quot;$(TargetDir)ExtendedNumerics.BigDecimal.dll&quot; &quot;%25localappdata%25\NINA\Plugins\3.0.0\Sequencer Plus&quot; /h/k/r/y&#xD;&#xA;if exist &quot;$(TargetDir)Microsoft.Extensions.Logging.Abstractions.dll&quot; xcopy &quot;$(TargetDir)Microsoft.Extensions.Logging.Abstractions.dll&quot; &quot;%25localappdata%25\NINA\Plugins\3.0.0\Sequencer Plus&quot; /h/k/r/y&#xD;&#xA;if exist &quot;$(TargetDir)Microsoft.Extensions.Logging.Configuration.dll&quot; xcopy &quot;$(TargetDir)Microsoft.Extensions.Logging.Configuration.dll&quot; &quot;%25localappdata%25\NINA\Plugins\3.0.0\Sequencer Plus&quot; /h/k/r/y&#xD;&#xA;if exist &quot;$(TargetDir)Microsoft.Extensions.Logging.Console.dll&quot; xcopy &quot;$(TargetDir)Microsoft.Extensions.Logging.Console.dll&quot; &quot;%25localappdata%25\NINA\Plugins\3.0.0\Sequencer Plus&quot; /h/k/r/y&#xD;&#xA;if exist &quot;$(TargetDir)Microsoft.Extensions.Logging.TraceSource.dll&quot; xcopy &quot;$(TargetDir)Microsoft.Extensions.Logging.TraceSource.dll&quot; &quot;%25localappdata%25\NINA\Plugins\3.0.0\Sequencer Plus&quot; /h/k/r/y&#xD;&#xA;if exist &quot;$(TargetDir)Microsoft.Extensions.Logging.dll&quot; xcopy &quot;$(TargetDir)Microsoft.Extensions.Logging.dll&quot; &quot;%25localappdata%25\NINA\Plugins\3.0.0\Sequencer Plus&quot; /h/k/r/y&#xD;&#xA;if exist &quot;$(TargetDir)Microsoft.Extensions.Options.dll&quot; xcopy &quot;$(TargetDir)Microsoft.Extensions.Options.dll&quot; &quot;%25localappdata%25\NINA\Plugins\3.0.0\Sequencer Plus&quot; /h/k/r/y&#xD;&#xA;" />
+  <Target Name="InstallPluginLocally" AfterTargets="Build" Condition="'$(InstallPlugin)' != 'false' and '$(LocalAppData)' != ''">
+    <MakeDir Directories="$(PluginInstallDirectory)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PluginInstallDirectory)" SkipUnchangedFiles="true" />
   </Target>
 </Project>

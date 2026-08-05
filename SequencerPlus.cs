@@ -1,4 +1,4 @@
-﻿using Accord.Collections;
+using Accord.Collections;
 using Microsoft.Win32;
 using Namotion.Reflection;
 using NINA.Core.Model;
@@ -11,12 +11,15 @@ using NINA.Plugin.Interfaces;
 using NINA.Plugin.SequencerPlus;
 using NINA.Plugin.SequencerPlus.Properties;
 using NINA.Plugin.SequencerPlus.ViewModels;
+using NINA.Plugin.SequencerPlus.Runtime;
 using NINA.Profile;
 using NINA.Profile.Interfaces;
 using NINA.Sequencer.Container;
 using NINA.Sequencer.Interfaces.Mediator;
 using NINA.Sequencer.Mediator;
 using NINA.Sequencer.SequenceItem;
+using CoreExpression = NINA.Sequencer.Logic.Expression;
+using NINA.Sequencer.Logic;
 using NINA.ViewModel.Sequencer;
 using NINA.WPF.Base.Interfaces.Mediator;
 using NINA.WPF.Base.Interfaces.ViewModel;
@@ -24,7 +27,6 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.ComponentModel.Composition;
-using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -55,6 +57,10 @@ namespace NINA.Plugin.SequencerPlus {
         public static IFilterWheelMediator FilterWheelMediator;
         static protected ISequenceNavigationVM sequenceNavigationVM;
         private static protected ISequence2VM s2vm;
+        private readonly SequencerPlusSymbolProvider symbolProvider;
+        private readonly IImageSaveMediator imageSaveMediator;
+        private readonly System.Threading.Timer roofStatusTimer;
+        public static SequencerPlusPlugin Instance { get; private set; }
 
         // Implementing a file pattern
         private GeometryGroup ConstantsIcon = (GeometryGroup)Application.Current.Resources["Pen_NoFill_SVG"];
@@ -64,7 +70,7 @@ namespace NINA.Plugin.SequencerPlus {
             ISwitchMediator switchMediator, IWeatherDataMediator weatherDataMediator, ICameraMediator cameraMediator, IDomeMediator domeMediator,
                 IFlatDeviceMediator flatMediator, IFilterWheelMediator filterWheelMediator, IRotatorMediator rotatorMediator, ISafetyMonitorMediator safetyMonitorMediator,
                 IFocuserMediator focuserMediator, ITelescopeMediator telescopeMediator, IImagingMediator imagingMediator, ISequenceMediator sequenceMediator, IMessageBroker messageBroker,
-                IGuiderMediator guiderMediator) {
+                IGuiderMediator guiderMediator, ISymbolBroker symbolBroker) {
             if (Settings.Default.UpdateSettings) {
                 Settings.Default.Upgrade();
                 Settings.Default.UpdateSettings = false;
@@ -74,21 +80,19 @@ namespace NINA.Plugin.SequencerPlus {
             // This helper class can be used to store plugin settings that are dependent on the current profile
             PluginSettings = new PluginOptionsAccessor(profileService, Guid.Parse(this.Identifier));
             ProfileService = profileService;
+            Instance = this;
             // React on a changed profile
             profileService.ProfileChanged += ProfileService_ProfileChanged;
-
-            // Add image data variables
-            imagingMediator.ImagePrepared += TakeExposure.ProcessResults;
 
             SequenceMediator = sequenceMediator;
             FilterWheelMediator = filterWheelMediator;
 
-            // Hook into image saving for adding FITS keywords or image file patterns
-            Symbol.SequencerPlusPluginObject = this;
-            Symbol.InitMediators(switchMediator, weatherDataMediator, cameraMediator, domeMediator, flatMediator, filterWheelMediator, profileService,
-                rotatorMediator, safetyMonitorMediator, focuserMediator, telescopeMediator, messageBroker, guiderMediator);
-            CreateGlobalSetConstants(this);
+            symbolProvider = new SequencerPlusSymbolProvider(symbolBroker, messageBroker);
+            RefreshProfileSymbols();
+            RefreshRoofStatus();
+            roofStatusTimer = new System.Threading.Timer(_ => RefreshRoofStatus(), null, TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(5));
 
+            this.imageSaveMediator = imageSaveMediator;
             imageSaveMediator.BeforeFinalizeImageSaved += ImageSaveMediator_BeforeFinalizeImageSaved;
 
             OpenRoofFilePathDiagCommand = new RelayCommand(OpenRoofFilePathDiag);
@@ -101,14 +105,18 @@ namespace NINA.Plugin.SequencerPlus {
         public override Task Teardown() {
             // Make sure to unregister an event when the object is no longer in use. Otherwise garbage collection will be prevented.
             ProfileService.ProfileChanged -= ProfileService_ProfileChanged;
+            imageSaveMediator.BeforeFinalizeImageSaved -= ImageSaveMediator_BeforeFinalizeImageSaved;
+            roofStatusTimer.Dispose();
+            symbolProvider.Dispose();
+            if (ReferenceEquals(Instance, this)) Instance = null;
             return base.Teardown();
         }
         private Task ImageSaveMediator_BeforeFinalizeImageSaved(object sender, BeforeFinalizeImageSavedEventArgs e) {
             foreach (AddImagePattern.ImagePatternExpr pe in AddImagePattern.ImagePatterns) {
                 ImagePattern p = pe.Pattern;
-                Expr expr = pe.Expr;
+                CoreExpression expr = pe.Expr;
 
-                if (expr.SequenceEntity == null || expr.SequenceEntity.Parent == null) {
+                if (expr.Context == null || expr.Context.Parent == null) {
                     continue;
                 }
 
@@ -153,14 +161,13 @@ namespace NINA.Plugin.SequencerPlus {
         }
 
         private void ProfileService_ProfileChanged(object sender, EventArgs e) {
-            // Rase the event that this profile specific value has been changed due to the profile switch
-            Globals.Items.Clear();
-            CreateGlobalSetConstants(this);
+            RefreshProfileSymbols();
+            RefreshRoofStatus();
             RaisePropertyChanged(nameof(ProfileSpecificNotificationMessage));
         }
 
         public SequenceContainer Globals {
-            get => Symbol.GlobalContainer;
+            get => UserSymbol.GlobalSymbols;
             set { }
         }
 
@@ -203,29 +210,19 @@ namespace NINA.Plugin.SequencerPlus {
             return dialog;
         }
 
-        private void CreateGlobalSetConstants (SequencerPlusPlugin plugin) {
-            Globals.Name = "Global Constants";
-            var def = Properties.Settings.Default;
-            Globals.Items.Add(new SetConstant() { Constant = Name1, CValueExpr = Value1, AllProfiles = All1, GlobalName = "Name1", GlobalValue = "Value1", GlobalAll = "All1" });
-            Globals.Items.Add(new SetConstant() { Constant = Name2, CValueExpr = Value2, AllProfiles = All2, GlobalName = "Name2", GlobalValue = "Value2", GlobalAll = "All2" });
-            Globals.Items.Add(new SetConstant() { Constant = Name3, CValueExpr = Value3, AllProfiles = All3, GlobalName = "Name3", GlobalValue = "Value3", GlobalAll = "All3" });
-            Globals.Items.Add(new SetConstant() { Constant = Name4, CValueExpr = Value4, AllProfiles = All4, GlobalName = "Name4", GlobalValue = "Value4", GlobalAll = "All4" });
-            Globals.Items.Add(new SetConstant() { Constant = Name5, CValueExpr = Value5, AllProfiles = All5, GlobalName = "Name5", GlobalValue = "Value5", GlobalAll = "All5" });
-            Globals.Items.Add(new SetConstant() { Constant = Name6, CValueExpr = Value6, AllProfiles = All6, GlobalName = "Name6", GlobalValue = "Value6", GlobalAll = "All6" });
-            Globals.Items.Add(new SetConstant() { Constant = Name7, CValueExpr = Value7, AllProfiles = All7, GlobalName = "Name7", GlobalValue = "Value7", GlobalAll = "All7" });
-            Globals.Items.Add(new SetConstant() { Constant = Name8, CValueExpr = Value8, AllProfiles = All8, GlobalName = "Name8", GlobalValue = "Value8", GlobalAll = "All8" });
-            Globals.Items.Add(new SetConstant() { Constant = Name9, CValueExpr = Value9, AllProfiles = All9, GlobalName = "Name9", GlobalValue = "Value9", GlobalAll = "All9" });
-            Globals.Items.Add(new SetConstant() { Constant = Name10, CValueExpr = Value10, AllProfiles = All10, GlobalName = "Name10", GlobalValue = "Value10", GlobalAll = "All10" });
+        private void RefreshProfileSymbols() {
+            symbolProvider?.RefreshProfileConstants([
+                (Name1, Value1), (Name2, Value2), (Name3, Value3), (Name4, Value4), (Name5, Value5),
+                (Name6, Value6), (Name7, Value7), (Name8, Value8), (Name9, Value9), (Name10, Value10)
+            ]);
+        }
 
-
-            foreach (var item in Globals.Items) {
-                item.AttachNewParent(Globals);
-                item.Icon = ConstantsIcon;
-                item.Name = "Global Constant";
+        private void RefreshRoofStatus() {
+            try {
+                symbolProvider?.RefreshRoofStatus(RoofStatus, RoofOpenString);
+            } catch (Exception ex) {
+                Logger.Warning("Unable to refresh the Sequencer+ roof status symbol: " + ex.Message);
             }
-
-            Globals.Validate();
-            RaisePropertyChanged("Globals");
         }
 
         public string DockableExprs {
@@ -253,6 +250,7 @@ namespace NINA.Plugin.SequencerPlus {
                 }
                 CoreUtil.SaveSettings(Settings.Default);
                 RaisePropertyChanged();
+                RefreshRoofStatus();
             }
         }
         public string RoofOpenString {
@@ -271,6 +269,7 @@ namespace NINA.Plugin.SequencerPlus {
                 }
                 CoreUtil.SaveSettings(Settings.Default);
                 RaisePropertyChanged();
+                RefreshRoofStatus();
             }
         }
 
@@ -781,6 +780,11 @@ namespace NINA.Plugin.SequencerPlus {
         public event PropertyChangedEventHandler PropertyChanged;
         protected void RaisePropertyChanged([CallerMemberName] string propertyName = null) {
             this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            if (propertyName?.StartsWith("Name", StringComparison.Ordinal) == true
+                    || propertyName?.StartsWith("Value", StringComparison.Ordinal) == true
+                    || propertyName?.StartsWith("All", StringComparison.Ordinal) == true) {
+                RefreshProfileSymbols();
+            }
         }
 
         public ConversionViewModel Conversion { get; private set; }

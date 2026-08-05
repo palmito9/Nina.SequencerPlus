@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using NINA.Core.Model;
 using NINA.Sequencer.SequenceItem;
 using System;
@@ -9,7 +9,9 @@ using System.Text.RegularExpressions;
 using NINA.Sequencer.Validations;
 using System.Collections.Generic;
 using System.Reflection;
-using Antlr.Runtime;
+using NINA.Sequencer.Logic;
+using NINA.Plugin.SequencerPlus.Runtime;
+using NINA.Sequencer.Generators;
 
 namespace NINA.Plugin.SequencerPlus {
     [ExportMetadata("Name", "Initialize Array")]
@@ -18,53 +20,51 @@ namespace NINA.Plugin.SequencerPlus {
     [ExportMetadata("Category", "Sequencer+ (Fun-ctions)")]
     [Export(typeof(ISequenceItem))]
     [JsonObject(MemberSerialization.OptIn)]
+    [UsesExpressions]
 
-    public class InitializeArray : SequenceItem, IValidatable {
+    public partial class InitializeArray : SequenceItem, IValidatable {
 
         [ImportingConstructor]
         public InitializeArray() : base() {
             Name = Name;
             Icon = Icon;
-            NameExpr = new Expr(this);
         }
         public InitializeArray(InitializeArray copyMe) : base(copyMe) {
             if (copyMe != null) {
                 CopyMetaData(copyMe);
                 Name = copyMe.Name;
                 Icon = copyMe.Icon;
-                NameExpr = new Expr(this, copyMe.NameExpr.Expression);
             }
-        }
-
-        public override object Clone() {
-            InitializeArray clone = new InitializeArray(this);
-            return clone;
         }
 
         public static readonly String VALID_SYMBOL = "^[a-zA-Z][a-zA-Z0-9-+_]*$";
 
 
-        private Expr _NameExpr = null;
+        [IsExpression]
+        public partial string ArrayName { get; set; }
 
         [JsonProperty]
-        public Expr NameExpr {
-            get => _NameExpr;
+        [Obsolete("Use ArrayNameExpression instead.")]
+        public Expression NameExpr {
+            get => ArrayNameExpression;
             set {
-                _NameExpr = value;
-                RaisePropertyChanged();
+                ArrayNameExpression.Definition = value?.Definition ?? string.Empty;
+                RaisePropertyChanged(nameof(NameExpr));
             }
         }
+        public bool ShouldSerializeNameExpr() => false;
 
         [JsonProperty]
         public string Identifier {
             get { return null;  }
             set {
-                NameExpr.Expression = value;
+                ArrayNameExpression.Definition = value;
             }
         }
+        public bool ShouldSerializeIdentifier() => false;
 
         public override string ToString() {
-                return $"Initialize Array: {NameExpr.StringValue}";
+                return $"Initialize Array: {ArrayNameExpression.StringValue}";
         }
 
         private IList<string> issues = new List<string>();
@@ -79,15 +79,17 @@ namespace NINA.Plugin.SequencerPlus {
         public bool Validate() {
             IList<string> i = new List<string>();
 
-            if (NameExpr.StringValue != null) {
-                if (NameExpr.StringValue.Length == 0) {
+            if (ArrayNameExpression.StringValue != null) {
+                if (ArrayNameExpression.StringValue.Length == 0) {
                     i.Add("A name for the Array must be specified");
-                } else if (!Regex.IsMatch(NameExpr.StringValue, VALID_SYMBOL)) {
+                } else if (!Regex.IsMatch(ArrayNameExpression.StringValue, VALID_SYMBOL)) {
                     i.Add("The name of an Array must be alphanumeric");
                 }
             }
 
-            Expr.AddExprIssues(i, NameExpr);
+            if (!Regex.IsMatch(ArrayNameExpression.Definition ?? string.Empty, VALID_SYMBOL)) {
+                Expression.ValidateExpressions(i, ArrayNameExpression);
+            }
 
             Issues = i;
             RaisePropertyChanged("Issues");
@@ -95,13 +97,16 @@ namespace NINA.Plugin.SequencerPlus {
         }
 
         public override Task Execute(IProgress<ApplicationStatus> progress, CancellationToken token) {
-            Symbol.Array arr;
-            if (Symbol.Arrays.TryGetValue(NameExpr.StringValue, out arr)) {
-                arr.Clear();
-            } else {
-                Symbol.Arrays.TryAdd(NameExpr.StringValue, new Symbol.Array());
-            }
+            SequenceArrayStore.Shared.Initialize(ResolveName());
             return Task.CompletedTask;
+        }
+
+        private string ResolveName() {
+            if (Regex.IsMatch(ArrayNameExpression.Definition ?? string.Empty, VALID_SYMBOL)) {
+                return ArrayNameExpression.Definition;
+            }
+            ArrayNameExpression.Evaluate();
+            return ArrayNameExpression.StringValue ?? ArrayNameExpression.ValueString;
         }
     }
 }
