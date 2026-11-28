@@ -60,9 +60,18 @@ namespace NINA.Plugin.SequencerPlus {
             foreach (ISequenceItem item in Instructions.Items) {
                 item.ResetProgress();
             }
-            if (Condition != null && !(Condition.Items == null || Condition.Items.Count == 0)) {
-                Condition.Items[0].Status = NINA.Core.Enum.SequenceEntityStatus.CREATED;
+            ResetCondition();
+        }
+
+        private void ResetCondition() {
+            if (Condition == null || Condition.Items == null || Condition.Items.Count == 0) {
+                return;
             }
+            ISequenceItem watched = Condition.Items[0];
+            if (watched is ISequenceContainer container) {
+                container.ResetAll();
+            }
+            watched.Status = NINA.Core.Enum.SequenceEntityStatus.CREATED;
         }
 
         public void Log(string str) {
@@ -174,6 +183,7 @@ namespace NINA.Plugin.SequencerPlus {
 
         public virtual void ResetAll() {
             ((ISequenceContainer)Instructions).ResetAll();
+            ResetCondition();
             Status = NINA.Core.Enum.SequenceEntityStatus.CREATED;
         }
 
