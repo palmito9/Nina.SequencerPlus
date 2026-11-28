@@ -6,6 +6,7 @@ using NINA.Sequencer.Conditions;
 using NINA.Sequencer.Container;
 using NINA.Sequencer.Container.ExecutionStrategy;
 using NINA.Sequencer.DragDrop;
+using NINA.Sequencer.Editing;
 using NINA.Sequencer.SequenceItem;
 using NINA.Sequencer.Trigger;
 using NINA.Sequencer.Validations;
@@ -25,7 +26,7 @@ namespace NINA.Plugin.SequencerPlus {
     [ExportMetadata("Category", "Sequencer+ (Misc)")]
     [Export(typeof(ISequenceCondition))]
     [JsonObject(MemberSerialization.OptIn)]
-    public class LoopTrigger : SequenceCondition, IValidatable {
+    public class LoopTrigger : SequenceCondition, IValidatable, ISequenceEditorChildProvider {
 
 
         [ImportingConstructor]
@@ -52,6 +53,12 @@ namespace NINA.Plugin.SequencerPlus {
 
         [JsonProperty]
         public SequentialContainer TriggerRunner { get; set; }
+
+        // NINA's edit history (1058+) reaches only Items, Conditions and Triggers unless an entity declares
+        // its other lists; the condition this loop wraps sits in TriggerRunner.
+        public IEnumerable<ISequenceEditorChildList> GetEditorChildLists() {
+            yield return new FixedEditorChildList(nameof(TriggerRunner), () => TriggerRunner);
+        }
 
         private static object lockObj = new object();
 

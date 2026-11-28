@@ -5,6 +5,7 @@ using NINA.Core.Model;
 using NINA.Equipment.Equipment.MySafetyMonitor;
 using NINA.Equipment.Interfaces.Mediator;
 using NINA.Sequencer;
+using NINA.Sequencer.Conditions;
 using NINA.Sequencer.Container;
 using NINA.Sequencer.DragDrop;
 using NINA.Sequencer.Editing;
@@ -316,6 +317,49 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             s.Trigger.Runner.Items.Should().Equal(s.Wait, s.Outside);
             s.Outer.Items.Should().BeEmpty();
             s.Outside.Parent.Should().BeSameAs(s.Trigger.Runner);
+        }
+    }
+
+    [TestFixture]
+    public class EditorHistoryRelaxedLoopTests {
+
+        private sealed record LoopSetup(SequenceRootContainer Root, LoopTrigger Relaxed, LoopCondition Condition);
+
+        private static LoopSetup Build() {
+            var root = new SequenceRootContainer();
+            var outer = new SequentialContainer();
+            root.Add(outer);
+            var relaxed = new LoopTrigger();
+            outer.Add(relaxed);
+            var condition = new LoopCondition { Iterations = 3 };
+            relaxed.TriggerRunner.Add(condition);
+            return new LoopSetup(root, relaxed, condition);
+        }
+
+        [Test]
+        public void TheEditHistoryReachesTheWrappedCondition() {
+            var s = Build();
+
+            var lists = EditorHistory.Lists(s.Root);
+
+            lists.Should().Contain(l => ReferenceEquals(l.Owner, s.Relaxed) && l.Name == nameof(LoopTrigger.TriggerRunner));
+            lists.Should().Contain(l => ReferenceEquals(l.Owner, s.Relaxed.TriggerRunner) && l.Name == "Conditions");
+        }
+
+        // SPT-20 "C1 Relaxed Loop TriggerRunner": delete its condition, then undo.
+        [Test]
+        public void WrappedConditionDeleted_UndoRestoresIt() {
+            var s = Build();
+
+            var edit = EditorHistory.Record(s.Root, () => s.Condition.Detach());
+            s.Relaxed.TriggerRunner.Conditions.Should().BeEmpty();
+
+            EditorHistory.Undo(edit);
+            s.Relaxed.TriggerRunner.Conditions.Should().Equal(s.Condition);
+            s.Condition.Parent.Should().BeSameAs(s.Relaxed.TriggerRunner);
+
+            EditorHistory.Redo(edit!);
+            s.Relaxed.TriggerRunner.Conditions.Should().BeEmpty();
         }
     }
 }
