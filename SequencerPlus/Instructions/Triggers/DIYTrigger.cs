@@ -1,4 +1,5 @@
 ﻿using Newtonsoft.Json;
+using NINA.Core.Enum;
 using NINA.Core.Model;
 using NINA.Core.Utility;
 using NINA.Sequencer.Container;
@@ -89,15 +90,18 @@ namespace NINA.Plugin.SequencerPlus {
         /// <returns></returns>
         public override async Task Execute(ISequenceContainer context, IProgress<ApplicationStatus> progress, CancellationToken token) {
             InFlight = true;
+            // The instructions run in the firing instruction set's context, as before. The runner does not report
+            // RUNNING while it moves, so the wrapped trigger does not re-initialise (Center After Drift, Trigger On Unsafe).
+            TriggerRunner.Status = SequenceEntityStatus.CREATED;
             TriggerRunner.AttachNewParent(context);
 
             try {
                 Logger.Info("DIY Trigger executing...");
-                await TriggerRunner.Run(progress, token);
+                await new InstructionRun(TriggerRunner).Run(progress, token);
             } finally {
                 InFlight = false;
-                TriggerRunner.Parent?.Remove(TriggerRunner);
                 TriggerRunner.AttachNewParent(Parent);
+                MirrorParentStatus();
             }
         }
         public override bool ShouldTrigger(ISequenceItem previousItem, ISequenceItem nextItem) {
@@ -124,8 +128,62 @@ namespace NINA.Plugin.SequencerPlus {
 
         // Per Nick Holland
         public override void SequenceBlockInitialize() {
+            MirrorParentStatus();
             if (!InFlight && TriggerRunner.Triggers.FirstOrDefault() != null)
                 TriggerRunner.Triggers.FirstOrDefault().SequenceBlockInitialize();
+        }
+
+        public override void SequenceBlockStarted() {
+            MirrorParentStatus();
+            TriggerRunner.Triggers.FirstOrDefault()?.SequenceBlockStarted();
+        }
+
+        public override void SequenceBlockFinished() {
+            TriggerRunner.Triggers.FirstOrDefault()?.SequenceBlockFinished();
+        }
+
+        public override void SequenceBlockTeardown() {
+            TriggerRunner.Triggers.FirstOrDefault()?.SequenceBlockTeardown();
+            TriggerRunner.Status = SequenceEntityStatus.CREATED;
+        }
+
+        public override void Initialize() {
+            TriggerRunner.Triggers.FirstOrDefault()?.Initialize();
+        }
+
+        public override void Teardown() {
+            TriggerRunner.Triggers.FirstOrDefault()?.Teardown();
+        }
+
+        // The wrapped trigger's parent is the runner. As in NINA's Custom Trigger it reports RUNNING while this
+        // trigger's instruction set runs.
+        private void MirrorParentStatus() {
+            TriggerRunner.Status = Parent?.Status == SequenceEntityStatus.RUNNING
+                ? SequenceEntityStatus.RUNNING : SequenceEntityStatus.CREATED;
+        }
+
+        // Runs the instructions without resetting or cleaning up the wrapped trigger: it shares the runner's instruction
+        // list but holds no trigger, so NINA does not initialize, start, finish or tear down the wrapped trigger as part
+        // of this run. Between the instructions the runner's trigger is still checked, as before: that is how a one-shot
+        // wrapped trigger (S+ Autofocus or Interrupt Trigger) spends itself. Attaching it notifies nobody, as with NINA's
+        // own trigger-runner context container.
+        private sealed class InstructionRun : SequentialContainer, ITriggerable {
+            private readonly SequentialContainer runner;
+
+            public InstructionRun(SequentialContainer runner) {
+                this.runner = runner;
+                Items = runner.Items;
+                AttachNewParent(runner.Parent);
+            }
+
+            public override void AfterParentChanged() {
+            }
+
+            Task ITriggerable.RunTriggers(ISequenceItem previousItem, ISequenceItem nextItem, IProgress<ApplicationStatus> progress, CancellationToken token) =>
+                runner.RunTriggers(previousItem, nextItem, progress, token);
+
+            Task ITriggerable.RunTriggersAfter(ISequenceItem previousItem, ISequenceItem nextItem, IProgress<ApplicationStatus> progress, CancellationToken token) =>
+                runner.RunTriggersAfter(previousItem, nextItem, progress, token);
         }
 
         public override void AfterParentChanged() {
