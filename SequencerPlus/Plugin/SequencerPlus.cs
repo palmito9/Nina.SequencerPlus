@@ -401,6 +401,18 @@ namespace NINA.Plugin.SequencerPlus {
             }
         }
 
+        private bool logMode = false;
+
+        // Debug Logging on the Options page, as in v3: in memory only, it lets SPLogger.Debug messages reach NINA's log.
+        public bool LogMode {
+            get { return logMode; }
+            set {
+                logMode = value;
+                SPLogger.LogLevel = value ? SPLogger.Level.DEBUG : SPLogger.Level.INFO;
+                RaisePropertyChanged();
+            }
+        }
+
         public string ProfileSpecificNotificationMessage {
             get { return PluginSettings.GetValueString(nameof(ProfileSpecificNotificationMessage), string.Empty); }
             set {
