@@ -120,15 +120,16 @@ namespace NINA.Plugin.SequencerPlus {
                 progress?.Report(p);
             });
 
+            cts = new CancellationTokenSource();
+            linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cts.Token, token);
+            StartTime = DateTime.Now;
+            TimedOut = false;
+
+            // Started last: the watchdog runs CheckTimer at once, which must see this run's StartTime and tokens.
             ConditionWatchdog watch = new ConditionWatchdog(CheckTimer, TimeSpan.FromSeconds(5));
             _ = watch.Start();
 
-            cts = new CancellationTokenSource();
-            linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cts.Token, token);
-
             try {
-                StartTime = DateTime.Now;
-                TimedOut = false;
                 // Execute the conditional
                 condition.Status = NINA.Core.Enum.SequenceEntityStatus.CREATED;
                 await condition.Run(progress, linkedCts.Token);
