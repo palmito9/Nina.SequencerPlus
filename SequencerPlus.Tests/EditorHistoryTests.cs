@@ -14,6 +14,8 @@ using NINA.WPF.Base.Interfaces.Mediator;
 using NUnit.Framework;
 using System.Collections;
 using System.Reflection;
+using System.Windows;
+using System.Windows.Media;
 
 namespace NINA.Plugin.SequencerPlus.Tests {
 
@@ -219,6 +221,101 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             s.When.Instructions.Items.Should().Equal(s.Body, s.Outside);
             s.Outer.Items.Should().BeEmpty();
             s.Outside.Parent.Should().BeSameAs(s.When.Instructions);
+        }
+    }
+
+    // Interrupt Trigger reads a WPF resource in a field initializer, so this fixture provides a WPF Application
+    // and the resource as OneShotTriggerRearmTests does, and removes the Application again afterwards. WPF allows
+    // one Application per AppDomain and remembers that one was created even after _appInstance is reset, so both
+    // fixtures can run, in either order, only if that flag is cleared as well.
+    [TestFixture]
+    public class EditorHistoryInterruptTriggerTests {
+
+        private static readonly FieldInfo AppInstance = typeof(Application).GetField("_appInstance", BindingFlags.Static | BindingFlags.NonPublic)!;
+        private static readonly FieldInfo AppCreated = typeof(Application).GetField("_appCreatedInThisAppDomain", BindingFlags.Static | BindingFlags.NonPublic)!;
+
+        private bool createdApplication;
+
+        [OneTimeSetUp]
+        public void ProvideWpfResources() {
+            var thread = new Thread(() => {
+                if (Application.Current == null) {
+                    AppCreated.SetValue(null, false);
+                    _ = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+                    createdApplication = true;
+                }
+                if (Application.Current!.Resources["HourglassSVG"] == null) {
+                    var geometry = new GeometryGroup();
+                    geometry.Freeze();
+                    Application.Current.Resources["HourglassSVG"] = geometry;
+                }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+        }
+
+        [OneTimeTearDown]
+        public void RemoveWpfApplication() {
+            if (!createdApplication) return;
+            AppInstance.SetValue(null, null);
+            AppCreated.SetValue(null, false);
+        }
+
+        private sealed record InterruptSetup(SequenceRootContainer Root, SequentialContainer Outer, InterruptTrigger Trigger, ISequenceItem Wait, HistoryItem Outside);
+
+        private static InterruptSetup Build() {
+            var root = new SequenceRootContainer();
+            var outer = new SequentialContainer();
+            root.Add(outer);
+            var trigger = new InterruptTrigger();
+            outer.Add(trigger);
+            var outside = new HistoryItem("Outside");
+            outer.Add(outside);
+            return new InterruptSetup(root, outer, trigger, trigger.Runner.Items.Single(), outside);
+        }
+
+        [Test]
+        public void TheEditHistoryReachesTheRunner() {
+            var s = Build();
+
+            EditorHistory.Lists(s.Root).Should().Contain(l => ReferenceEquals(l.Owner, s.Trigger.Runner) && l.Name == "Items");
+        }
+
+        // SPT-20 C1-c for the Interrupt Trigger runner: delete its Wait Indefinitely, then undo.
+        [Test]
+        public void RunnerItemDeleted_UndoRestoresIt() {
+            var s = Build();
+
+            var edit = EditorHistory.Record(s.Root, () => s.Wait.Detach());
+            s.Trigger.Runner.Items.Should().BeEmpty();
+
+            EditorHistory.Undo(edit);
+            s.Trigger.Runner.Items.Should().Equal(s.Wait);
+            s.Wait.Parent.Should().BeSameAs(s.Trigger.Runner);
+
+            EditorHistory.Redo(edit!);
+            s.Trigger.Runner.Items.Should().BeEmpty();
+        }
+
+        // SPT-20 C1-a for the Interrupt Trigger runner: an instruction dragged from outside into it.
+        [Test]
+        public void ItemDroppedIntoTheRunner_UndoAndRedoKeepItInOneList() {
+            var s = Build();
+
+            var edit = EditorHistory.Record(s.Root,
+                () => s.Trigger.Runner.DropIntoCommand.Execute(new DropIntoParameters(s.Outside, s.Wait, DropTargetEnum.Bottom)));
+            s.Trigger.Runner.Items.Should().Equal(s.Wait, s.Outside);
+            s.Outer.Items.Should().BeEmpty();
+
+            EditorHistory.Undo(edit);
+            s.Trigger.Runner.Items.Should().Equal(s.Wait);
+            s.Outer.Items.Should().Equal(s.Outside);
+
+            EditorHistory.Redo(edit!);
+            s.Trigger.Runner.Items.Should().Equal(s.Wait, s.Outside);
+            s.Outer.Items.Should().BeEmpty();
+            s.Outside.Parent.Should().BeSameAs(s.Trigger.Runner);
         }
     }
 }

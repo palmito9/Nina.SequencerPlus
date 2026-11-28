@@ -5,6 +5,7 @@ using NINA.Core.Enum;
 using NINA.Core.Model;
 using NINA.Core.Utility;
 using NINA.Sequencer.Container;
+using NINA.Sequencer.Editing;
 using NINA.Sequencer.SequenceItem;
 using NINA.Sequencer.Trigger;
 using NINA.Sequencer.Utility;
@@ -28,12 +29,18 @@ namespace NINA.Plugin.SequencerPlus {
     [Export(typeof(ISequenceTrigger))]
     
     [JsonObject(MemberSerialization.OptIn)]
-    public class InterruptTrigger : SequenceTrigger, IValidatable, IDSOTargetProxy {
+    public class InterruptTrigger : SequenceTrigger, IValidatable, IDSOTargetProxy, ISequenceTriggerEditor {
 
         private GeometryGroup HourglassIcon = (GeometryGroup)Application.Current.Resources["HourglassSVG"];
 
         [JsonProperty]
         public IfContainer Runner { get; set; }
+
+        // NINA's edit history (1058+): the instructions run on an interrupt sit in Runner, outside
+        // TriggerRunner, so they are declared here, as NINA's Programmable Meridian Flip does.
+        IEnumerable<ISequenceContainer> ISequenceTriggerEditor.GetAdditionalEditorContainers() {
+            yield return Runner;
+        }
 
         [ImportingConstructor]
         public InterruptTrigger() {
