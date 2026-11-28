@@ -189,6 +189,10 @@ namespace NINA.Plugin.SequencerPlus {
                         json["Text"] = json["Script"];
                         json.Remove("Script");
                     }
+                    // As for External Script +: upgrade the symbols in the {expression} placeholders.
+                    if (json["Text"] is JValue text && text.Type == JTokenType.String && text.ToString().Length > 0) {
+                        json["Text"] = Regex.Replace(text.ToString(), "\\{([^}]+)\\}", m => "{" + UpdateSymbols(m.Groups[1].Value) + "}");
+                    }
                     return json;
 
                 // ─── Conditions ───────────────────────────────────────────
