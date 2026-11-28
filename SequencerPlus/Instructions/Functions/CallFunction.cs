@@ -199,8 +199,6 @@ namespace NINA.Plugin.SequencerPlus {
                 ?? throw new SequenceEntityFailedException("Selected Function not found: " + TemplateName);
 
             var broker = SymbolBroker ?? SequencerPlusPlugin.SymbolBroker;
-            var sp = SequencerPlusPlugin.SymbolProvider;
-            var stringArgNames = new List<string>();
             // A previous run of this instance left its argument Variables registered in this scope;
             // release them so the new ones register under the same names.
             foreach (var previous in argumentVariables) {
@@ -211,18 +209,14 @@ namespace NINA.Plugin.SequencerPlus {
                 if (string.IsNullOrWhiteSpace(arg.Label)) continue;
                 var evalExpr = new NinaExpression(arg.Expression.Definition, (ISequenceEntity)(object)this);
                 evalExpr.Type = arg.Expression.Type ?? "Double";
-                evalExpr.Default = arg.Expression.Default;
                 evalExpr.SymbolBroker = broker;
                 evalExpr.Evaluate();
-                bool isNumeric = double.TryParse(evalExpr.ValueString, NumberStyles.Any, CultureInfo.InvariantCulture, out _);
-                if (isNumeric) {
-                    var argVar = new Variable(arg.Label, evalExpr.ValueString, (ISequenceContainer)(object)this);
-                    ((IDroppable)(object)argVar).AttachNewParent((ISequenceContainer)(object)this);
-                    argumentVariables.Add(argVar);
-                } else if (sp != null) {
-                    sp.AddOrUpdateSymbol(arg.Label, evalExpr.ValueString);
-                    stringArgNames.Add(arg.Label);
-                }
+                // Every argument, number or text, is a Variable in this call's scope: a nested call or a
+                // global symbol with the same name is not overwritten, and nothing outlives the call's scope.
+                // The constructor attaches the Variable here and evaluates it; attaching it again would
+                // re-create its expression unevaluated, which loses a text value.
+                var argVar = new Variable(arg.Label, ArgumentDefinition(arg.Label, evalExpr), (ISequenceContainer)(object)this);
+                argumentVariables.Add(argVar);
             }
 
             ISequenceContainer clone = (ISequenceContainer)((ICloneable)template.Container).Clone();
@@ -249,11 +243,20 @@ namespace NINA.Plugin.SequencerPlus {
             }
 
             await base.Execute(progress, token);
+        }
 
-            if (sp != null) {
-                foreach (var name in stringArgNames)
-                    sp.RemoveSymbol(name);
+        // The definition of an argument's Variable: the value the argument has in the caller, written so
+        // that the function reads the same number or text.  The value decides, not ValueString, which is
+        // display text (the Default as "{0}", recent times as clock text, an error as its message).
+        internal static string ArgumentDefinition(string label, NinaExpression evaluated) {
+            if (evaluated.Error != null) {
+                throw new SequenceEntityFailedException($"Argument {label} cannot be evaluated: {evaluated.Error}");
             }
+            if (double.IsNegativeInfinity(evaluated.Value) || double.IsNaN(evaluated.Value)) {
+                string text = double.IsNegativeInfinity(evaluated.Value) ? evaluated.StringValue ?? string.Empty : string.Empty;
+                return ReturnFunction.EncodeNCalcString(text);
+            }
+            return evaluated.Value.ToString("R", CultureInfo.InvariantCulture);
         }
 
         public override void AfterParentChanged() {
