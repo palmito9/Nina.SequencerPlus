@@ -8,6 +8,7 @@ using NINA.Sequencer.Validations;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.Composition;
+using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -72,6 +73,8 @@ namespace NINA.Plugin.SequencerPlus {
             }
             if (string.IsNullOrEmpty(ResultVariable)) {
                 i.Add("A result Variable must be specified");
+            } else if (NINA.Sequencer.Logic.UserSymbol.FindSymbol(ResultVariable, Parent) is NINA.Sequencer.SequenceItem.Expressions.Constant) {
+                i.Add(ConstantResultIssue(ResultVariable));
             }
 
             Expression.ValidateExpressions(i, IndexExpression);
@@ -99,16 +102,20 @@ namespace NINA.Plugin.SequencerPlus {
                 throw new SequenceEntityFailedException("There must be a result Variable specified in order to use the Get from Array instruction");
 
             NINA.Sequencer.Logic.UserSymbol sym = NINA.Sequencer.Logic.UserSymbol.FindSymbol(ResultVariable, Parent);
-            if (sym != null && sym.Expr != null) {
+            if (sym is NINA.Sequencer.SequenceItem.Expressions.Constant)
+                throw new SequenceEntityFailedException(ConstantResultIssue(ResultVariable));
+            if (sym is NINA.Sequencer.SequenceItem.Expressions.Variable && sym.Expr != null) {
                 if (value is string vs) value = "'" + vs + "'";
-                sym.Expr.Definition = value.ToString();
-                Logger.Info("Setting Variable " + sym.Identifier + " to " + value);
+                sym.Expr.Definition = Convert.ToString(value, CultureInfo.InvariantCulture);
+                Logger.Info("Setting Variable " + sym.Identifier + " to " + sym.Expr.Definition);
             } else {
                 throw new SequenceEntityFailedException("Result Variable is not defined: " + ResultVariable);
             }
 
             return Task.CompletedTask;
         }
+
+        private static string ConstantResultIssue(string name) => "'" + name + "' is a Constant; Get from Array can only write into a Variable";
 
         private static bool IdentifierContainsPlaceholder(string s) => s != null && s.Contains('{') && s.Contains('}');
     }
