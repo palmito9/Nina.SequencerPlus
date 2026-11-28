@@ -157,6 +157,15 @@ namespace NINA.Plugin.SequencerPlus {
                     ReshapeV3Expr(json, "ValueExpr", "ValueExpression");
                     return json;
 
+                // ─── Filter wheel ─────────────────────────────────────────
+                // The S+ SwitchFilter shell is not exported, so NINA's factory cannot create it: without
+                // this redirect a v3 Switch Filter + loads as an Unknown instruction before Stage 8 runs
+                // (the Stage 8 SwitchFilter case is never reached for this JSON).
+                case "NINA.Plugin.SequencerPlus.SwitchFilter, NINA.Plugin.SequencerPlus":
+                    json["$type"] = "NINA.Sequencer.SequenceItem.FilterWheel.SwitchFilter, NINA.Sequencer";
+                    RewriteSwitchFilterShape(json);
+                    return json;
+
                 // ─── Camera ───────────────────────────────────────────────
                 case "NINA.Plugin.SequencerPlus.CoolCamera, NINA.Plugin.SequencerPlus":
                     json["$type"] = "NINA.Sequencer.SequenceItem.Camera.CoolCamera, NINA.Sequencer";
@@ -319,6 +328,23 @@ namespace NINA.Plugin.SequencerPlus {
                 if (selfRef != null && elseObj["Parent"] != null) elseObj["Parent"] = selfRef.DeepClone();
             }
             return json;
+        }
+
+        // ──────────────────────────────────────────────────────────────────
+        // v3 Switch Filter + serialized only FilterExpr: a filter name, an expression giving the filter
+        // position, or "(Current)", which v3 also assumed for an empty value.  NINA's Switch Filter takes
+        // the same text in ComboBoxText, but knows the current filter only by its localized name.
+        // ──────────────────────────────────────────────────────────────────
+        public static void RewriteSwitchFilterShape(JObject json) {
+            JToken token = json["FilterExpr"];
+            string filterExpr = token != null && token.Type == JTokenType.String ? token.ToString() : null;
+            json["ComboBoxText"] = string.IsNullOrEmpty(filterExpr) || filterExpr == "(Current)"
+                ? NINA.Core.Model.NullFilter.Instance.Name
+                : UpdateSymbols(filterExpr);
+            json.Remove("FilterExpr");
+            // Placeholders of the v4 shell.  NINA's Filter is a FilterInfo: an integer would fail Populate.
+            json.Remove("Filter");
+            json.Remove("FInfo");
         }
 
         // ──────────────────────────────────────────────────────────────────
