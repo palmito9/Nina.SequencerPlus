@@ -298,6 +298,10 @@ namespace NINA.Plugin.SequencerPlus {
             Logger.Trace("*When Interrupt*");
             if (!sequenceMediator.Initialized || !sequenceMediator.IsAdvancedSequenceRunning()) return; 
             if (!Interrupt) return;
+            if (Triggered && Check()) {
+                Triggered = false;
+                Logger.Info("When: trigger condition cleared; Triggered -> false");
+            }
             if (InFlight || Triggered || Critical) {
 
                 if (RunningItem != null) {
