@@ -71,9 +71,14 @@ namespace NINA.Plugin.SequencerPlus {
         }
 
         public override async Task Interrupt() {
-            await base.Interrupt();
-            if (ElseInstructions != null) {
-                await ElseInstructions.Interrupt();
+            try {
+                await base.Interrupt();
+            } catch (SequenceItemSkippedException) {
+                // base.Interrupt awaits the Then phase, which ended with the skip that selected Else.
+            } finally {
+                if (ElseInstructions != null) {
+                    await ElseInstructions.Interrupt();
+                }
             }
         }
 
