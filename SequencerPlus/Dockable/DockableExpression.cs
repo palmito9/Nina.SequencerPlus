@@ -1,42 +1,39 @@
-﻿using NINA.Equipment.Equipment.MyFilterWheel;
-using NINA.Profile;
+using System;
+using System.Collections.ObjectModel;
+using NINA.Equipment.Equipment.MyFilterWheel;
+using NINA.Equipment.Interfaces.ViewModel;
 using NINA.Sequencer;
 using NINA.Sequencer.Container;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using NINA.Sequencer.DragDrop;
+using NINA.Sequencer.Logic;
+using NINA.Sequencer.SequenceItem;
+using NINA.Sequencer.SequenceItem.Expressions;
 
 namespace NINA.Plugin.SequencerPlus {
-    public class DockableExpr : Expr {
 
-        public DockableExpr (string expression) : base(new SetVariable(), expression) {
-            SequenceEntity.AttachNewParent(PseudoRoot);
-        }
+    public class DockableExpression : Expression {
 
         public static SequenceRootContainer PseudoRoot = new SequenceRootContainer();
 
-        public override string Expression {
-            get {
-                return base.Expression;
-            }
+        private bool isOpen;
+        private string displayType = "Numeric";
+        private string conversionType = "None";
+        private const long ONE_YEAR = 31536000L;
+
+        public override string Definition {
+            get => base.Definition;
             set {
-                base.Expression = value;
-                // Note it's changed; save the list, remove empty items...
+                base.Definition = value;
                 if (value != null && value.Length == 0) {
-                    // Remove it...
                     SequencerPlusPluginDockable.RemoveExpr(this);
                 }
-                SequencerPlusPluginDockable.SaveDockableExprs();
+                SequencerPlusPluginDockable.SaveDockableExpressions();
                 RaisePropertyChanged("IsEditable");
             }
         }
 
         public override double Value {
-            get {
-                return base.Value;
-            }
+            get => base.Value;
             set {
                 base.Value = value;
                 RaisePropertyChanged("IsEditable");
@@ -44,9 +41,7 @@ namespace NINA.Plugin.SequencerPlus {
         }
 
         public override string Error {
-            get {
-                return base.Error;
-            }
+            get => base.Error;
             set {
                 base.Error = value;
                 RaisePropertyChanged("IsEditable");
@@ -55,102 +50,93 @@ namespace NINA.Plugin.SequencerPlus {
 
         public bool IsEditable {
             get {
-
-                ISequenceEntity runningItem = SequencerPlusPlugin.GetRunningItem();
+                ISequenceItem runningItem = SequencerPlusPlugin.GetRunningItem();
                 if (runningItem != null) {
-                    SequenceEntity = runningItem;
+                    Context = (ISequenceEntity)(object)runningItem;
                 }
-
-                Symbol s = Symbol.FindSymbol(Expression, SequenceEntity.Parent);
-                return (s != null);
+                return UserSymbol.FindSymbol(Definition, ((IDroppable)Context).Parent) != null;
             }
             set { }
         }
 
-        private bool isOpen = false;
         public bool IsOpen {
-            get { return isOpen; }
+            get => isOpen;
             set {
                 isOpen = value;
-                RaisePropertyChanged(nameof(IsOpen));
+                RaisePropertyChanged("IsOpen");
+                if (value) {
+                    RaisePropertyChanged("DisplayType");
+                    RaisePropertyChanged("ConversionType");
+                }
             }
         }
 
-        private string displayType = "Numeric";
         public string DisplayType {
             get => displayType;
             set {
-                displayType = value;
-                RaisePropertyChanged("DockableValue");
-                SequencerPlusPluginDockable.SaveDockableExprs();
+                if (displayType != value) {
+                    displayType = value;
+                    RaisePropertyChanged("DisplayType");
+                    RaisePropertyChanged("DockableValue");
+                    SequencerPlusPluginDockable.SaveDockableExpressions();
+                }
             }
         }
 
-        private string conversionType = "None";
         public string ConversionType {
             get => conversionType;
             set {
-                conversionType = value;
-                RaisePropertyChanged("DockableValue");
-                SequencerPlusPluginDockable.SaveDockableExprs();
-            }
-        }
-
-
-        private const long ONE_YEAR = 60 * 60 * 24 * 365;
-        public static string ExprValueString(double value) {
-            long start = DateTimeOffset.Now.ToUnixTimeSeconds() - ONE_YEAR;
-            long end = start + (2 * ONE_YEAR);
-            if (value > start && value < end) {
-                DateTime dt = ConvertFromUnixTimestamp(value).ToLocalTime();
-                if (dt.Day == DateTime.Now.Day + 1) {
-                    return dt.ToShortTimeString() + " tomorrow";
-                } else if (dt.Day == DateTime.Now.Day - 1) {
-                    return dt.ToShortTimeString() + " yesterday";
-                } else
-                    return dt.ToShortTimeString();
-            } else {
-                return value.ToString();
+                if (conversionType != value) {
+                    conversionType = value;
+                    RaisePropertyChanged("ConversionType");
+                    RaisePropertyChanged("DockableValue");
+                    SequencerPlusPluginDockable.SaveDockableExpressions();
+                }
             }
         }
 
         public string DockableValue {
             get {
                 Evaluate();
-                if (Error != null) {
-                    return Error;
-                }
+                if (Error != null) return Error;
                 if (DisplayType.Equals("Numeric")) {
-                    if (Value == Double.NegativeInfinity) {
-                        return StringValue;
-                    } else if (ConversionType.Equals("C to F")) {
-                        return Math.Round(32 + (Value * 9 / 5), 2).ToString() + "° F";
-                    } else if (ConversionType.Equals("m/s to mph")) {
-                        return Math.Round(Value * 2.237, 2).ToString() + " mph";
-                    } else if (ConversionType.Equals("kph to mph")) {
-                        return Math.Round(Value * .621, 2).ToString() + " mph";
-                    } else if (ConversionType.Equals("hPa to inhg")) {
-                        return Math.Round(Value * .0295, 2).ToString() + "\" hg";
-                    }
-
-                    return ExprValueString(Math.Round(Value, 2)); ;
-                } else if (DisplayType.Equals("Boolean")) {
-                    return (Value == 0) ? "False" : "True";
-                } else {
-                    FilterWheelInfo fwi = SequencerPlusPlugin.FilterWheelMediator.GetInfo();
-                    if (fwi == null || fwi.Connected == false) {
-                        return "Not connected";
-                    }
-                    var filters = SequencerPlusPlugin.ProfileService.ActiveProfile.FilterWheelSettings.FilterWheelFilters;
-                    if (Value < filters.Count) {
-                        return filters[(int)Value].Name;
-                    }
-                    return "No filter";
+                    if (Value == double.NegativeInfinity) return StringValue;
+                    if (ConversionType.Equals("C to F"))      return Math.Round(32.0 + Value * 9.0 / 5.0, 2) + "° F";
+                    if (ConversionType.Equals("m/s to mph"))  return Math.Round(Value * 2.237, 2) + " mph";
+                    if (ConversionType.Equals("kph to mph"))  return Math.Round(Value * 0.621, 2) + " mph";
+                    if (ConversionType.Equals("hPa to inhg")) return Math.Round(Value * 0.0295, 2) + "\" hg";
+                    return ExprValueString(Math.Round(Value, 2));
                 }
+                if (DisplayType.Equals("Boolean")) {
+                    return Value != 0.0 ? "True" : "False";
+                }
+                FilterWheelInfo info = SequencerPlusPlugin.FilterWheelMediator.GetInfo();
+                if (info == null || !info.Connected) return "Not connected";
+                var filters = SequencerPlusPlugin.ProfileService.ActiveProfile.FilterWheelSettings.FilterWheelFilters;
+                if (Value < filters.Count) return filters[(int)Value].Name;
+                return "No filter";
+            }
+            set {
+                RaisePropertyChanged("DockableValue");
             }
         }
 
+        public DockableExpression(string definition, ISymbolBroker symbolBroker)
+            : base(definition, (ISequenceEntity)(Variable)((SequenceItem)(object)new Variable()).Clone()) {
+            ((IDroppable)Context).AttachNewParent((ISequenceContainer)(object)PseudoRoot);
+            SymbolBroker = symbolBroker;
+        }
 
-
+        public static string ExprValueString(double value) {
+            long start = DateTimeOffset.Now.ToUnixTimeSeconds() - ONE_YEAR;
+            long end = start + (2 * ONE_YEAR);
+            if (value > start && value < end) {
+                DateTime dt = DateTimeOffset.FromUnixTimeSeconds((long)value).DateTime.ToLocalTime();
+                if (dt.Day == DateTime.Now.Day + 1) return dt.ToShortTimeString() + " tomorrow";
+                if (dt.Day == DateTime.Now.Day - 1) return dt.ToShortTimeString() + " yesterday";
+                return dt.ToShortTimeString();
+            }
+            return value.ToString();
+        }
     }
 }

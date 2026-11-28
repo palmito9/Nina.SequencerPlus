@@ -2,6 +2,7 @@
 using AvalonDock.Controls;
 using NINA.Core.Utility;
 using NINA.Core.Utility.Extensions;
+using NINA.Sequencer.Logic;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -35,31 +36,31 @@ namespace NINA.Plugin.SequencerPlus {
         }
 
         public void OpenTooltip(object sender, ToolTipEventArgs e) {
-            ((DockableExpr)((TextBlock)sender).DataContext).IsOpen = true;
+            ((DockableExpression)((TextBlock)sender).DataContext).IsOpen = true;
             e.Handled = true;
         }
 
         public void CheckDisplay(object sender, RoutedEventArgs e) {
-            DockableExpr expr = (DockableExpr)((RadioButton)sender).DataContext;
+            DockableExpression expr = (DockableExpression)((RadioButton)sender).DataContext;
             String displayType = (string)((RadioButton)sender).Content;
             expr.DisplayType = displayType;
             Logger.Info("Checked display box: " + displayType);
         }
         public void CheckConversion(object sender, RoutedEventArgs e) {
-            DockableExpr expr = (DockableExpr)((RadioButton)sender).DataContext;
+            DockableExpression expr = (DockableExpression)((RadioButton)sender).DataContext;
             String conversionType = (string)((RadioButton)sender).Content;
             expr.ConversionType = conversionType;
             Logger.Info("Checked conversion box: " + conversionType);
         }
 
         public void DeleteExpr(object sender, RoutedEventArgs e) {
-            DockableExpr expr = (DockableExpr)((Button)sender).DataContext;
+            DockableExpression expr = (DockableExpression)((Button)sender).DataContext;
             SequencerPlusPluginDockable.RemoveExpr(expr);
         }
 
         public void EditExpr(object sender, RoutedEventArgs e) {
             Grid fe = ((FrameworkElement)sender).Parent as Grid;
-            Expr expr = fe.DataContext as Expr;
+            NINA.Sequencer.Logic.Expression expr = fe.DataContext as NINA.Sequencer.Logic.Expression;
             if (expr == null) return;
 
             Popup popup = fe.FindName("popup") as Popup;
@@ -84,14 +85,17 @@ namespace NINA.Plugin.SequencerPlus {
                 }
                 Grid g = popup.Parent as Grid;
                 if (g == null) return;
-                Expr expr = g.DataContext as Expr;
+                NINA.Sequencer.Logic.Expression expr = g.DataContext as NINA.Sequencer.Logic.Expression;
                 if (expr == null) return;
                 string text = ((TextBox)sender).Text;
-                Symbol sym = Symbol.FindSymbol(expr.Expression, expr.SequenceEntity.Parent);
+                var ctxParent = (expr.Context as NINA.Sequencer.SequenceItem.ISequenceItem)?.Parent;
+                UserSymbol sym = ctxParent != null
+                    ? UserSymbol.FindSymbol(expr.Definition, ctxParent)
+                    : null;
                 if (sym != null) {
-                    sym.Definition = text;
+                    sym.Expr.Definition = text;
                     sym.Expr.Evaluate();
-                    Logger.Info("Setting " + expr.Expression + " to " + text + " in Sequencer+ Panel");
+                    Logger.Info("Setting " + expr.Definition + " to " + text + " in Sequencer+ Panel");
                 }
             }
         }
@@ -100,7 +104,7 @@ namespace NINA.Plugin.SequencerPlus {
         }
 
         public void DropExpr(object sender, DragEventArgs e) {
-            if (e.Source is TextBlock tb && tb.DataContext is DockableExpr de) {
+            if (e.Source is TextBlock tb && tb.DataContext is DockableExpression de) {
                 Grid gg = tb.Parent as Grid;
                 if (gg != null) {
                     gg.Opacity = 1;
@@ -108,8 +112,8 @@ namespace NINA.Plugin.SequencerPlus {
                 }
             }
 
-            Expr target = ((FrameworkElement)sender).DataContext as Expr;
-            ObservableCollection<DockableExpr> exprs = SequencerPlusPluginDockable.ExpressionList;
+            object target = ((FrameworkElement)sender).DataContext;
+            ObservableCollection<DockableExpression> exprs = SequencerPlusPluginDockable.ExpressionList;
             if (target == null) return;
             int targetIndex = -1;
 
@@ -126,7 +130,7 @@ namespace NINA.Plugin.SequencerPlus {
 
             if (targetIndex == sourceIndex) return;
 
-            DockableExpr source = exprs[sourceIndex];
+            DockableExpression source = exprs[sourceIndex];
             if (targetIndex > sourceIndex) {
                 for (int i = sourceIndex + 1; i <= targetIndex; i++) {
                     exprs[i - 1] = exprs[i];
@@ -137,12 +141,12 @@ namespace NINA.Plugin.SequencerPlus {
                 }
             }
             exprs[targetIndex] = source;
-            SequencerPlusPluginDockable.SaveDockableExprs();
+            SequencerPlusPluginDockable.SaveDockableExpressions();
             Logger.Info("Item " + e.Data.GetData(DataFormats.StringFormat) + " dropped at " + ((FrameworkElement)sender).DataContext);
         }
 
         public void DragEnter(object sender, DragEventArgs e) {
-            if (e.Source is TextBlock tb && tb.DataContext is DockableExpr de) {
+            if (e.Source is TextBlock tb && tb.DataContext is DockableExpression de) {
                 Grid gg = tb.Parent as Grid;
                 if (gg != null) {
                     OldBackground = gg.Background;
@@ -158,7 +162,7 @@ namespace NINA.Plugin.SequencerPlus {
         public Brush OldBackground { get; private set; }
 
         public void DragLeave(object sender, DragEventArgs e) {
-            if (e.Source is TextBlock tb && tb.DataContext is DockableExpr de) {
+            if (e.Source is TextBlock tb && tb.DataContext is DockableExpression de) {
                 Grid gg = tb.Parent as Grid;
                 if (gg != null) {
                     gg.Opacity = 1;
@@ -191,7 +195,7 @@ namespace NINA.Plugin.SequencerPlus {
 
             bool found = false;
             int i = 0;
-            foreach (DockableExpr expr in SequencerPlusPluginDockable.ExpressionList) {
+            foreach (DockableExpression expr in SequencerPlusPluginDockable.ExpressionList) {
                 if (expr == g.DataContext) {
                     found = true;
                     break;

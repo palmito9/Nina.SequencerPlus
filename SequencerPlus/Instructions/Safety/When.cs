@@ -1,4 +1,4 @@
-﻿#region "copyright"
+#region "copyright"
 
 /*
     Copyright © 2016 - 2023 Stefan Berg <isbeorn86+NINA@googlemail.com> and the N.I.N.A. contributors
@@ -12,21 +12,22 @@
 
 #endregion "copyright"
 
-using NINA.Sequencer.Validations;
+using Newtonsoft.Json;
+using NINA.Core.Enum;
+using NINA.Core.Model;
 using NINA.Core.Utility;
 using NINA.Equipment.Interfaces.Mediator;
+using NINA.Sequencer;
+using NINA.Sequencer.Generators;
+using NINA.Sequencer.Interfaces.Mediator;
+using NINA.Sequencer.Logic;
+using NINA.Sequencer.Trigger;
+using NINA.Sequencer.Utility;
+using NINA.Sequencer.Validations;
+using NINA.WPF.Base.Interfaces.Mediator;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.Composition;
-using NINA.Core.Enum;
-using NINA.Sequencer.Utility;
-using NINA.Sequencer.Trigger;
-using Newtonsoft.Json;
-using NINA.Sequencer.Interfaces.Mediator;
-using NINA.WPF.Base.Interfaces.Mediator;
-using NINA.Core.Model;
-using System.Diagnostics;
-using System.Threading.Tasks;
 
 namespace NINA.Plugin.SequencerPlus {
 
@@ -36,33 +37,34 @@ namespace NINA.Plugin.SequencerPlus {
     [ExportMetadata("Category", "Sequencer+ (Expressions)")]
     [Export(typeof(ISequenceTrigger))]
     [JsonObject(MemberSerialization.OptIn)]
-
-    public class WhenSwitch : When, IValidatable, ITrueFalse {
+    [UsesExpressions]
+    public partial class WhenSwitch : When, IValidatable, ITrueFalse {
 
         [ImportingConstructor]
         public WhenSwitch(ISafetyMonitorMediator safetyMediator, ISequenceMediator sequenceMediator, IApplicationStatusMediator applicationStatusMediator, ISwitchMediator switchMediator,
                 IWeatherDataMediator weatherMediator, ICameraMediator cameraMediator, ITelescopeMediator telescopeMediator)
             : base(safetyMediator, sequenceMediator, applicationStatusMediator, switchMediator, weatherMediator, cameraMediator, telescopeMediator) {
-            IfExpr = new Expr(this);
         }
 
-        public ICameraConsumer cameraConsumer {  get; set; } 
+        public ICameraConsumer cameraConsumer { get; set; }
 
-        protected WhenSwitch(WhenSwitch cloneMe) : base(cloneMe.safetyMediator, cloneMe.sequenceMediator, cloneMe.applicationStatusMediator, cloneMe.switchMediator, cloneMe.weatherMediator, cloneMe.cameraMediator,
+        public WhenSwitch(WhenSwitch cloneMe) : base(cloneMe.safetyMediator, cloneMe.sequenceMediator, cloneMe.applicationStatusMediator, cloneMe.switchMediator, cloneMe.weatherMediator, cloneMe.cameraMediator,
                 cloneMe.telescopeMediator) {
             if (cloneMe != null) {
                 CopyMetaData(cloneMe);
-                IfExpr = new Expr(this, cloneMe.IfExpr.Expression);
+                // PredicateExpression copy handled by the generator-emitted Clone().
                 Instructions = (IfContainer)cloneMe.Instructions.Clone();
                 Instructions.AttachNewParent(Parent);
                 Instructions.PseudoParent = this;
                 Instructions.Name = cloneMe.Name;
                 Instructions.Icon = cloneMe.Icon;
-                Predicate = cloneMe.Predicate;
                 OnceOnly = cloneMe.OnceOnly;
                 Interrupt = cloneMe.Interrupt;
             }
         }
+
+        [IsExpression]
+        public partial double Predicate { get; set; }
 
         public bool Disabled { get; set; } = false;
 
@@ -77,26 +79,6 @@ namespace NINA.Plugin.SequencerPlus {
             }
         }
 
-        [JsonProperty]
-        public string Predicate {
-            get => null;
-            set {
-                IfExpr.Expression = value;
-                RaisePropertyChanged("IfExpr");
-
-            }
-        }
-
-        private Expr _IfExpr;
-        [JsonProperty]
-        public Expr IfExpr {
-            get => _IfExpr;
-            set {
-                _IfExpr = value;
-                RaisePropertyChanged();
-            }
-        }
-
         public string ValidateConstant(double temp) {
             if ((int)temp == 0) {
                 return "False";
@@ -105,57 +87,43 @@ namespace NINA.Plugin.SequencerPlus {
             }
             return string.Empty;
         }
-        public override object Clone() {
-            return new WhenSwitch(this);
-        }
 
         protected bool IsActive() {
             return ItemUtility.IsInRootContainer(Parent) && Parent.Status == SequenceEntityStatus.RUNNING && Status != SequenceEntityStatus.DISABLED;
         }
 
         public override bool Check() {
-            Logger.Trace("When Check " + whenId + ", Expr = " + IfExpr);
+            Logger.Trace("When Check " + whenId + ", Expr = " + PredicateExpression.Definition);
             if (Disabled) {
                 Logger.Trace("Check = TRUE (Disabled)");
                 return true;
             }
 
-            Symbol.UpdateSwitchWeatherData();
-            if (IfExpr.ImageVolatile) {
-                Logger.Trace("ImageVolatile");
-                while (TakeExposure.LastImageProcessTime < TakeExposure.LastExposureTIme) {
-                    Logger.Info("Waiting 250ms for processing...");
-                    Task.Delay(250);
-                }
-                // Get latest values
-                Logger.Trace("ImageVolatile, new data");
-            }
-            IfExpr.Evaluate();
+            PredicateExpression.Evaluate();
 
-            if (!string.Equals(IfExpr.ValueString, "0", StringComparison.OrdinalIgnoreCase) && (IfExpr.Error == null)) {
+            if (!string.Equals(PredicateExpression.ValueString, "0", StringComparison.OrdinalIgnoreCase)
+                    && PredicateExpression.Error == null) {
                 Logger.Trace("Check = FALSE");
                 return false;
             }
-            Logger.Info("When Check = TRUE, Expr = " + IfExpr);
+            Logger.Info("When Check = TRUE, Expr = " + PredicateExpression.Definition);
             return true;
         }
 
         public override string ToString() {
-            return $"Trigger: {nameof(When)} Expression: {IfExpr.Expression} Value: {IfExpr.ValueString}";
+            return $"Trigger: {nameof(When)} Expression: {PredicateExpression?.Definition} Value: {PredicateExpression?.ValueString}";
         }
 
         public override bool AllowMultiplePerSet => true;
 
-        public IList<string> Switches { get; set; } = null;
-        public new bool Validate() {
+        // v3 Switches property removed — only consumer was deleted ExprComboControl.
 
+        public new bool Validate() {
             CommonValidate();
 
             var i = new List<string>();
-            Expr.AddExprIssues(i, IfExpr);
-
-            Switches = Symbol.GetSwitches();
-            RaisePropertyChanged("Switches");
+            Expression.ValidateExpressions(i, PredicateExpression);
+            ExpressionHelper.AddPowerupsConflictIssues(i, PredicateExpression);
 
             Issues = i;
             return i.Count == 0;

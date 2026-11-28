@@ -13,10 +13,15 @@ using NINA.Sequencer.Interfaces.Mediator;
 using System.Linq;
 using System.Windows.Input;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using NINA.Sequencer.Logic;
+using NINA.Core.Utility;
+using System;
+using System.Collections.Generic;
 
 namespace NINA.Plugin.SequencerPlus {
     [ExportMetadata("Name", "Constant/Variable Container")]
-    [ExportMetadata("Description", "A container for Constant and Variable definitions, and Annotations.")]
+    [ExportMetadata("Description", "A scoped container for NINA Variable, Constant, and GlobalVariable instructions. Variables defined here are visible to all items inside this container.")]
     [ExportMetadata("Icon", "Pen_NoFill_SVG")]
     [ExportMetadata("Category", "Sequencer+ (Expressions)")]
     [Export(typeof(ISequenceItem))]
@@ -26,7 +31,7 @@ namespace NINA.Plugin.SequencerPlus {
 
         static protected ISequenceMediator sequenceMediator;
         static protected ISequenceNavigationVM sequenceNavigationVM;
-        static protected TemplateController ninaTemplateController;
+        internal static TemplateController ninaTemplateController;
         private static ISequencerFactory sequencerFactory;
 
         [ImportingConstructor]
@@ -44,28 +49,117 @@ namespace NINA.Plugin.SequencerPlus {
                     }
                 }
             }
+            SubscribeToItemsCollection();
+        }
+
+        private void SubscribeToItemsCollection() {
+            if (Items is ObservableCollection<ISequenceItem> oc) {
+                oc.CollectionChanged += OnItemsCollectionChanged;
+            }
+        }
+
+        private void OnItemsCollectionChanged(object sender, NotifyCollectionChangedEventArgs e) {
+            SyncParentScope();
+        }
+
+        // Parent scope: symbols defined here keep this container as their Parent (so delete, move
+        // and drag behave as in any container) and are additionally entered into the parent's
+        // symbol table, which is where NINA's FindSymbol looks when resolving from a sibling.
+        // Identifier renames raise no notification; NINA's 5 s background Validate() re-syncs them.
+        private readonly object parentScopeLock = new object();
+        private ISequenceContainer parentScope;
+        private readonly Dictionary<string, UserSymbol> parentScopeEntries = new Dictionary<string, UserSymbol>(StringComparer.Ordinal);
+
+        private void SyncParentScope() {
+            lock (parentScopeLock) {
+                var desired = new Dictionary<string, UserSymbol>(StringComparer.Ordinal);
+                if (Parent != null) {
+                    foreach (var item in GetItemsSnapshot()) {
+                        if (item is UserSymbol symbol && symbol.SParent() == this && !string.IsNullOrEmpty(symbol.Identifier)) {
+                            desired.TryAdd(symbol.Identifier, symbol);
+                        }
+                    }
+                }
+
+                bool scopeChanged = !ReferenceEquals(parentScope, Parent);
+                foreach (var entry in parentScopeEntries.ToList()) {
+                    if (scopeChanged || !desired.TryGetValue(entry.Key, out var symbol) || !ReferenceEquals(symbol, entry.Value)) {
+                        if (parentScope != null && UserSymbol.SymbolCache.TryGetValue(parentScope, out var table)) {
+                            table.TryRemove(entry);
+                        }
+                        parentScopeEntries.Remove(entry.Key);
+                        UserSymbol.SymbolDirty(entry.Value);
+                    }
+                }
+
+                parentScope = Parent;
+                if (parentScope == null) return;
+                foreach (var entry in desired) {
+                    if (parentScopeEntries.ContainsKey(entry.Key)) continue;
+                    var table = UserSymbol.SymbolCache.GetOrAdd(parentScope, _ => new UserSymbol.SymbolDictionary());
+                    // Same symbol already present (registered there under the old re-scoping design): adopt it.
+                    if (ReferenceEquals(table.GetOrAdd(entry.Key, entry.Value), entry.Value)) {
+                        parentScopeEntries[entry.Key] = entry.Value;
+                    }
+                }
+            }
         }
 
         public CVContainer(CVContainer copyMe) : this(sequenceMediator) {
             if (copyMe != null) {
                 CopyMetaData(copyMe);
-              }
+            }
         }
 
         public CVContainer(IExecutionStrategy strategy) : base(strategy) {
         }
 
         public override object Clone() {
-            var clone = new CVContainer(this) {
-                Icon = Icon,
-                Name = Name,
-                Items = new ObservableCollection<ISequenceItem>(Items.Select(i => i.Clone() as ISequenceItem))
-            };
-            foreach (var item in clone.Items) {
-                item.AttachNewParent(clone);
+            // Do not replace Items — the CollectionChanged subscription (from the constructor
+            // via this(sequenceMediator)) must stay on the same ObservableCollection instance.
+            var clone = new CVContainer(this);
+            clone.Icon = Icon;
+            clone.Name = Name;
+            foreach (var item in Items) {
+                var clonedItem = item.Clone() as ISequenceItem;
+                if (clonedItem != null) {
+                    clone.Items.Add(clonedItem);       // CollectionChanged fires; clone.Parent=null → no re-scope yet
+                    clonedItem.AttachNewParent(clone); // attach to clone for containment
+                }
             }
             return clone;
+        }
 
+        // Mirrors SequenceContainer.AfterParentChanged.  Sequences saved by the earlier re-scoping
+        // design carry "Parent" refs to this container's parent; those items are re-attached here
+        // (which notifies them once) instead of being notified and then re-attached.
+        public override void AfterParentChanged() {
+            foreach (var item in GetItemsSnapshot()) {
+                if (item.Parent != this) {
+                    item.AttachNewParent(this);
+                } else {
+                    item.AfterParentChanged();
+                }
+                ValidateQuietly(item as IValidatable);
+            }
+            foreach (var condition in GetConditionsSnapshot()) {
+                condition.AfterParentChanged();
+                ValidateQuietly(condition as IValidatable);
+            }
+            foreach (var trigger in GetTriggersSnapshot()) {
+                trigger.AfterParentChanged();
+                ValidateQuietly(trigger as IValidatable);
+            }
+            SyncParentScope();
+        }
+
+        private static void ValidateQuietly(IValidatable validatable) {
+            if (validatable == null) return;
+            try {
+                validatable.Validate();
+            } catch (Exception ex) {
+                Logger.Error(ex);
+            }
         }
 
         private GalaSoft.MvvmLight.Command.RelayCommand addTemplate;
@@ -75,13 +169,20 @@ namespace NINA.Plugin.SequencerPlus {
         public bool ShowAddTemplate {  get; set; }
 
         public override bool Validate() {
+            SyncParentScope();
             return base.Validate();
         }
 
-        public override void AfterParentChanged() {
-            base.AfterParentChanged();
-            foreach (var item in Items) {
-                item.AfterParentChanged();
+        internal static void EnsureInitialized() {
+            if (ninaTemplateController != null || sequenceMediator == null) return;
+            FieldInfo fi = sequenceMediator.GetType().GetField("sequenceNavigation", BindingFlags.Instance | BindingFlags.NonPublic);
+            if (fi != null) {
+                var navVm = fi.GetValue(sequenceMediator) as ISequenceNavigationVM;
+                ISequence2VM s2vm = navVm?.Sequence2VM;
+                if (s2vm != null) {
+                    PropertyInfo pi = s2vm.GetType().GetRuntimeProperty("TemplateController");
+                    ninaTemplateController = pi?.GetValue(s2vm) as TemplateController;
+                }
             }
         }
 

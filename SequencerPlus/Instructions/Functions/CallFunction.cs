@@ -1,0 +1,275 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Collections.ObjectModel;
+using System.ComponentModel.Composition;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.Serialization;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using GalaSoft.MvvmLight.Command;
+using RelayCommand = GalaSoft.MvvmLight.Command.RelayCommand;
+using Newtonsoft.Json;
+using NINA.Core.Model;
+using NINA.Core.Utility;
+using NINA.Sequencer;
+using NINA.Sequencer.Container;
+using NINA.Sequencer.DragDrop;
+using NINA.Sequencer.Interfaces.Mediator;
+using NINA.Sequencer.SequenceItem;
+using NINA.Sequencer.SequenceItem.Expressions;
+using NINA.Sequencer.Validations;
+using NINA.ViewModel.Sequencer;
+using CommunityToolkit.Mvvm.ComponentModel;
+using NinaExpression = NINA.Sequencer.Logic.Expression;
+
+namespace NINA.Plugin.SequencerPlus {
+
+    [ExportMetadata("Name", "Call Function")]
+    [ExportMetadata("Description", "Call into a Function Template with optional arguments")]
+    [ExportMetadata("Icon", "WandSVG")]
+    [ExportMetadata("Category", "Sequencer+ (Fun-ctions)")]
+    [Export(typeof(ISequenceContainer))]
+    [Export(typeof(ISequenceItem))]
+    [JsonObject(MemberSerialization.OptIn)]
+    public class CallFunction : SequentialContainer, IValidatable {
+
+        private static ISequenceMediator sequenceMediator;
+        private static ISequenceNavigationVM sequenceNavigationVM;
+        internal static TemplateController NinaTemplateController { get; private set; }
+
+        private TemplatedSequenceContainer selectedTemplate;
+        private System.Collections.Generic.IList<ISequenceItem> savedItems;
+
+        [JsonProperty]
+        public string TemplateName { get; set; }
+
+        [JsonProperty]
+        public ObservableCollection<ExpressionArg> Arguments { get; set; }
+
+        [JsonProperty]
+        public string Result { get; set; } = string.Empty;
+
+        public System.Windows.Input.ICommand AddArgumentCommand { get; private set; }
+        public System.Windows.Input.ICommand RemoveArgumentCommand { get; private set; }
+
+        public TemplatedSequenceContainer[] SortedTemplates {
+            get {
+                if (NinaTemplateController == null) return System.Array.Empty<TemplatedSequenceContainer>();
+                lock (NinaTemplateController) {
+                    var array = NinaTemplateController.Templates.ToArray();
+                    System.Array.Sort(array, (a, b) => string.Compare(a.Container.Name, b.Container.Name));
+                    return array;
+                }
+            }
+        }
+
+        public TemplatedSequenceContainer SelectedTemplate {
+            get => selectedTemplate;
+            set {
+                if (value == null) {
+                    value = FindTemplate(TemplateName);
+                    if (value == null) return;
+                }
+                selectedTemplate = value;
+                TemplateName = selectedTemplate?.Container?.Name;
+                if (selectedTemplate?.Container is DefineFunction df) {
+                    SyncArgumentsFromDefineFunction(df);
+                }
+                RaisePropertyChanged(nameof(SelectedTemplate));
+                RaisePropertyChanged(nameof(TemplateName));
+                Validate();
+            }
+        }
+
+        internal static void EnsureInitialized(ISequenceMediator seqMediator) {
+            if (seqMediator == null || NinaTemplateController != null) return;
+            sequenceMediator = seqMediator;
+            FieldInfo field = seqMediator.GetType().GetField("sequenceNavigation", BindingFlags.Instance | BindingFlags.NonPublic);
+            if (field != null) {
+                sequenceNavigationVM = (ISequenceNavigationVM)field.GetValue(seqMediator);
+                ISequence2VM sequence2VM = sequenceNavigationVM?.Sequence2VM;
+                if (sequence2VM != null) {
+                    var tc = (TemplateController)sequence2VM.GetType().GetRuntimeProperty("TemplateController")?.GetValue(sequence2VM);
+                    NinaTemplateController = tc;
+                }
+            }
+        }
+
+        [ImportingConstructor]
+        public CallFunction(ISequenceMediator seqMediator) {
+            EnsureInitialized(seqMediator);
+            if (NinaTemplateController != null) {
+                ((ObservableObject)NinaTemplateController).PropertyChanged += (sender, args) => {
+                    if (args.PropertyName == "TemplatesLoading") RaisePropertyChanged(nameof(SortedTemplates));
+                };
+            }
+            Arguments = new ObservableCollection<ExpressionArg>();
+            AddArgumentCommand = new RelayCommand(AddArgument);
+            RemoveArgumentCommand = new RelayCommand<ExpressionArg>(RemoveArgument);
+        }
+
+        private CallFunction(CallFunction copyMe) : this(sequenceMediator) {
+            if (copyMe == null) return;
+            CopyMetaData(copyMe);
+            TemplateName = copyMe.TemplateName;
+            Arguments = new ObservableCollection<ExpressionArg>(
+                copyMe.Arguments.Select(a => new ExpressionArg(a.Label, this)));
+            Result = copyMe.Result;
+        }
+
+        private void AddArgument() {
+            var arg = new ExpressionArg("Arg" + (Arguments.Count + 1), this);
+            var broker = SymbolBroker ?? SequencerPlusPlugin.SymbolBroker;
+            if (broker != null) {
+                arg.Expression.SymbolBroker = broker;
+                arg.Expression.Context = (ISequenceEntity)(object)this;
+            }
+            Arguments.Add(arg);
+        }
+
+        private void RemoveArgument(ExpressionArg arg) {
+            if (arg != null) Arguments.Remove(arg);
+        }
+
+        private void SyncArgumentsFromDefineFunction(DefineFunction df) {
+            if (df?.Arguments == null) return;
+            if (Arguments.Count == df.Arguments.Count) {
+                for (int i = 0; i < Arguments.Count; i++)
+                    Arguments[i].Label = df.Arguments[i].Name;
+                return;
+            }
+            var savedExprs = Arguments.Select(a => a.Expression?.Definition ?? "").ToList();
+            Arguments.Clear();
+            for (int i = 0; i < df.Arguments.Count; i++) {
+                var arg = new ExpressionArg(df.Arguments[i].Name, this);
+                if (i < savedExprs.Count) arg.Expression.Definition = savedExprs[i];
+                Arguments.Add(arg);
+            }
+        }
+
+        protected TemplatedSequenceContainer FindTemplate(string name) {
+            if (NinaTemplateController == null || name == null) return null;
+            lock (NinaTemplateController) {
+                for (int i = 0; i < 4; i++) {
+                    try {
+                        foreach (var t in SortedTemplates) {
+                            if (t.Container.Name.Equals(name)) return t;
+                        }
+                        return null;
+                    } catch (Exception) {
+                        Thread.Sleep(100);
+                    }
+                }
+                return null;
+            }
+        }
+
+        [OnSerializing]
+        public void OnSerializing(StreamingContext context) {
+            savedItems = new ObservableCollection<ISequenceItem>(Items.Select(i => (ISequenceItem)((ICloneable)i).Clone()));
+            Items.Clear();
+        }
+
+        [OnSerialized]
+        public void OnSerialized(StreamingContext context) {
+            Items = (ObservableCollection<ISequenceItem>)savedItems;
+            RaisePropertyChanged(nameof(Items));
+        }
+
+        public override object Clone() => new CallFunction(this);
+
+        public override async Task Execute(IProgress<ApplicationStatus> progress, CancellationToken token) {
+            var template = SelectedTemplate ?? FindTemplate(TemplateName)
+                ?? throw new SequenceEntityFailedException("Selected Function not found: " + TemplateName);
+
+            var broker = SymbolBroker ?? SequencerPlusPlugin.SymbolBroker;
+            var sp = SequencerPlusPlugin.SymbolProvider;
+            var stringArgNames = new List<string>();
+            foreach (var arg in Arguments) {
+                if (string.IsNullOrWhiteSpace(arg.Label)) continue;
+                var evalExpr = new NinaExpression(arg.Expression.Definition, (ISequenceEntity)(object)this);
+                evalExpr.Type = arg.Expression.Type ?? "Double";
+                evalExpr.Default = arg.Expression.Default;
+                evalExpr.SymbolBroker = broker;
+                evalExpr.Evaluate();
+                bool isNumeric = double.TryParse(evalExpr.ValueString, NumberStyles.Any, CultureInfo.InvariantCulture, out _);
+                if (isNumeric) {
+                    var argVar = new Variable(arg.Label, evalExpr.ValueString, (ISequenceContainer)(object)this);
+                    ((IDroppable)(object)argVar).AttachNewParent((ISequenceContainer)(object)this);
+                } else if (sp != null) {
+                    sp.AddOrUpdateSymbol(arg.Label, evalExpr.ValueString);
+                    stringArgNames.Add(arg.Label);
+                }
+            }
+
+            ISequenceContainer clone = (ISequenceContainer)((ICloneable)template.Container).Clone();
+            clone.Name = "Function";
+
+            Application.Current.Dispatcher.Invoke(() => Items.Clear());
+            Application.Current.Dispatcher.Invoke(() => Items.Add((ISequenceItem)(object)clone));
+            foreach (var item in Items) item.AttachNewParent(this);
+
+            IsExpanded = false;
+            RaisePropertyChanged(nameof(IsExpanded));
+
+            // Pre-declare the result Variable in the caller's scope so ReturnFunction.Execute()
+            // can locate it via UserSymbol.FindSymbol().  The "_" prefix on Result signals that
+            // a scoped Variable should be auto-created; the actual name is the suffix.
+            if (!string.IsNullOrEmpty(Result) && Result.StartsWith("_")) {
+                new Variable(Result.Substring(1), "", Parent);
+            }
+
+            await base.Execute(progress, token);
+
+            if (sp != null) {
+                foreach (var name in stringArgNames)
+                    sp.RemoveSymbol(name);
+            }
+        }
+
+        public override void AfterParentChanged() {
+            base.AfterParentChanged();
+            var broker = SymbolBroker ?? SequencerPlusPlugin.SymbolBroker;
+            foreach (var arg in Arguments) {
+                if (arg?.Expression != null) {
+                    arg.Expression.SymbolBroker = broker;
+                    arg.Expression.Context = (ISequenceEntity)(object)this;
+                    if (!string.IsNullOrEmpty(arg.Expression.Definition))
+                        arg.Expression.Evaluate();
+                }
+            }
+            Validate();
+        }
+
+        public override void ResetProgress() {
+            base.ResetProgress();
+            Items.Clear();
+            IsExpanded = false;
+        }
+
+        public override bool Validate() {
+            if (NinaTemplateController == null) return true;
+            var list = new List<string>();
+            if (selectedTemplate == null && TemplateName == null) {
+                list.Add("A template must be selected!");
+            } else if (TemplateName != null && selectedTemplate == null) {
+                TemplatedSequenceContainer found = FindTemplate(TemplateName);
+                if (found != null) {
+                    SelectedTemplate = found;
+                } else {
+                    list.Add($"The specified template '{TemplateName}' was not found.");
+                }
+            }
+            Issues = list;
+            RaisePropertyChanged(nameof(Issues));
+            return list.Count == 0;
+        }
+
+        public override string ToString() =>
+            $"Category: {Category}, Item: {Name}, TemplateName: {TemplateName}";
+
+    }
+}

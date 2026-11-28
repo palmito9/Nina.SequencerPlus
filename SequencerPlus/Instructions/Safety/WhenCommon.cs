@@ -66,7 +66,12 @@ namespace NINA.Plugin.SequencerPlus {
             this.weatherMediator = weatherMediator;
             this.cameraMediator = cameraMediator;
             this.telescopeMediator = telescopeMediator;
-            ConditionWatchdog = new ConditionWatchdog(InterruptWhen, TimeSpan.FromSeconds(5));
+            // ConditionWatchdog is created lazily in EnsureWatchdog() — eagerly
+            // creating one per template-loaded When instance produced an
+            // ObjectDisposedException flood at startup because NINA's
+            // ConditionWatchdog.Cancel() orphans the CancellationTokenSource
+            // without Dispose() and the running Task.Delay later accesses the
+            // GC-disposed token.
             Instructions = new IfContainer();
             Instructions.AttachNewParent(Parent);
             Instructions.PseudoParent = this;
@@ -107,6 +112,18 @@ namespace NINA.Plugin.SequencerPlus {
         }
 
         public ConditionWatchdog ConditionWatchdog { get; set; }
+
+        /// <summary>
+        /// Creates the periodic safety watchdog the first time the trigger is
+        /// actually about to run inside a live sequence.  Templates load many
+        /// When/WhenUnsafe instances purely for the Factory.Triggers list and
+        /// for JSON deserialization — those instances never need a live timer.
+        /// </summary>
+        private void EnsureWatchdog() {
+            if (ConditionWatchdog == null) {
+                ConditionWatchdog = new ConditionWatchdog(InterruptWhen, TimeSpan.FromSeconds(5));
+            }
+        }
 
         [JsonProperty]
         public IfContainer Instructions { get; protected set; }
@@ -198,7 +215,8 @@ namespace NINA.Plugin.SequencerPlus {
         }
 
         public override void SequenceBlockInitialize() {
-            ConditionWatchdog?.Start();
+            EnsureWatchdog();
+            ConditionWatchdog.Start();
         }
 
         public string StartStop {

@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using NINA.Core.Model;
 using NINA.Sequencer.SequenceItem;
 using System;
@@ -8,10 +8,10 @@ using System.Threading.Tasks;
 using System.Text.RegularExpressions;
 using NINA.Sequencer.Validations;
 using System.Collections.Generic;
-using System.Reflection;
 using NINA.WPF.Base.Interfaces.ViewModel;
 using NINA.Core.Utility.Notification;
-using NINA.Core.Utility;
+using NINA.Sequencer.Generators;
+using NINA.Sequencer.Logic;
 
 namespace NINA.Plugin.SequencerPlus {
     [ExportMetadata("Name", "Add Image Pattern")]
@@ -20,9 +20,8 @@ namespace NINA.Plugin.SequencerPlus {
     [ExportMetadata("Category", "Sequencer+ (Misc)")]
     [Export(typeof(ISequenceItem))]
     [JsonObject(MemberSerialization.OptIn)]
-
-
-    public class AddImagePattern : SequenceItem, IValidatable {
+    [UsesExpressions]
+    public partial class AddImagePattern : SequenceItem, IValidatable {
 
         public static IOptionsVM OptionsVM;
 
@@ -30,76 +29,73 @@ namespace NINA.Plugin.SequencerPlus {
         public AddImagePattern(IOptionsVM options) : base() {
             Name = Name;
             Icon = Icon;
-            Expr = new Expr(this);
             OptionsVM = options;
         }
 
         public AddImagePattern(AddImagePattern copyMe) : this(OptionsVM) {
             if (copyMe != null) {
                 CopyMetaData(copyMe);
-                Expr = new Expr(this, copyMe.Expr.Expression);
+                // ExprExpression copy handled by the generator-emitted Clone().
                 Identifier = copyMe.Identifier;
+                PatternDescription = copyMe.PatternDescription;
             }
         }
 
-        [JsonProperty]
-        public Expr Expr { get; set; }
+        [IsExpression]
+        public partial string Expr { get; set; }
 
         [JsonProperty]
-        public string Identifier {  get; set; } = string.Empty;
-
-        public override object Clone() {
-            return new AddImagePattern(this);
-        }
+        public string Identifier { get; set; } = string.Empty;
 
         public override string ToString() {
-            return $"AddImagePattern: {Identifier}, Expr: {Expr}";
-
+            return $"AddImagePattern: {Identifier}, Expr: {ExprExpression?.Definition}";
         }
 
-        public IList<String> Issues {  get; set; }
+        public IList<String> Issues { get; set; } = new List<string>();
 
         public static readonly String VALID_SYMBOL = "^[A-Z]+$";
 
         private string ImagePatternAdded = String.Empty;
 
         [JsonProperty]
-        public string PatternDescription {  get; set; } = String.Empty;
+        public string PatternDescription { get; set; } = String.Empty;
 
         public class ImagePatternExpr {
-
-            public ImagePatternExpr (ImagePattern p, Expr e) {
+            public ImagePatternExpr(ImagePattern p, Expression e) {
                 Pattern = p;
                 Expr = e;
             }
-            
+
             public ImagePattern Pattern;
-            public Expr Expr;
+            public Expression Expr;
         }
 
         public static IList<ImagePatternExpr> ImagePatterns = new List<ImagePatternExpr>();
 
         public bool Validate() {
-            if (!Symbol.IsAttachedToRoot(this)) return true;
+            if (Parent == null || Parent.Parent == null) return true;
 
             IList<string> i = new List<string>();
 
-            if (Identifier.Length == 0 || Expr?.Expression.Length == 0 || Description.Length == 0) {
+            string exprDef = ExprExpression?.Definition ?? string.Empty;
+            string desc = PatternDescription ?? string.Empty;
+
+            if (Identifier.Length == 0 || exprDef.Length == 0 || desc.Length == 0) {
                 i.Add("A name, value, and description must be specified");
             } else if (!Regex.IsMatch(Identifier, VALID_SYMBOL)) {
                 i.Add("The name of an image pattern token must be all uppercase alphabetic characters");
             } else {
-                // Create it
+                // Register it once
                 if (ImagePatternAdded.Length == 0) {
-                    string desc = PatternDescription;
-                    ImagePatterns.Add(new ImagePatternExpr(new ImagePattern("$$" + Identifier + "$$", desc, "Sequencer+"), Expr));
+                    ImagePatterns.Add(new ImagePatternExpr(new ImagePattern("$$" + Identifier + "$$", desc, "Sequencer+"), ExprExpression));
                     OptionsVM.AddImagePattern(new ImagePattern("$$" + Identifier + "$$", desc, "Sequencer+") { Value = "6.66" });
                     ImagePatternAdded = Identifier;
                     Notification.ShowInformation("Image pattern '" + Identifier + "' added");
                 }
             }
 
-            Expr.Validate();
+            Expression.ValidateExpressions(i, ExprExpression);
+            ExpressionHelper.AddPowerupsConflictIssues(i, ExprExpression);
 
             Issues = i;
             RaisePropertyChanged("Issues");
@@ -110,6 +106,5 @@ namespace NINA.Plugin.SequencerPlus {
             // Doesn't Execute
             return Task.CompletedTask;
         }
-
-     }
+    }
 }

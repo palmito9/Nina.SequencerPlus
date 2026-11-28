@@ -1,0 +1,924 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.Composition;
+using System.Reflection;
+using System.Text.RegularExpressions;
+using NCalc;
+using NCalc.Exceptions;
+using Newtonsoft.Json.Linq;
+using NINA.Core.Utility;
+using NINA.Sequencer;
+using NINA.Sequencer.Conditions;
+using NINA.Sequencer.Container;
+using NINA.Sequencer.DragDrop;
+using NINA.Sequencer.Logic;
+using NINA.Sequencer.SequenceItem;
+using NINA.Sequencer.SequenceItem.Expressions;
+using NINA.Sequencer.Trigger;
+
+// Disambiguate NINA.Sequencer.Logic.Expression from NCalc.Expression.
+using NinaExpression       = NINA.Sequencer.Logic.Expression;
+using NCalcExpression      = NCalc.Expression;
+
+// Stage 2 (Create) pre-constructs these to initialize OriginalExpr before Populate
+// runs the OriginalDefinition setter (which NREs on a null OriginalExpr).
+using NinaVariable         = NINA.Sequencer.SequenceItem.Expressions.Variable;
+using NinaGlobalVariable   = NINA.Sequencer.SequenceItem.Expressions.GlobalVariable;
+
+// SwitchFilter is the one v3 plugin type that still has a deprecated shell class
+// (Instructions/Equipment/SwitchFilter.cs).  Stage 8 redirects the deserialized
+// shell to NINA's native SwitchFilter.
+using NinaSwitchFilter     = NINA.Sequencer.SequenceItem.FilterWheel.SwitchFilter;
+
+namespace NINA.Plugin.SequencerPlus {
+
+    [ExportMetadata("Name", "SequencerPlus Upgrader")]
+    [Export(typeof(ISequenceEntityUpgrader))]
+    public class SequencerPlusUpgrader : ISequenceEntityUpgrader {
+
+        private static readonly IReadOnlyDictionary<string, string> SymbolUpgradeMap =
+            new Dictionary<string, string> {
+                { "TIME",                "Uptime" },
+                { "EXITCODE",            "LastExternalScriptExitCode" },
+                { "RightAscension",      "RightAscensionJ2000" },
+                { "Declination",         "DeclinationJ2000" },
+                { "FocuserPosition",     "Focuser_Position" },
+                { "FocuserTemperature",  "Focuser_Temperature" },
+                { "SensorTemp",          "Camera_Temperature" },
+                { "camera__PixelSize",   "Camera_PixelSize" },
+                { "camera__XSize",       "Camera_XSize" },
+                { "camera__YSize",       "Camera_YSize" },
+                { "camera__CoolerPower", "Camera_CoolerPower" },
+                { "camera__CoolerOn",    "Camera_CoolerOn" },
+                { "RotatorPosition",     "Rotator_Position" },
+                { "CurrentFilter",       "CurrentFilterIndex" },
+            };
+
+        public required string Name { get; set; }
+        public required string AssemblyName { get; set; }
+        public SequenceUpgradeStage Stages => (SequenceUpgradeStage)15;
+        public static ISequencerFactory Factory { get; set; }
+
+        public bool CanUpgrade(SequenceUpgradeContext context, SequenceUpgradeStage stage) => true;
+
+        // ──────────────────────────────────────────────────────────────────
+        // Stage 1: BeforeCreate.  This is the canonical NINA ISequenceEntityUpgrader
+        // pattern (see NINA.Test/Sequencer/Serialization/JsonCreationConverterTest
+        // .cs `TrackingUpgrader`): rewrite the v3 JObject in-place to a v4-shaped
+        // JObject — change `$type` to the NINA-native v4 type, rename property
+        // keys, reshape nested v3 `Expr` objects to v4 `Expression` objects.
+        //
+        // NINA's JsonCreationConverter then runs its default Create with the
+        // rewritten `$type`, calls Factory.GetItem<T>() to instantiate the v4
+        // class, then Populate() writes the v4-shaped properties.  Nothing in
+        // Stage 8 (AfterPopulate) is required for these redirected types — the
+        // namespace early-out in UpgradeInstruction skips them.
+        //
+        // The Variable family (Variable / GlobalVariable) is the ONE exception:
+        // NINA's parameterless ctor leaves OriginalExpr=null and Populate's
+        // OriginalDefinition setter then NREs.  Stage 2 (Create) handles that
+        // by pre-constructing with InitOriginalExpr.
+        // ──────────────────────────────────────────────────────────────────
+        public static JObject Stage1TypeRedirect(string originalType, JObject json) {
+            if (originalType == null || json == null) return null;
+            switch (originalType) {
+                // ─── Containers ───────────────────────────────────────────
+                case "NINA.Plugin.SequencerPlus.TemplateContainer, NINA.Plugin.SequencerPlus":
+                    json["$type"] = "NINA.Plugin.SequencerPlus.IfContainer, NINA.Plugin.SequencerPlus";
+                    return json;
+                case "NINA.Plugin.SequencerPlus.WaitUntilSafe, NINA.Plugin.SequencerPlus":
+                    json["$type"] = "NINA.Sequencer.SequenceItem.SafetyMonitor.WaitUntilSafe, NINA.Sequencer";
+                    return json;
+
+                // ─── Variable family (SetVariable / SetConstant / SetGlobalVariable)
+                // → NINA.Sequencer.SequenceItem.Expressions.Variable / GlobalVariable
+                // v3 shape was (Variable: string, OValueExpr: string) or older
+                // (Identifier: string, OriginalDefinition: string).  Stage 2 will
+                // also pre-construct so Populate's OriginalDefinition setter works.
+                case "NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus":
+                case "NINA.Plugin.SequencerPlus.SetConstant, NINA.Plugin.SequencerPlus":
+                case "NINA.Plugin.SequencerPlus.OldSetVariable, NINA.Plugin.SequencerPlus":
+                    json["$type"] = "NINA.Sequencer.SequenceItem.Expressions.Variable, NINA.Sequencer";
+                    RewriteVariableShape(json);
+                    return json;
+                case "NINA.Plugin.SequencerPlus.SetGlobalVariable, NINA.Plugin.SequencerPlus":
+                    json["$type"] = "NINA.Sequencer.SequenceItem.Expressions.GlobalVariable, NINA.Sequencer";
+                    RewriteVariableShape(json);
+                    return json;
+
+                // ─── ResetVariable / ResetVariableToDate ──────────────────
+                case "NINA.Plugin.SequencerPlus.ResetVariable, NINA.Plugin.SequencerPlus":
+                    json["$type"] = "NINA.Sequencer.SequenceItem.Expressions.ResetVariable, NINA.Sequencer";
+                    ReshapeV3Expr(json, "Expr");
+                    json.Remove("CValueExpr");
+                    return json;
+                case "NINA.Plugin.SequencerPlus.ResetVariableToDate, NINA.Plugin.SequencerPlus":
+                    json["$type"] = "NINA.Sequencer.SequenceItem.Expressions.ResetVariableToDate, NINA.Sequencer";
+                    ReshapeV3Expr(json, "Expr");
+                    json.Remove("CValueExpr");
+                    return json;
+
+                // ─── Telescope ────────────────────────────────────────────
+                case "NINA.Plugin.SequencerPlus.SlewToAltAz, NINA.Plugin.SequencerPlus":
+                    json["$type"] = "NINA.Sequencer.SequenceItem.Telescope.SlewScopeToAltAz, NINA.Sequencer";
+                    ReshapeV3Expr(json, "AltExpr", "AltExpression");
+                    ReshapeV3Expr(json, "AzExpr",  "AzExpression");
+                    return json;
+                case "NINA.Plugin.SequencerPlus.SlewToRADec, NINA.Plugin.SequencerPlus":
+                    json["$type"] = "NINA.Sequencer.SequenceItem.Telescope.SlewScopeToRaDec, NINA.Sequencer";
+                    ReshapeV3Expr(json, "RAExpr",  "RaExpression");
+                    ReshapeV3Expr(json, "DecExpr", "DecExpression");
+                    return json;
+                case "NINA.Plugin.SequencerPlus.Center, NINA.Plugin.SequencerPlus":
+                    json["$type"] = "NINA.Sequencer.SequenceItem.Platesolving.Center, NINA.Sequencer";
+                    ReshapeV3Expr(json, "RAExpr",  "RaExpression");
+                    ReshapeV3Expr(json, "DecExpr", "DecExpression");
+                    return json;
+
+                // ─── Focuser / Rotator / Dome / Switch ────────────────────
+                case "NINA.Plugin.SequencerPlus.MoveFocuserAbsolute, NINA.Plugin.SequencerPlus":
+                    json["$type"] = "NINA.Sequencer.SequenceItem.Focuser.MoveFocuserAbsolute, NINA.Sequencer";
+                    ReshapeV3Expr(json, "PExpr", "PositionExpression");
+                    return json;
+                case "NINA.Plugin.SequencerPlus.MoveFocuserRelative, NINA.Plugin.SequencerPlus":
+                    json["$type"] = "NINA.Sequencer.SequenceItem.Focuser.MoveFocuserRelative, NINA.Sequencer";
+                    ReshapeV3Expr(json, "PExpr", "RelativePositionExpression");
+                    return json;
+                case "NINA.Plugin.SequencerPlus.MoveRotatorMechanical, NINA.Plugin.SequencerPlus":
+                    json["$type"] = "NINA.Sequencer.SequenceItem.Rotator.MoveRotatorMechanical, NINA.Sequencer";
+                    ReshapeV3Expr(json, "RExpr", "MechanicalPositionExpression");
+                    return json;
+                case "NINA.Plugin.SequencerPlus.SlewDomeAzimuth, NINA.Plugin.SequencerPlus":
+                    json["$type"] = "NINA.Sequencer.SequenceItem.Dome.SlewDomeAzimuth, NINA.Sequencer";
+                    ReshapeV3Expr(json, "AzExpr", "AzimuthDegreesExpression");
+                    return json;
+                case "NINA.Plugin.SequencerPlus.SetSwitchValue, NINA.Plugin.SequencerPlus":
+                    json["$type"] = "NINA.Sequencer.SequenceItem.Switch.SetSwitchValue, NINA.Sequencer";
+                    ReshapeV3Expr(json, "ValueExpr", "ValueExpression");
+                    return json;
+
+                // ─── Camera ───────────────────────────────────────────────
+                case "NINA.Plugin.SequencerPlus.CoolCamera, NINA.Plugin.SequencerPlus":
+                    json["$type"] = "NINA.Sequencer.SequenceItem.Camera.CoolCamera, NINA.Sequencer";
+                    ReshapeV3Expr(json, "TempExpr", "TemperatureExpression");
+                    ReshapeV3Expr(json, "DurExpr",  "DurationExpression");
+                    return json;
+
+                // ─── Utility ──────────────────────────────────────────────
+                case "NINA.Plugin.SequencerPlus.WaitForTimeSpan, NINA.Plugin.SequencerPlus":
+                    json["$type"] = "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan, NINA.Sequencer";
+                    ReshapeV3Expr(json, "WaitExpr", "TimeExpression");
+                    return json;
+                case "NINA.Plugin.SequencerPlus.WaitUntil, NINA.Plugin.SequencerPlus":
+                    json["$type"] = "NINA.Sequencer.SequenceItem.Utility.WaitUntil, NINA.Sequencer";
+                    ReshapeV3Expr(json, "PredicateExpr", "PredicateExpression");
+                    return json;
+                case "NINA.Plugin.SequencerPlus.Log, NINA.Plugin.SequencerPlus":
+                    // v3 Log → NINA Annotation.  v3 had Script (string), v4 Annotation has Text.
+                    json["$type"] = "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer";
+                    if (json.ContainsKey("Script") && !json.ContainsKey("Text")) {
+                        json["Text"] = json["Script"];
+                        json.Remove("Script");
+                    }
+                    return json;
+
+                // ─── Conditions ───────────────────────────────────────────
+                case "NINA.Plugin.SequencerPlus.LoopWhile, NINA.Plugin.SequencerPlus":
+                    json["$type"] = "NINA.Sequencer.Conditions.LoopWhile, NINA.Sequencer";
+                    ReshapeV3Expr(json, "PredicateExpr", "PredicateExpression");
+                    return json;
+
+                // ─── Triggers ─────────────────────────────────────────────
+                case "NINA.Plugin.SequencerPlus.DitherAfterExposures, NINA.Plugin.SequencerPlus":
+                    json["$type"] = "NINA.Sequencer.Trigger.Guider.DitherAfterExposures, NINA.Sequencer";
+                    ReshapeV3Expr(json, "AfterExpr", "AfterExposuresExpression");
+                    return json;
+
+                // ─── Imaging — simple ─────────────────────────────────────
+                case "NINA.Plugin.SequencerPlus.TakeExposure, NINA.Plugin.SequencerPlus":
+                    json["$type"] = "NINA.Sequencer.SequenceItem.Imaging.TakeExposure, NINA.Sequencer";
+                    ReshapeV3Expr(json, "EExpr", "ExposureTimeExpression");
+                    ReshapeV3Expr(json, "GExpr", "GainExpression");
+                    ReshapeV3Expr(json, "OExpr", "OffsetExpression");
+                    return json;
+
+                // ─── Imaging — containers ─────────────────────────────────
+                // Only the outer $type is redirected.  NINA's recursive
+                // deserialization processes inner Items independently, so
+                // each inner v3 item goes through its own Stage 1 redirect.
+                case "NINA.Plugin.SequencerPlus.TakeManyExposures, NINA.Plugin.SequencerPlus":
+                    json["$type"] = "NINA.Sequencer.SequenceItem.Imaging.TakeManyExposures, NINA.Sequencer";
+                    return json;
+                case "NINA.Plugin.SequencerPlus.SmartExposure, NINA.Plugin.SequencerPlus":
+                    json["$type"] = "NINA.Sequencer.SequenceItem.Imaging.SmartExposure, NINA.Sequencer";
+                    return json;
+                case "NINA.Plugin.SequencerPlus.TrainedFlatExposure, NINA.Plugin.SequencerPlus":
+                    json["$type"] = "NINA.Sequencer.SequenceItem.FlatDevice.TrainedFlatExposure, NINA.Sequencer";
+                    return json;
+                case "NINA.Plugin.SequencerPlus.TrainedDarkFlatExposure, NINA.Plugin.SequencerPlus":
+                    json["$type"] = "NINA.Sequencer.SequenceItem.FlatDevice.TrainedDarkFlatExposure, NINA.Sequencer";
+                    return json;
+
+                // ─── Removed plugin types — redirect to surviving equivalents ─────
+                case "NINA.Plugin.SequencerPlus.RelaxedLoop, NINA.Plugin.SequencerPlus":
+                    // Old RelaxedLoop (category "Sequencer+ (Sequence)") → LoopTrigger
+                    // (same display name, same JSON shape: TriggerRunner [JsonProperty]).
+                    json["$type"] = "NINA.Plugin.SequencerPlus.LoopTrigger, NINA.Plugin.SequencerPlus";
+                    return json;
+                case "NINA.Plugin.SequencerPlus.ExternalScript, NINA.Plugin.SequencerPlus": {
+                    // Plugin "External Script +" → NINA native ExternalScript.
+                    // Both carry [JsonProperty] Script (string); upgrade symbol names
+                    // in any {expression} placeholders before handing off to NINA.
+                    json["$type"] = "NINA.Sequencer.SequenceItem.Utility.ExternalScript, NINA.Sequencer";
+                    JToken scriptTok = json["Script"];
+                    if (scriptTok != null && scriptTok.Type == JTokenType.String) {
+                        string scriptVal = scriptTok.ToString();
+                        if (!string.IsNullOrEmpty(scriptVal)) {
+                            scriptVal = Regex.Replace(scriptVal, "\\{([^}]+)\\}", m => {
+                                string upgraded = UpdateSymbols(m.Groups[1].Value);
+                                return "{" + upgraded + "}";
+                            });
+                            json["Script"] = scriptVal;
+                        }
+                    }
+                    return json;
+                }
+                case "NINA.Plugin.SequencerPlus.IfConstant, NINA.Plugin.SequencerPlus": {
+                    // Plugin "If" (IfConstant : IfCommand : SequenceItem) →
+                    // NINA ConditionalContainer (SequenceContainer).
+                    json["$type"] = "NINA.Sequencer.Container.ConditionalContainer, NINA.Sequencer";
+                    // v3 format carries IfExpr; v4 already has PredicateExpression in NINA shape.
+                    if (json["IfExpr"] is JObject ifExpr && json["PredicateExpression"] == null) {
+                        string def = ifExpr["Expression"]?.ToString();
+                        if (!string.IsNullOrEmpty(def)) {
+                            json["PredicateExpression"] = new JObject {
+                                ["$type"]      = "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                                ["Definition"] = UpdateSymbols(def)
+                            };
+                        }
+                    }
+                    json.Remove("IfExpr");
+                    // Remove Predicate scalar: null/string in v3, double in v4.  ConditionalContainer
+                    // also generates [JsonProperty] partial double Predicate, so Populate re-fills it.
+                    json.Remove("Predicate");
+                    // IfCommand serializes Items as [JsonProperty] at top level (delegates to
+                    // Instructions.Items), so v4 JSON already has top-level Items.  For old v3
+                    // sequences that may lack the top-level Items key, extract from Instructions.
+                    // Use DeepClone() to avoid Newtonsoft parent-management conflicts.
+                    if (json["Items"] == null && json["Instructions"] is JObject instrObj && instrObj["Items"] is JObject instrItems) {
+                        json["Items"] = (JObject)instrItems.DeepClone();
+                    }
+                    json.Remove("Instructions");
+                    return json;
+                }
+                case "NINA.Plugin.SequencerPlus.IfThenElse, NINA.Plugin.SequencerPlus":
+                    return RewriteIfThenElse(json);
+            }
+            return null;
+        }
+
+        // ──────────────────────────────────────────────────────────────────
+        // v3 "If/Then/Else" (IfCommand: IfExpr + Instructions + ElseInstructions)
+        // → v4 IfThenElse (ConditionalContainer: PredicateExpression + Items + ElseInstructions).
+        // JSON already in the v4 shape has neither IfExpr nor Instructions and is left untouched.
+        //
+        // v3 items reference their container through "Parent": {"$ref"}.  The Then items'
+        // container (Instructions) is removed here, so their refs are pointed at the
+        // IfThenElse itself; v3 attached ElseInstructions to the grandparent, so it is
+        // re-pointed too.  Collections serialise as { "$id", "$values": [...] }.
+        // ──────────────────────────────────────────────────────────────────
+        public static JObject RewriteIfThenElse(JObject json) {
+            if (json["IfExpr"] == null && json["Instructions"] == null) return null;
+
+            string def = (json["IfExpr"] as JObject)?["Expression"]?.ToString();
+            if (!string.IsNullOrEmpty(def) && json["PredicateExpression"] == null) {
+                json["PredicateExpression"] = new JObject {
+                    ["$type"]      = "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                    ["Definition"] = UpdateSymbols(def)
+                };
+            }
+            json.Remove("IfExpr");
+            json.Remove("Predicate");
+            json.Remove("Condition");
+
+            JObject selfRef = json["$id"] != null ? new JObject { ["$ref"] = json["$id"].ToString() } : null;
+
+            if (json["Items"] == null && json["Instructions"] is JObject instrObj && instrObj["Items"] is JObject instrItems) {
+                JObject items = (JObject)instrItems.DeepClone();
+                if (selfRef != null && items["$values"] is JArray values) {
+                    foreach (JToken token in values) {
+                        if (token is JObject item && item["Parent"] != null) item["Parent"] = selfRef.DeepClone();
+                    }
+                }
+                json["Items"] = items;
+            }
+            json.Remove("Instructions");
+
+            if (json["ElseInstructions"] is JObject elseObj) {
+                elseObj["$type"] = "NINA.Plugin.SequencerPlus.ElseContainer, NINA.Plugin.SequencerPlus";
+                if (selfRef != null && elseObj["Parent"] != null) elseObj["Parent"] = selfRef.DeepClone();
+            }
+            return json;
+        }
+
+        // ──────────────────────────────────────────────────────────────────
+        // Reshape a v3 `Expr` JSON object {Expression, Type} into a v4 NINA
+        // `Expression` JSON object {Definition}.  Renames the property key
+        // if v4Key differs from v3Key.  Runs UpdateSymbols on the definition.
+        //
+        // Also strips the v3 *scalar proxy* key that collides with the v4
+        // [IsExpression]-generated [JsonProperty] scalar.  NINA's source
+        // generator emits, for `[IsExpression] partial double Predicate`, a
+        // serialized non-nullable `double Predicate`.  v3 serialized that
+        // proxy as `"Predicate": null` (write-only) — and Newtonsoft throws
+        // JsonSerializationException → InvalidCastException trying to assign
+        // null to a double, which aborts the entire template load.  The
+        // authoritative value now lives in `<v4key>` (Expression.Definition),
+        // so the scalar must be removed.
+        // ──────────────────────────────────────────────────────────────────
+        public static void ReshapeV3Expr(JObject parent, string v3Key, string v4Key = null) {
+            v4Key = v4Key ?? v3Key;
+
+            // Capture (and remove) the v3 source FIRST — otherwise when the v3 key
+            // equals the derived scalar (e.g. v3Key "E" → v4Key "EExpression" →
+            // scalar "E") the scalar-strip below would delete our own input.
+            JToken token = parent[v3Key];
+            if (token != null) parent.Remove(v3Key);
+
+            // Strip the colliding scalar (v4Key minus the "Expression" suffix),
+            // e.g. "PredicateExpression" → "Predicate", "TimeExpression" → "Time".
+            // NINA's [IsExpression] generator emits that scalar as a [JsonProperty]
+            // non-nullable double; v3's `"Predicate": null` would throw on Populate.
+            if (v4Key.EndsWith("Expression", StringComparison.Ordinal)) {
+                RemoveKeyIgnoreCase(parent, v4Key.Substring(0, v4Key.Length - "Expression".Length));
+            }
+
+            if (token == null) return;
+
+            string definition = null;
+            if (token.Type == JTokenType.Object) {
+                definition = token["Expression"]?.ToString();
+            } else if (token.Type == JTokenType.String) {
+                definition = token.ToString();
+            }
+            if (string.IsNullOrEmpty(definition)) return;
+
+            string upgraded = UpdateSymbols(definition);
+            parent[v4Key] = new JObject {
+                ["$type"]      = "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                ["Definition"] = upgraded
+            };
+        }
+
+        // Removes a key from a JObject, matching case-insensitively (Newtonsoft
+        // property binding is case-insensitive, so a v3 "RA" can still bind to a
+        // v4 "Ra" and must be stripped).  No-op if absent.
+        private static void RemoveKeyIgnoreCase(JObject obj, string name) {
+            if (obj == null || string.IsNullOrEmpty(name)) return;
+            if (obj.Remove(name)) return;
+            JProperty match = null;
+            foreach (JProperty prop in obj.Properties()) {
+                if (string.Equals(prop.Name, name, StringComparison.OrdinalIgnoreCase)) {
+                    match = prop;
+                    break;
+                }
+            }
+            if (match != null) match.Remove();
+        }
+
+        // ──────────────────────────────────────────────────────────────────
+        // Map any v3 Set{Variable,Constant,GlobalVariable} shape onto the v4
+        // NINA Variable shape (Identifier: string, OriginalDefinition: string).
+        //
+        // v3 went through several serialization formats over time:
+        //   • oldest:  Variable + OValueExpr  (+ CValueExpr/OValue/CValue proxies)
+        //   • SetConstant: value in Definition
+        //   • newest:  Identifier + OriginalDefinition (+ empty Definition)
+        // Pick the identifier and the authored value from whichever keys exist,
+        // then drop every v3-only proxy key.  NINA's Variable is
+        // [JsonObject(OptIn)] so leftover unknown keys are ignored — but a few
+        // (Variable, OValueExpr, Definition) are real [JsonProperty] members on
+        // OTHER NINA types and could bind unexpectedly, so strip them.
+        // ──────────────────────────────────────────────────────────────────
+        public static void RewriteVariableShape(JObject json) {
+            // Identifier — prefer an explicit Identifier, fall back to v3 Variable.
+            if ((json["Identifier"] == null || json["Identifier"].Type != JTokenType.String
+                    || json["Identifier"].ToString().Length == 0)
+                    && json["Variable"] != null && json["Variable"].Type == JTokenType.String) {
+                json["Identifier"] = json["Variable"];
+            }
+
+            // Authored value — priority: OriginalDefinition, then OValueExpr,
+            // then a non-empty Definition (SetConstant).
+            string def = null;
+            if (json["OriginalDefinition"] != null && json["OriginalDefinition"].Type == JTokenType.String)
+                def = json["OriginalDefinition"].ToString();
+            else if (json["OValueExpr"] != null && json["OValueExpr"].Type == JTokenType.String)
+                def = json["OValueExpr"].ToString();
+            else if (json["Definition"] != null && json["Definition"].Type == JTokenType.String
+                     && json["Definition"].ToString().Length > 0)
+                def = json["Definition"].ToString();
+            if (def != null)
+                json["OriginalDefinition"] = UpdateSymbols(def);
+
+            // Drop every v3-only proxy key (Identifier + OriginalDefinition stay).
+            json.Remove("Variable");
+            json.Remove("OValueExpr");
+            json.Remove("CValueExpr");
+            json.Remove("OValue");
+            json.Remove("CValue");
+            json.Remove("Definition");
+            json.Remove("Dummy");
+            json.Remove("IsSetvariable");
+            json.Remove("DuplicateName");
+            if (json["Expr"] != null && json["Expr"].Type == JTokenType.Object) {
+                // v3 Expr (NINA.Plugin.SequencerPlus.Expr) is shape-incompatible
+                // with v4 NINA Expression — drop, let NINA's ctor re-create.
+                json.Remove("Expr");
+            }
+        }
+
+        public object Upgrade(SequenceUpgradeContext context, SequenceUpgradeStage stage, object current) {
+            string text = context.OriginalTypeString ?? context.RequestedType.FullName;
+            // Stage 2 needs Factory to pre-construct Variable / GlobalVariable;
+            // wire it from the context regardless of which stage we end up in.
+            if (context.Factory != null) Factory = context.Factory;
+            switch ((int)stage) {
+                case 1:
+                    return Stage1TypeRedirect(text, context.Json) ?? current;
+
+                case 2:
+                    return CreateInstruction(text, context.Json);
+
+                case 4:
+                    if (text != null) PreUpgradeInstruction(text, context.Json);
+                    return current;
+
+                case 8:
+                    return UpgradeInstruction(current, context);
+
+                default:
+                    return current;
+            }
+        }
+
+        // ──────────────────────────────────────────────────────────────────
+        // Stage 2: Create.  Almost always returns null — letting NINA's
+        // default Create() invoke Factory.GetItem<T>() against the
+        // Stage 1-rewritten $type.
+        //
+        // The Variable / GlobalVariable types are the one exception:
+        // their parameterless [ImportingConstructor] (which Factory.GetItem
+        // calls) leaves OriginalExpr null, and the [JsonProperty]
+        // OriginalDefinition setter does `OriginalExpr.Definition = value`
+        // with no null-guard.  Populate would therefore NRE the moment it
+        // assigned OriginalDefinition.  We pre-construct via Factory and
+        // initialize OriginalExpr explicitly so Populate succeeds.
+        // ──────────────────────────────────────────────────────────────────
+        public static object CreateInstruction(string originalType, JObject jObject) {
+            if (Factory == null) return null;
+            if (jObject == null || !jObject.TryGetValue("$type", out JToken typeTok)) return null;
+            string rewrittenType = typeTok?.ToString();
+            if (string.IsNullOrEmpty(rewrittenType)) return null;
+
+            if (rewrittenType == "NINA.Sequencer.SequenceItem.Expressions.Variable, NINA.Sequencer") {
+                NinaVariable v = Factory.GetItem<NinaVariable>();
+                InitOriginalExpr(v, "", null);
+                return v;
+            }
+            if (rewrittenType == "NINA.Sequencer.SequenceItem.Expressions.GlobalVariable, NINA.Sequencer") {
+                NinaGlobalVariable gv = Factory.GetItem<NinaGlobalVariable>();
+                InitOriginalExpr(gv, "", null);
+                return gv;
+            }
+            return null;
+        }
+
+        public static void PreUpgradeInstruction(string originalType, JObject jObject) {
+            switch (originalType) {
+                case "NINA.Plugin.SequencerPlus.GetArray, NINA.Plugin.SequencerPlus":
+                case "NINA.Plugin.SequencerPlus.PutArray, NINA.Plugin.SequencerPlus":
+                    if (jObject.ContainsKey("NameExpr") && !jObject.ContainsKey("NameExprExpression")) {
+                        jObject.Add("iNameExpr", jObject["NameExpr"]); jObject.Remove("NameExpr");
+                        jObject.Add("iIExpr",    jObject["IExpr"]);    jObject.Remove("IExpr");
+                        jObject.Add("iVExpr",    jObject["VExpr"]);    jObject.Remove("VExpr");
+                    }
+                    break;
+                case "NINA.Plugin.SequencerPlus.AddImagePattern, NINA.Plugin.SequencerPlus":
+                    if (jObject.ContainsKey("Expr") && !jObject.ContainsKey("ExprExpression")) {
+                        jObject.Add("iExpr", jObject["Expr"]); jObject.Remove("Expr");
+                    }
+                    break;
+                case "NINA.Plugin.SequencerPlus.InitializeArray, NINA.Plugin.SequencerPlus":
+                case "NINA.Plugin.SequencerPlus.ForEachInArray, NINA.Plugin.SequencerPlus":
+                    if (jObject.ContainsKey("NameExpr") && !jObject.ContainsKey("NameExprExpression")) {
+                        jObject.Add("iNameExpr", jObject["NameExpr"]); jObject.Remove("NameExpr");
+                    }
+                    break;
+                case "NINA.Plugin.SequencerPlus.RepeatUntilAllSucceed, NINA.Plugin.SequencerPlus":
+                    if (jObject.ContainsKey("WaitExpr") && !jObject.ContainsKey("WaitExpression")) {
+                        jObject.Add("iWaitExpr", jObject["WaitExpr"]); jObject.Remove("WaitExpr");
+                    }
+                    break;
+                case "NINA.Plugin.SequencerPlus.ConditionalTrigger, NINA.Plugin.SequencerPlus":
+                case "NINA.Plugin.SequencerPlus.WhenSwitch, NINA.Plugin.SequencerPlus":
+                    // v3 had `IfExpr` as an Expr object — rename so it doesn't collide
+                    // with the generator-emitted PredicateExpression on the v4 class.
+                    if (jObject.ContainsKey("IfExpr") && !jObject.ContainsKey("iIfExpr")) {
+                        jObject.Add("iIfExpr", jObject["IfExpr"]);
+                        jObject.Remove("IfExpr");
+                    }
+                    // v3 had a `Predicate` JSON key:
+                    //   - WhenSwitch: always `null` (write-only proxy)
+                    //   - ConditionalTrigger: the actual expression string
+                    // (IfConstant is redirected and IfThenElse reshaped entirely in Stage 1;
+                    //  neither reaches this case.)
+                    // The v4 generator emits `Predicate` as [JsonProperty] partial Double.
+                    // Deserializing null or a string into Double throws JsonSerializationException.
+                    // Capture the v3 value into `iPredicate` for Stage 8 then drop the key.
+                    if (jObject.ContainsKey("Predicate")) {
+                        if (!jObject.ContainsKey("iPredicate"))
+                            jObject.Add("iPredicate", jObject["Predicate"]);
+                        jObject.Remove("Predicate");
+                    }
+                    // v3 ConditionalTrigger also serialized PredicateExpression / PredicateDefinition
+                    // — they're emitted again by the generator. The v3 shapes may differ; drop them
+                    // so the generator's freshly-initialized backing fields are used.  Stage 8
+                    // repopulates from iIfExpr / iPredicate.
+                    if (jObject.ContainsKey("PredicateExpression")) jObject.Remove("PredicateExpression");
+                    if (jObject.ContainsKey("PredicateDefinition")) jObject.Remove("PredicateDefinition");
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// NINA's Variable / GlobalVariable parameterless constructor (which
+        /// Factory.GetItem invokes) leaves OriginalExpr null.  Setting
+        /// OriginalDefinition or OriginalExpr.Definition on such an instance
+        /// NREs.  Stage 8 cases that migrate v3 Set*Variable / Set*Constant
+        /// must call this helper to create a populated OriginalExpr first.
+        /// </summary>
+        private static void InitOriginalExpr(Variable v, string definition, ISequenceContainer parent) {
+            if (v == null) return;
+            v.OriginalExpr = new NinaExpression(definition ?? "", (ISequenceEntity)(object)parent, (UserSymbol)(object)v);
+        }
+
+        private static T CreateNewItem<T>(ISequenceItem item) {
+            T obj = (T)((object)Factory).GetType().GetMethod("GetItem").MakeGenericMethod(typeof(T))
+                .Invoke(Factory, null);
+            ISequenceItem newItem = (ISequenceItem)(object)obj;
+            newItem.Attempts = item.Attempts;
+            newItem.ErrorBehavior = item.ErrorBehavior;
+            return obj;
+        }
+
+        /// <summary>
+        /// Reads a v3 Expr serialization directly from the original JSON.
+        /// Used by migration cases where the target class has dropped the
+        /// backward-compat <c>iXxxExpr</c> property (no reflection target).
+        /// Returns the inner Expression string with symbols upgraded.
+        /// </summary>
+        private static string GetExprFromJson(JObject json, string key) {
+            try {
+                JToken tok = json[key];
+                if (tok == null) return null;
+                // v3 Expr was serialized as either { "Expression": "..." } or a bare string
+                string raw = tok.Type == JTokenType.Object
+                    ? tok["Expression"]?.ToString()
+                    : tok.ToString();
+                return UpdateSymbols(raw);
+            } catch (Exception) {
+                Logger.Error("Exception in GetExprFromJson, key=" + key);
+                return null;
+            }
+        }
+
+        private static void PutExpr(Type t, ISequenceEntity item, string propertyName, string value) {
+            PropertyInfo prop = t.GetProperty(propertyName);
+            if (prop == null) return;
+            NinaExpression expr = prop.GetValue(item) as NinaExpression;
+            if (expr != null) expr.Definition = value;
+        }
+
+        private static string GetUpgradedSymbol(string oldSymbol) {
+            string newSymbol;
+            if (!SymbolUpgradeMap.TryGetValue(oldSymbol, out newSymbol)) return null;
+            return newSymbol;
+        }
+
+        private static string UpdateSymbols(string exprDef) {
+            if (string.IsNullOrEmpty(exprDef)) return exprDef;
+            NCalcExpression expression = new NCalcExpression(exprDef, ExpressionOptions.IgnoreCaseAtBuiltInFunctions);
+            // GetParameterNames lazily parses on first access — no need to evaluate.
+            // The previous Evaluate() call fired one NCalcParameterNotDefinedException
+            // per parameter per instruction during sequence/template load (Stage 8 runs
+            // for every v3 instruction in every loaded template).
+            IEnumerable<string> paramNames;
+            try {
+                paramNames = expression.GetParameterNames();
+            } catch (NCalcParserException) {
+                return exprDef;
+            } catch (Exception) {
+                return exprDef;
+            }
+            foreach (string param in paramNames) {
+                string upgraded = GetUpgradedSymbol(param);
+                if (upgraded != null) {
+                    exprDef = exprDef.Replace(param, upgraded);
+                    Logger.Debug($"Updated symbol '{param}' to '{upgraded}' in expression '{exprDef}'");
+                }
+            }
+            return exprDef;
+        }
+
+        private static void UpdateIfContainer(ISequenceItem item) {
+            object val = ((object)item).GetType().GetProperty("Instructions").GetValue(item, null);
+            ISequenceContainer instructions = val as ISequenceContainer;
+            if (instructions != null && instructions.Items.Count > 0) {
+                SequenceContainer target = item as SequenceContainer;
+                if (target == null) return;
+                target.Items.Clear();
+                for (int i = 0; i < instructions.Items.Count; i++) {
+                    object cloned = ((ICloneable)instructions.Items[i]).Clone();
+                    ISequenceItem clonedItem = cloned as ISequenceItem;
+                    target.Items.Add(clonedItem);
+                    ((IDroppable)clonedItem).AttachNewParent((ISequenceContainer)(object)target);
+                }
+                instructions.Items.Clear();
+            }
+            PropertyInfo condProp = ((object)item).GetType().GetProperty("Condition");
+            if (condProp == null) return;
+            object condVal = condProp.GetValue(item, null);
+            ISequenceContainer condContainer = condVal as ISequenceContainer;
+            if (condContainer != null && condContainer.Items.Count > 0) {
+                object cloned = ((ICloneable)condContainer.Items[0]).Clone();
+                ISequenceItem clonedItem = cloned as ISequenceItem;
+                PropertyInfo checkProp = ((object)item).GetType().GetProperty("CheckInstruction");
+                if (checkProp != null) checkProp.SetValue(item, clonedItem);
+                ((IDroppable)clonedItem).AttachNewParent((ISequenceContainer)item);
+                condContainer.Items.Clear();
+            }
+        }
+
+        public static object UpgradeInstruction(object obj, SequenceUpgradeContext context) {
+            JObject json = context.Json;
+            Factory = context.Factory;
+            try {
+                ISequenceItem      item      = obj as ISequenceItem;
+                ISequenceCondition condition = obj as ISequenceCondition;
+                ISequenceTrigger   trigger   = obj as ISequenceTrigger;
+                if (item == null && condition == null && trigger == null) return obj;
+
+                Type type = condition != null ? ((object)condition).GetType()
+                          : trigger   != null ? ((object)trigger).GetType()
+                          : ((object)item).GetType();
+
+                // If Stage 1 already redirected the v3 $type to a NINA-native v4
+                // type, the runtime instance is now a NINA type (e.g. NINA.Sequencer.
+                // SequenceItem.Expressions.ResetVariable).  Stage 8 has nothing more
+                // to do — and forcing it through the v3-shape switch below crashes
+                // (e.g. v4 NINA Expression has Definition, v3 Expr had Expression;
+                // reflective access on the wrong property name throws NRE).
+                if (type.Namespace != null
+                        && !type.Namespace.StartsWith("NINA.Plugin.SequencerPlus", StringComparison.Ordinal)) {
+                    return obj;
+                }
+
+                switch (type.Name) {
+                    // NOTE: Stage 8 cases for the deleted-v3 types
+                    //   DitherAfterExposures, CoolCamera, MoveRotatorMechanical, SetSwitchValue,
+                    //   SlewToAltAz, SlewToRADec, Center, MoveFocuserAbsolute, MoveFocuserRelative,
+                    //   SlewDomeAzimuth, WaitForTimeSpan, LoopWhile, WaitUntil, SmartExposure,
+                    //   TrainedDarkFlatExposure, TrainedFlatExposure, TakeManyExposures, TakeExposure,
+                    //   SetConstant, SetGlobalVariable, SetVariable, ResetVariable, ResetVariableToDate,
+                    //   Log, ExternalScript, RelaxedLoop, IfConstant
+                    // are gone — Stage 1 (BeforeCreate) now rewrites those v3 JSON shapes to
+                    // NINA-native v4 shape and NINA's standard Create + Populate produces the
+                    // v4 instance directly.  The namespace early-out at the top of this method
+                    // skips them here when Stage 8 runs.
+                    //
+                    // SwitchFilter remains a Stage 8 case because the plugin still ships a
+                    // deprecated v3 shell class so old JSON deserializes; Stage 8 redirects
+                    // the resulting instance to NINA's native SwitchFilter.
+                    case "SwitchFilter": {
+                        NinaSwitchFilter newItem = CreateNewItem<NinaSwitchFilter>(item);
+                        newItem.ComboBoxText = ((object)json["FilterExpr"])?.ToString();
+                        ((SequenceItem)(object)newItem).AttachNewParent(((IDroppable)item).Parent);
+                        return newItem;
+                    }
+                    case "AddImagePattern":
+                        // v4: Expr is now [IsExpression] partial string → generated ExprExpression.
+                        // Source class no longer has iExpr property; read v3 Expr directly from JSON.
+                        if (json.ContainsKey("iExpr")) {
+                            string exprDef = GetExprFromJson(json, "iExpr");
+                            if (exprDef != null)
+                                PutExpr(type, (ISequenceEntity)item, "ExprExpression", exprDef);
+                        }
+                        return obj;
+                    case "RepeatUntilAllSucceed":
+                        // v4: WaitExpr (v3 Expr) → Wait ([IsExpression] partial double).
+                        // Source class no longer has iWaitExpr property; read v3 Expr directly from JSON.
+                        if (json.ContainsKey("iWaitExpr")) {
+                            string waitDef = GetExprFromJson(json, "iWaitExpr");
+                            if (waitDef != null)
+                                PutExpr(type, (ISequenceEntity)item, "WaitExpression", waitDef);
+                        }
+                        UpdateIfContainer(item);
+                        return obj;
+                    case "OnceSafe":
+                        UpdateIfContainer(item);
+                        return obj;
+                    case "InitializeArray":
+                    case "ForEachInArray":
+                        // v4: NameExpr (v3 Expr) → Identifier (plain string with ExpressionExpander).
+                        // Source class no longer has iNameExpr property; read v3 Expr directly from JSON.
+                        if (json.ContainsKey("iNameExpr")) {
+                            string nameDef = GetExprFromJson(json, "iNameExpr");
+                            if (nameDef != null) {
+                                var nameProp = type.GetProperty("Identifier");
+                                nameProp?.SetValue(item, nameDef);
+                            }
+                        }
+                        return obj;
+                    case "PutArray": {
+                        // v4: NameExpr (v3 Expr)  → Identifier (plain string with ExpressionExpander)
+                        //     IExpr             → Index ([IsExpression] partial double)
+                        //     VExpr             → Value ([IsExpression] partial double)
+                        if (json.ContainsKey("iNameExpr")) {
+                            string nameDef = GetExprFromJson(json, "iNameExpr");
+                            if (nameDef != null) {
+                                var nameProp = type.GetProperty("Identifier");
+                                nameProp?.SetValue(item, nameDef);
+                            }
+                            string indexDef = GetExprFromJson(json, "iIExpr");
+                            if (indexDef != null)
+                                PutExpr(type, (ISequenceEntity)item, "IndexExpression", indexDef);
+                            string valueDef = GetExprFromJson(json, "iVExpr");
+                            if (valueDef != null)
+                                PutExpr(type, (ISequenceEntity)item, "ValueExpression", valueDef);
+                        }
+                        return obj;
+                    }
+                    case "GetArray": {
+                        // v4: NameExpr → Identifier (plain string)
+                        //     IExpr    → Index ([IsExpression] partial double)
+                        //     VExpr    → ResultVariable (plain string identifier)
+                        if (json.ContainsKey("iNameExpr")) {
+                            string nameDef = GetExprFromJson(json, "iNameExpr");
+                            if (nameDef != null) {
+                                var nameProp = type.GetProperty("Identifier");
+                                nameProp?.SetValue(item, nameDef);
+                            }
+                            string indexDef = GetExprFromJson(json, "iIExpr");
+                            if (indexDef != null)
+                                PutExpr(type, (ISequenceEntity)item, "IndexExpression", indexDef);
+                            string resultVarDef = GetExprFromJson(json, "iVExpr");
+                            if (resultVarDef != null) {
+                                var rvProp = type.GetProperty("ResultVariable");
+                                rvProp?.SetValue(item, resultVarDef);
+                            }
+                        }
+                        return obj;
+                    }
+                    case "ConditionalTrigger": {
+                        // v4: iIfExpr (v3 Expr) → Predicate ([IsExpression] partial double).
+                        // v3 ConditionalTrigger's authoritative expression was actually the
+                        // `Predicate` string (captured by Stage 4 into iPredicate).  Try
+                        // iPredicate first, then fall back to iIfExpr.Expression.
+                        string predDef = null;
+                        if (json["iPredicate"] != null && json["iPredicate"].Type == JTokenType.String) {
+                            predDef = ((object)json["iPredicate"]).ToString();
+                        }
+                        if (string.IsNullOrEmpty(predDef)) {
+                            predDef = GetExprFromJson(json, "iIfExpr");
+                        }
+                        if (!string.IsNullOrEmpty(predDef))
+                            PutExpr(type, (ISequenceEntity)trigger, "PredicateExpression", predDef);
+                        return obj;
+                    }
+                    case "WhenSwitch": {
+                        // v4: IfExpr (v3 Expr) → Predicate ([IsExpression] partial double).
+                        // Stage 4 renamed IfExpr → iIfExpr.
+                        PropertyInfo predProp = ((object)trigger).GetType().GetProperty("PredicateExpression");
+                        NinaExpression predExpr = predProp?.GetValue(trigger, null) as NinaExpression;
+                        JToken src = json["iIfExpr"] ?? json["IfExpr"];
+                        if (predExpr != null && src != null && src["Expression"] != null)
+                            predExpr.Definition = UpdateSymbols(((object)src["Expression"]).ToString());
+                        break;
+                    }
+                    case "GSSend":
+                    case "GNSSend":
+                        // v4 GSSend/GNSSend stores the GS instruction in Condition and
+                        // Execute() reads Condition.Items[0].  No structural migration needed.
+                        break;
+                    case "IfTimeout":
+                    case "IfFailed":
+                        UpdateIfContainer(item);
+                        break;
+                    case "DIYTrigger": {
+                        // DIYTrigger exposes TriggerRunner but no "Instructions" property,
+                        // so GetProperty("Instructions") is null — guard both reflective reads.
+                        // When there is no Instructions target the trigger already has its v4
+                        // shape (TriggerRunner only) and needs no restructuring.
+                        SequentialContainer runner = ((object)trigger).GetType().GetProperty("TriggerRunner")?.GetValue(trigger, null) as SequentialContainer;
+                        SequentialContainer instructions = ((object)trigger).GetType().GetProperty("Instructions")?.GetValue(trigger, null) as SequentialContainer;
+                        if (runner != null && instructions != null && ((SequenceContainer)(object)runner).Items.Count > 0) {
+                            ((SequenceContainer)(object)instructions).Items.Clear();
+                            for (int i = 0; i < ((SequenceContainer)(object)runner).Items.Count; i++) {
+                                object cloned = ((ICloneable)((SequenceContainer)(object)runner).Items[i]).Clone();
+                                ISequenceItem clonedItem = cloned as ISequenceItem;
+                                ((SequenceContainer)(object)instructions).Add(clonedItem);
+                                ((IDroppable)clonedItem).AttachNewParent((ISequenceContainer)(object)instructions);
+                            }
+                            ((SequenceContainer)(object)runner).Items.Clear();
+                            if (((SequenceContainer)(object)runner).Triggers.Count > 0) {
+                                object diyRunnerRaw = ((object)trigger).GetType().GetProperty("Runner")?.GetValue(trigger, null);
+                                SequentialContainer diyRunner = diyRunnerRaw as SequentialContainer;
+                                if (diyRunner != null) {
+                                    ((SequenceContainer)(object)diyRunner).Triggers.Clear();
+                                    ((SequenceContainer)(object)diyRunner).Add(((SequenceContainer)(object)runner).Triggers[0]);
+                                    ((SequenceContainer)(object)runner).Triggers.Clear();
+                                }
+                            }
+                        }
+                        break;
+                    }
+                    case "InterruptTrigger": {
+                        object runnerVal = ((object)trigger).GetType().GetProperty("Runner").GetValue(trigger, null);
+                        ISequenceContainer runner = runnerVal as ISequenceContainer;
+                        object instrVal = ((object)trigger).GetType().GetProperty("Instructions").GetValue(trigger, null);
+                        ISequenceContainer instructions = instrVal as ISequenceContainer;
+                        if (runner != null && instructions != null && runner.Items.Count > 0) {
+                            instructions.Items.Clear();
+                            for (int j = 0; j < runner.Items.Count; j++) {
+                                object cloned = ((ICloneable)runner.Items[j]).Clone();
+                                ISequenceItem clonedItem = cloned as ISequenceItem;
+                                instructions.Add(clonedItem);
+                                ((IDroppable)clonedItem).AttachNewParent(instructions);
+                            }
+                            runner.Items.Clear();
+                        }
+                        break;
+                    }
+                    case "DIYMeridianFlipTrigger": {
+                        ISequenceContainer triggerRunner = (ISequenceContainer)(object)((SequenceTrigger)(DIYMeridianFlipTrigger)trigger).TriggerRunner;
+                        object instrRaw = ((object)trigger).GetType().GetProperty("Instructions")?.GetValue(trigger, null);
+                        ISequenceContainer instructions  = instrRaw as ISequenceContainer;
+                        if (triggerRunner != null && instructions != null && triggerRunner.Items.Count > 0) {
+                            instructions.Items.Clear();
+                            for (int i = 0; i < triggerRunner.Items.Count; i++) {
+                                object cloned = ((ICloneable)triggerRunner.Items[i]).Clone();
+                                ISequenceItem clonedItem = cloned as ISequenceItem;
+                                instructions.Add(clonedItem);
+                                ((IDroppable)clonedItem).AttachNewParent(instructions);
+                            }
+                            triggerRunner.Items.Clear();
+                        }
+                        break;
+                    }
+                    case "SafeTrigger":
+                        if (trigger != null)
+                            ((ISequenceEntity)trigger).Name = ((ISequenceEntity)trigger).Name + " *USE CONDITIONAL TRIGGER WITH IsSafe";
+                        break;
+
+                    // Types that survive as-is — no structural migration needed
+                    case "DefineFunction":
+                    case "ReturnFunction":
+                    case "WhenUnsafe":
+                    case "CVContainer":
+                    case "IfContainer":
+                    case "IfThenElse":
+                    case "ElseContainer":
+                    case "FlipRotator":
+                    case "RotateImage":
+                    case "EndSequence":
+                    case "ForEachList":
+                    case "DoFlip":
+                    case "TemplateByReference":
+                    case "SequentialContainer":
+                    case "PassMeridian":
+                    case "CallFunction":
+                    case "WaitUntilSafe":
+                    case "TemplateContainer":
+                    case "EndInstructionSet":
+                    case "LogThis":
+                    case "AutofocusTrigger":
+                    case "WaitIndefinitely":
+                    case "LoopTrigger":
+                    case "Break":
+                        break;
+
+                    default:
+                        if (item      != null) ((ISequenceEntity)item).Name      += " *NOT AVAILABLE IN SEQUENCER+ 4";
+                        if (condition != null) ((ISequenceEntity)condition).Name  += " *NOT AVAILABLE IN SEQUENCER+ 4";
+                        if (trigger   != null) ((ISequenceEntity)trigger).Name    += " *NOT AVAILABLE IN SEQUENCER+ 4";
+                        break;
+                }
+                return obj;
+            } catch (Exception ex) {
+                Logger.Error(ex, "UpgradeInstruction");
+                return obj;
+            }
+        }
+    }
+}

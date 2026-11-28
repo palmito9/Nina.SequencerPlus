@@ -1,117 +1,148 @@
-﻿using Accord.Collections;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.ComponentModel.Composition;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Threading;
 using Microsoft.Win32;
-using Namotion.Reflection;
+using Newtonsoft.Json;
 using NINA.Core.Model;
 using NINA.Core.Utility;
 using NINA.Equipment.Interfaces.Mediator;
-using NINA.Equipment.Model;
-using NINA.Image.ImageData;
 using NINA.Plugin;
 using NINA.Plugin.Interfaces;
-using NINA.Plugin.SequencerPlus;
 using NINA.Plugin.SequencerPlus.Properties;
 using NINA.Plugin.SequencerPlus.ViewModels;
 using NINA.Profile;
 using NINA.Profile.Interfaces;
 using NINA.Sequencer.Container;
 using NINA.Sequencer.Interfaces.Mediator;
+using NINA.Sequencer.Logic;
 using NINA.Sequencer.Mediator;
 using NINA.Sequencer.SequenceItem;
 using NINA.ViewModel.Sequencer;
 using NINA.WPF.Base.Interfaces.Mediator;
 using NINA.WPF.Base.Interfaces.ViewModel;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.ComponentModel.Composition;
-using System.Drawing;
-using System.IO;
-using System.Linq;
-using System.Reflection;
-using System.Reflection.Metadata;
-using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Forms;
-using System.Windows.Input;
-using System.Windows.Media;
 using Settings = NINA.Plugin.SequencerPlus.Properties.Settings;
 
 namespace NINA.Plugin.SequencerPlus {
-    /// <summary>
-    /// This class exports the IPluginManifest interface and will be used for the general plugin information and options
-    /// The base class "PluginBase" will populate all the necessary Manifest Meta Data out of the AssemblyInfo attributes. Please fill these accoringly
-    /// 
-    /// An instance of this class will be created and set as datacontext on the plugin options tab in N.I.N.A. to be able to configure global plugin settings
-    /// The user interface for the settings will be defined by a DataTemplate with the key having the naming convention "When_Options" where When corresponds to the AssemblyTitle - In this template example it is found in the Options.xaml
-    /// </summary>
+
     [Export(typeof(IPluginManifest))]
     public class SequencerPlusPlugin : PluginBase, INotifyPropertyChanged {
+
+        private const string ProfileGlobalVariablesSettingKey = "ProfileGlobalConstants";
+        public const string SymbolProviderName = "SequencerPlus";
+
         private static IPluginOptionsAccessor PluginSettings;
         public static IProfileService ProfileService;
         private static ISequenceMediator SequenceMediator;
         public static IFilterWheelMediator FilterWheelMediator;
-        static protected ISequenceNavigationVM sequenceNavigationVM;
-        private static protected ISequence2VM s2vm;
+        protected static ISequenceNavigationVM sequenceNavigationVM;
+        private protected static ISequence2VM s2vm;
 
-        // Implementing a file pattern
-        private GeometryGroup ConstantsIcon = (GeometryGroup)Application.Current.Resources["Pen_NoFill_SVG"];
+        private static ISymbolBroker SymbolBrokerVM;
+        public static ISymbolBroker SymbolBroker => SymbolBrokerVM;
+        private readonly HashSet<string> registeredProfileGlobalSymbols = new HashSet<string>(StringComparer.Ordinal);
+        private bool loadingProfileGlobalVariables;
+
+        public ObservableCollection<ProfileVariable> ProfileGlobalVariables { get; } = new ObservableCollection<ProfileVariable>();
+
+        public static SequencerPlusPlugin Plugin { get; private set; }
+        public static ISymbolProvider SymbolProvider { get; private set; }
+
+        public ICommand OpenRoofFilePathDiagCommand { get; private set; }
+        public ICommand AddProfileGlobalVariableCommand { get; private set; }
+        public ICommand RemoveProfileGlobalVariableCommand { get; private set; }
 
         [ImportingConstructor]
         public SequencerPlusPlugin(IProfileService profileService, IOptionsVM options, IImageSaveMediator imageSaveMediator,
             ISwitchMediator switchMediator, IWeatherDataMediator weatherDataMediator, ICameraMediator cameraMediator, IDomeMediator domeMediator,
-                IFlatDeviceMediator flatMediator, IFilterWheelMediator filterWheelMediator, IRotatorMediator rotatorMediator, ISafetyMonitorMediator safetyMonitorMediator,
-                IFocuserMediator focuserMediator, ITelescopeMediator telescopeMediator, IImagingMediator imagingMediator, ISequenceMediator sequenceMediator, IMessageBroker messageBroker,
-                IGuiderMediator guiderMediator) {
+            IFlatDeviceMediator flatMediator, IFilterWheelMediator filterWheelMediator, IRotatorMediator rotatorMediator, ISafetyMonitorMediator safetyMonitorMediator,
+            IFocuserMediator focuserMediator, ITelescopeMediator telescopeMediator, IImagingMediator imagingMediator, ISequenceMediator sequenceMediator, IMessageBroker messageBroker,
+            IGuiderMediator guiderMediator, ISymbolBroker symbolBroker) {
+
+#if DEBUG
+            NinaDebugNoiseFilter.Install();
+#endif
+
             if (Settings.Default.UpdateSettings) {
                 Settings.Default.Upgrade();
                 Settings.Default.UpdateSettings = false;
                 CoreUtil.SaveSettings(Settings.Default);
             }
 
-            // This helper class can be used to store plugin settings that are dependent on the current profile
             PluginSettings = new PluginOptionsAccessor(profileService, Guid.Parse(this.Identifier));
             ProfileService = profileService;
-            // React on a changed profile
             profileService.ProfileChanged += ProfileService_ProfileChanged;
-
-            // Add image data variables
-            imagingMediator.ImagePrepared += TakeExposure.ProcessResults;
-
             SequenceMediator = sequenceMediator;
             FilterWheelMediator = filterWheelMediator;
-
-            // Hook into image saving for adding FITS keywords or image file patterns
-            Symbol.SequencerPlusPluginObject = this;
-            Symbol.InitMediators(switchMediator, weatherDataMediator, cameraMediator, domeMediator, flatMediator, filterWheelMediator, profileService,
-                rotatorMediator, safetyMonitorMediator, focuserMediator, telescopeMediator, messageBroker, guiderMediator);
-            CreateGlobalSetConstants(this);
+            SymbolBrokerVM = symbolBroker;
 
             imageSaveMediator.BeforeFinalizeImageSaved += ImageSaveMediator_BeforeFinalizeImageSaved;
 
             OpenRoofFilePathDiagCommand = new RelayCommand(OpenRoofFilePathDiag);
+            AddProfileGlobalVariableCommand = new RelayCommand(AddProfileGlobalVariable);
+            RemoveProfileGlobalVariableCommand = new RelayCommand(RemoveProfileGlobalVariable);
 
-            // Initialize conversion view model
+            Plugin = this;
+            SymbolProvider = symbolBroker.RegisterSymbolProvider(SymbolProviderName);
+
+            SymbolProvider.RegisterFunction(new SymbolFunction(
+                "array_length", SymbolProviderName,
+                "Returns the length of an Array, or -1 if the Array does not exist",
+                "array_length('MyArray')",
+                ArrayLengthImpl, 1, 1, false));
+            SymbolProvider.RegisterFunction(new SymbolFunction(
+                "array_sum", SymbolProviderName,
+                "Returns the sum of the values in an Array, or -1 if the Array does not exist",
+                "array_sum('MyArray')",
+                ArraySumImpl, 1, 1, false));
+            SymbolProvider.RegisterFunction(new SymbolFunction(
+                "array_average", SymbolProviderName,
+                "Returns the average of the values in an Array, or -1 if the Array does not exist",
+                "array_average('MyArray')",
+                ArrayAverageImpl, 1, 1, false));
+            SymbolProvider.RegisterFunction(new SymbolFunction(
+                "string_concat", SymbolProviderName,
+                "Returns the concatenation of any number of Strings",
+                "string_concat('MyArray', ' has a name of ', arrayName)",
+                StringConcatImpl, 2, 10, false));
+            SymbolProvider.RegisterFunction(new SymbolFunction(
+                "format", SymbolProviderName,
+                "Formats a numeric value using standard .NET format strings",
+                "format(3.14159, 'F2') returns '3.14'",
+                FormatImpl, 2, 2, false));
+
             Conversion = new ConversionViewModel(profileService);
 
+            ReloadAndSyncProfileGlobalVariables();
+            Application.Current?.Dispatcher?.BeginInvoke((Action)delegate {
+                ReloadAndSyncProfileGlobalVariables();
+            }, DispatcherPriority.Background);
         }
 
         public override Task Teardown() {
-            // Make sure to unregister an event when the object is no longer in use. Otherwise garbage collection will be prevented.
             ProfileService.ProfileChanged -= ProfileService_ProfileChanged;
+            foreach (string item in registeredProfileGlobalSymbols.ToList()) {
+                SymbolProvider.RemoveSymbol(item);
+            }
+            registeredProfileGlobalSymbols.Clear();
             return base.Teardown();
         }
+
         private Task ImageSaveMediator_BeforeFinalizeImageSaved(object sender, BeforeFinalizeImageSavedEventArgs e) {
             foreach (AddImagePattern.ImagePatternExpr pe in AddImagePattern.ImagePatterns) {
                 ImagePattern p = pe.Pattern;
-                Expr expr = pe.Expr;
-
-                if (expr.SequenceEntity == null || expr.SequenceEntity.Parent == null) {
-                    continue;
-                }
-
+                NINA.Sequencer.Logic.Expression expr = pe.Expr;
+                if (expr == null || expr.Context == null || expr.Context.Parent == null) continue;
                 expr.Evaluate();
                 string v = (expr.Error != null) ? "ERROR" : expr.ValueString;
                 e.AddImagePattern(new ImagePattern(p.Key, p.Description, p.Category) { Value = v });
@@ -120,6 +151,7 @@ namespace NINA.Plugin.SequencerPlus {
         }
 
         public static ISequenceItem GetRunningItem() {
+            if (SequenceMediator == null) return null;
             if (sequenceNavigationVM == null) {
                 FieldInfo fi = SequenceMediator.GetType().GetField("sequenceNavigation", BindingFlags.Instance | BindingFlags.NonPublic);
                 if (fi != null) {
@@ -131,16 +163,13 @@ namespace NINA.Plugin.SequencerPlus {
             }
 
             try {
-                if (SequenceMediator.IsAdvancedSequenceRunning()) {
+                if (SequenceMediator.Initialized && SequenceMediator.IsAdvancedSequenceRunning()) {
                     ISequenceRootContainer root = s2vm.Sequencer.MainContainer;
-                    Type type = typeof(SequenceRootContainer);
-                    FieldInfo f = type.GetField("runningItems", BindingFlags.NonPublic | BindingFlags.Instance);
+                    FieldInfo f = typeof(SequenceRootContainer).GetField("runningItems", BindingFlags.NonPublic | BindingFlags.Instance);
                     if (f != null) {
                         try {
                             List<ISequenceItem> runningItems = (List<ISequenceItem>)f.GetValue(root);
-                            if (runningItems.Count > 0) {
-                                return runningItems[0];
-                            }
+                            if (runningItems.Count > 0) return runningItems[0];
                         } catch (Exception) {
                             Logger.Error("Can't get running items!");
                         }
@@ -153,15 +182,10 @@ namespace NINA.Plugin.SequencerPlus {
         }
 
         private void ProfileService_ProfileChanged(object sender, EventArgs e) {
-            // Rase the event that this profile specific value has been changed due to the profile switch
-            Globals.Items.Clear();
-            CreateGlobalSetConstants(this);
+            ReloadAndSyncProfileGlobalVariables();
+            RaisePropertyChanged(nameof(CurrentProfileName));
+            RaisePropertyChanged(nameof(ProfileGlobalVariables));
             RaisePropertyChanged(nameof(ProfileSpecificNotificationMessage));
-        }
-
-        public SequenceContainer Globals {
-            get => Symbol.GlobalContainer;
-            set { }
         }
 
         public static double GetLatitude() {
@@ -172,8 +196,6 @@ namespace NINA.Plugin.SequencerPlus {
             return ProfileService.ActiveProfile.AstrometrySettings.Longitude;
         }
 
-        public ICommand OpenRoofFilePathDiagCommand { get; private set; }
-
         private void OpenRoofFilePathDiag(object obj) {
             var dialog = GetFilteredFileDialog(string.Empty, string.Empty, "Text File (*.txt)|*.txt");
             if (dialog.ShowDialog() == true) {
@@ -181,20 +203,8 @@ namespace NINA.Plugin.SequencerPlus {
             }
         }
 
-        private bool iLogMode = false;
-        public bool LogMode {
-            get {
-                return iLogMode;
-            }
-            set {
-                iLogMode = value;
-                SPLogger.LogLevel = value ? SPLogger.Level.DEBUG : SPLogger.Level.INFO;
-            }
-        }
-
-        public static Microsoft.Win32.OpenFileDialog GetFilteredFileDialog(string path, string filename, string filter) {
-            Microsoft.Win32.OpenFileDialog dialog = new Microsoft.Win32.OpenFileDialog();
-
+        public static OpenFileDialog GetFilteredFileDialog(string path, string filename, string filter) {
+            OpenFileDialog dialog = new OpenFileDialog();
             if (File.Exists(path)) {
                 dialog.InitialDirectory = Path.GetDirectoryName(path);
             }
@@ -203,587 +213,207 @@ namespace NINA.Plugin.SequencerPlus {
             return dialog;
         }
 
-        private void CreateGlobalSetConstants (SequencerPlusPlugin plugin) {
-            Globals.Name = "Global Constants";
-            var def = Properties.Settings.Default;
-            Globals.Items.Add(new SetConstant() { Constant = Name1, CValueExpr = Value1, AllProfiles = All1, GlobalName = "Name1", GlobalValue = "Value1", GlobalAll = "All1" });
-            Globals.Items.Add(new SetConstant() { Constant = Name2, CValueExpr = Value2, AllProfiles = All2, GlobalName = "Name2", GlobalValue = "Value2", GlobalAll = "All2" });
-            Globals.Items.Add(new SetConstant() { Constant = Name3, CValueExpr = Value3, AllProfiles = All3, GlobalName = "Name3", GlobalValue = "Value3", GlobalAll = "All3" });
-            Globals.Items.Add(new SetConstant() { Constant = Name4, CValueExpr = Value4, AllProfiles = All4, GlobalName = "Name4", GlobalValue = "Value4", GlobalAll = "All4" });
-            Globals.Items.Add(new SetConstant() { Constant = Name5, CValueExpr = Value5, AllProfiles = All5, GlobalName = "Name5", GlobalValue = "Value5", GlobalAll = "All5" });
-            Globals.Items.Add(new SetConstant() { Constant = Name6, CValueExpr = Value6, AllProfiles = All6, GlobalName = "Name6", GlobalValue = "Value6", GlobalAll = "All6" });
-            Globals.Items.Add(new SetConstant() { Constant = Name7, CValueExpr = Value7, AllProfiles = All7, GlobalName = "Name7", GlobalValue = "Value7", GlobalAll = "All7" });
-            Globals.Items.Add(new SetConstant() { Constant = Name8, CValueExpr = Value8, AllProfiles = All8, GlobalName = "Name8", GlobalValue = "Value8", GlobalAll = "All8" });
-            Globals.Items.Add(new SetConstant() { Constant = Name9, CValueExpr = Value9, AllProfiles = All9, GlobalName = "Name9", GlobalValue = "Value9", GlobalAll = "All9" });
-            Globals.Items.Add(new SetConstant() { Constant = Name10, CValueExpr = Value10, AllProfiles = All10, GlobalName = "Name10", GlobalValue = "Value10", GlobalAll = "All10" });
+        // ── Profile Global Variables ──────────────────────────────────────────
 
-
-            foreach (var item in Globals.Items) {
-                item.AttachNewParent(Globals);
-                item.Icon = ConstantsIcon;
-                item.Name = "Global Constant";
-            }
-
-            Globals.Validate();
-            RaisePropertyChanged("Globals");
+        private void ReloadAndSyncProfileGlobalVariables() {
+            LoadProfileGlobalVariables();
+            SyncProfileGlobalVariablesToSymbols();
         }
 
-        public string DockableExprs {
-            get {
-                return PluginSettings.GetValueString(nameof(DockableExprs), Settings.Default.DockableExprs);
+        private void AddProfileGlobalVariable(object obj) {
+            var pv = new ProfileVariable();
+            pv.PropertyChanged += ProfileGlobalVariable_PropertyChanged;
+            ProfileGlobalVariables.Add(pv);
+            SaveProfileGlobalVariables();
+            SyncProfileGlobalVariablesToSymbols();
+        }
+
+        private void RemoveProfileGlobalVariable(object obj) {
+            if (obj is ProfileVariable pv) {
+                pv.PropertyChanged -= ProfileGlobalVariable_PropertyChanged;
+                ProfileGlobalVariables.Remove(pv);
+                SaveProfileGlobalVariables();
+                SyncProfileGlobalVariablesToSymbols();
             }
-            set {
-                PluginSettings.SetValueString(nameof(DockableExprs), value);
+        }
+
+        private void ProfileGlobalVariable_PropertyChanged(object sender, PropertyChangedEventArgs e) {
+            if (!loadingProfileGlobalVariables && (e.PropertyName == "Name" || e.PropertyName == "Value")) {
+                SaveProfileGlobalVariables();
+                SyncProfileGlobalVariablesToSymbols();
             }
+        }
+
+        private void LoadProfileGlobalVariables() {
+            loadingProfileGlobalVariables = true;
+            try {
+                foreach (var pv in ProfileGlobalVariables) {
+                    pv.PropertyChanged -= ProfileGlobalVariable_PropertyChanged;
+                }
+                ProfileGlobalVariables.Clear();
+                string json = PluginSettings.GetValueString(ProfileGlobalVariablesSettingKey, string.Empty);
+                if (string.IsNullOrWhiteSpace(json)) return;
+                foreach (var item in JsonConvert.DeserializeObject<List<ProfileVariable>>(json) ?? new List<ProfileVariable>()) {
+                    if (item != null) {
+                        item.PropertyChanged += ProfileGlobalVariable_PropertyChanged;
+                        ProfileGlobalVariables.Add(item);
+                    }
+                }
+            } catch {
+                ProfileGlobalVariables.Clear();
+            } finally {
+                loadingProfileGlobalVariables = false;
+            }
+        }
+
+        private void SaveProfileGlobalVariables() {
+            if (!loadingProfileGlobalVariables) {
+                PluginSettings.SetValueString(ProfileGlobalVariablesSettingKey, JsonConvert.SerializeObject(ProfileGlobalVariables));
+            }
+        }
+
+        private void SyncProfileGlobalVariablesToSymbols() {
+            if (SymbolProvider == null) return;
+            var desired = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var pv in ProfileGlobalVariables) {
+                if (pv != null && pv.IsValid) {
+                    desired[pv.Name] = pv.Value ?? string.Empty;
+                }
+            }
+            foreach (string name in registeredProfileGlobalSymbols.ToList()) {
+                if (!desired.ContainsKey(name)) {
+                    SymbolProvider.RemoveSymbol(name);
+                    registeredProfileGlobalSymbols.Remove(name);
+                }
+            }
+            foreach (var kv in desired) {
+                SymbolProvider.AddOrUpdateSymbol(kv.Key, kv.Value);
+                registeredProfileGlobalSymbols.Add(kv.Key);
+            }
+        }
+
+        public bool ProfileGlobalVariableExists(string name) {
+            if (string.IsNullOrWhiteSpace(name)) return false;
+            return ProfileGlobalVariables.Any(c => c.IsValid && string.Equals(c.Name, name, StringComparison.Ordinal));
+        }
+
+        public void UpdateProfileGlobalVariable(string name, string value) {
+            if (string.IsNullOrWhiteSpace(name)) return;
+            var pv = ProfileGlobalVariables.FirstOrDefault(c => c.IsValid && string.Equals(c.Name, name, StringComparison.Ordinal));
+            if (pv != null) {
+                pv.Value = value;
+                SymbolProvider.AddOrUpdateSymbol(name, value);
+                SaveProfileGlobalVariables();
+            }
+        }
+
+        // ── Symbol function implementations ──────────────────────────────────
+
+        private static object[] EvaluateParameters(ISymbolFunctionArguments args) {
+            object[] parameters = new object[args.Count];
+            for (int i = 0; i < parameters.Length; i++) {
+                parameters[i] = args.Evaluate(i);
+            }
+            return parameters;
+        }
+
+        private static (string, PluginGlobals.Array)? GetArrayFromFunctionArgs(ISymbolFunctionArguments args) {
+            object[] parameters = EvaluateParameters(args);
+            if (parameters.Length != 1) throw new ArgumentException("Requires one argument");
+            if (!(parameters[0] is string name)) return null;
+            if (PluginGlobals.Arrays.TryGetValue(name, out PluginGlobals.Array value)) return (name, value);
+            return null;
+        }
+
+        private static object ArrayLengthImpl(ISymbolFunctionArguments args) {
+            return GetArrayFromFunctionArgs(args)?.Item2.Count ?? -1;
+        }
+
+        private static object ArraySumImpl(ISymbolFunctionArguments args) {
+            var result = GetArrayFromFunctionArgs(args);
+            if (!result.HasValue) return -1;
+            double sum = 0.0;
+            foreach (var kv in result.Value.Item2) sum += Convert.ToDouble(kv.Value);
+            return sum;
+        }
+
+        private static object ArrayAverageImpl(ISymbolFunctionArguments args) {
+            var result = GetArrayFromFunctionArgs(args);
+            if (!result.HasValue) return -1;
+            double sum = 0.0;
+            int count = 0;
+            foreach (var kv in result.Value.Item2) { sum += Convert.ToDouble(kv.Value); count++; }
+            return count > 0 ? sum / count : 0.0;
+        }
+
+        private static object StringConcatImpl(ISymbolFunctionArguments args) {
+            object[] parameters = EvaluateParameters(args);
+            if (parameters.Length < 2) throw new ArgumentException("Requires at least two arguments");
+            var sb = new StringBuilder();
+            foreach (var p in parameters) { if (p != null) sb.Append(p.ToString()); }
+            return sb.ToString();
+        }
+
+        private static object FormatImpl(ISymbolFunctionArguments args) {
+            object[] parameters = EvaluateParameters(args);
+            if (parameters.Length != 2) throw new ArgumentException("Requires two arguments: value and format string");
+            if (parameters[0] == null || parameters[1] == null) return "ERROR: null argument";
+            try {
+                string fmt = parameters[1].ToString() ?? "G";
+                if (parameters[0] is double d) return d.ToString(fmt);
+                if (parameters[0] is int i) return i.ToString(fmt);
+                if (parameters[0] is long l) return l.ToString(fmt);
+                if (parameters[0] is decimal m) return m.ToString(fmt);
+                return Convert.ToDouble(parameters[0]).ToString(fmt);
+            } catch (FormatException) {
+                return $"ERROR: Invalid format string '{parameters[1]}'";
+            } catch (Exception ex) {
+                return "ERROR: " + ex.Message;
+            }
+        }
+
+        // ── Properties ────────────────────────────────────────────────────────
+
+        public string CurrentProfileName {
+            get { return ProfileService?.ActiveProfile?.Name ?? string.Empty; }
+        }
+
+        public static string DockableExpressions {
+            get { return PluginSettings?.GetValueString("DockableExpressions", Settings.Default.DockableExprs) ?? string.Empty; }
+            set { PluginSettings?.SetValueString("DockableExpressions", value); }
         }
 
         public string RoofStatus {
-            get {
-                if (!All1) {
-                    return PluginSettings.GetValueString(nameof(RoofStatus), Settings.Default.RoofStatus);
-                } else {
-                    return Settings.Default.RoofStatus;
-                }
-            }
+            get { return Settings.Default.RoofStatus; }
             set {
-                if (!All1) {
-                    PluginSettings.SetValueString(nameof(RoofStatus), value);
-                } else {
-                    Settings.Default.RoofStatus = value;
-                }
+                Settings.Default.RoofStatus = value;
                 CoreUtil.SaveSettings(Settings.Default);
                 RaisePropertyChanged();
             }
         }
+
         public string RoofOpenString {
-            get {
-                if (!All1) {
-                    return PluginSettings.GetValueString(nameof(RoofOpenString), Settings.Default.RoofOpenString);
-                } else {
-                    return Settings.Default.RoofOpenString;
-                }
-            }
+            get { return Settings.Default.RoofOpenString; }
             set {
-                if (!All1) {
-                    PluginSettings.SetValueString(nameof(RoofOpenString), value);
-                } else {
-                    Settings.Default.RoofOpenString = value;
-                }
+                Settings.Default.RoofOpenString = value;
                 CoreUtil.SaveSettings(Settings.Default);
                 RaisePropertyChanged();
             }
         }
-
-        public string Name1 {
-            get {
-                if (!All1) {
-                    return PluginSettings.GetValueString(nameof(Name1), Settings.Default.Name1);
-                } else {
-                    return Settings.Default.Name1;
-                }
-            }
-            set {
-                if (!All1) {
-                    PluginSettings.SetValueString(nameof(Name1), value);
-                } else {
-                    Settings.Default.Name1 = value;
-                }
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-
-        public string Value1 {
-            get {
-                if (!All1) {
-                    return PluginSettings.GetValueString(nameof(Value1), Settings.Default.Value1);
-                } else {
-                    return Settings.Default.Value1;
-                }
-            }
-            set {
-                if (!All1) {
-                    PluginSettings.SetValueString(nameof(Value1), value);
-                } else {
-                    Settings.Default.Value1 = value;
-                }
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-
-        public string Name2 {
-            get {
-                if (!All2) {
-                    return PluginSettings.GetValueString(nameof(Name2), Settings.Default.Name2);
-                } else {
-                    return Settings.Default.Name2;
-                }
-            }
-            set {
-                if (!All2) {
-                    PluginSettings.SetValueString(nameof(Name2), value);
-                } else {
-                    Settings.Default.Name2 = value;
-                }
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-
-        public string Value2 {
-            get {
-                if (!All2) {
-                    return PluginSettings.GetValueString(nameof(Value2), Settings.Default.Value2);
-                } else {
-                    return Settings.Default.Value2;
-                }
-            }
-            set {
-                if (!All2) {
-                    PluginSettings.SetValueString(nameof(Value2), value);
-                } else {
-                    Settings.Default.Value2 = value;
-                }
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-
-        public string Name3 {
-            get {
-                if (!All3) {
-                    return PluginSettings.GetValueString(nameof(Name3), Settings.Default.Name3);
-                } else {
-                    return Settings.Default.Name3;
-                }
-            }
-            set {
-                if (!All3) {
-                    PluginSettings.SetValueString(nameof(Name3), value);
-                } else {
-                    Settings.Default.Name3 = value;
-                }
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-
-        public string Value3 {
-            get {
-                if (!All3) {
-                    return PluginSettings.GetValueString(nameof(Value3), Settings.Default.Value4);
-                } else {
-                    return Settings.Default.Value3;
-                }
-            }
-            set {
-                if (!All3) {
-                    PluginSettings.SetValueString(nameof(Value3), value);
-                } else {
-                    Settings.Default.Value3 = value;
-                }
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-
-        public string Name4 {
-            get {
-                if (!All4) {
-                    return PluginSettings.GetValueString(nameof(Name4), Settings.Default.Name4);
-                } else {
-                    return Settings.Default.Name4;
-                }
-            }
-            set {
-                if (!All4) {
-                    PluginSettings.SetValueString(nameof(Name4), value);
-                } else {
-                    Settings.Default.Name4 = value;
-                }
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-
-        public string Value4 {
-            get {
-                if (!All4) {
-                    return PluginSettings.GetValueString(nameof(Value4), Settings.Default.Value4);
-                } else {
-                    return Settings.Default.Value4;
-                }
-            }
-            set {
-                if (!All4) {
-                    PluginSettings.SetValueString(nameof(Value4), value);
-                } else {
-                    Settings.Default.Value4 = value;
-                }
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-
-        public string Name5 {
-            get {
-                if (!All5) {
-                    return PluginSettings.GetValueString(nameof(Name5), Settings.Default.Name5);
-                } else {
-                    return Settings.Default.Name5;
-                }
-            }
-            set {
-                if (!All5) {
-                    PluginSettings.SetValueString(nameof(Name5), value);
-                } else {
-                    Settings.Default.Name5 = value;
-                }
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-
-        public string Value5 {
-            get {
-                if (!All5) {
-                    return PluginSettings.GetValueString(nameof(Value5), Settings.Default.Value5);
-                } else {
-                    return Settings.Default.Value5;
-                }
-            }
-            set {
-                if (!All5) {
-                    PluginSettings.SetValueString(nameof(Value5), value);
-                } else {
-                    Settings.Default.Value5 = value;
-                }
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-
-        public string Name6 {
-            get {
-                if (!All6) {
-                    return PluginSettings.GetValueString(nameof(Name6), Settings.Default.Name6);
-                } else {
-                    return Settings.Default.Name6;
-                }
-            }
-            set {
-                if (!All6) {
-                    PluginSettings.SetValueString(nameof(Name6), value);
-                } else {
-                    Settings.Default.Name6 = value;
-                }
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-
-        public string Value6 {
-            get {
-                if (!All6) {
-                    return PluginSettings.GetValueString(nameof(Value6), Settings.Default.Value6);
-                } else {
-                    return Settings.Default.Value6;
-                }
-            }
-            set {
-                if (!All6) {
-                    PluginSettings.SetValueString(nameof(Value6), value);
-                } else {
-                    Settings.Default.Value6 = value;
-                }
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-
-        public string Name7 {
-            get {
-                if (!All7) {
-                    return PluginSettings.GetValueString(nameof(Name7), Settings.Default.Name7);
-                } else {
-                    return Settings.Default.Name7;
-                }
-            }
-            set {
-                if (!All7) {
-                    PluginSettings.SetValueString(nameof(Name7), value);
-                } else {
-                    Settings.Default.Name7 = value;
-                }
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-
-        public string Value7 {
-            get {
-                if (!All7) {
-                    return PluginSettings.GetValueString(nameof(Value7), Settings.Default.Value7);
-                } else {
-                    return Settings.Default.Value7;
-                }
-            }
-            set {
-                if (!All7) {
-                    PluginSettings.SetValueString(nameof(Value7), value);
-                } else {
-                    Settings.Default.Value7 = value;
-                }
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-
-        public string Name8 {
-            get {
-                if (!All8) {
-                    return PluginSettings.GetValueString(nameof(Name8), Settings.Default.Name8);
-                } else {
-                    return Settings.Default.Name8;
-                }
-            }
-            set {
-                if (!All8) {
-                    PluginSettings.SetValueString(nameof(Name8), value);
-                } else {
-                    Settings.Default.Name8 = value;
-                }
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-
-        public string Value8 {
-            get {
-                if (!All8) {
-                    return PluginSettings.GetValueString(nameof(Value8), Settings.Default.Value8);
-                } else {
-                    return Settings.Default.Value8;
-                }
-            }
-            set {
-                if (!All8) {
-                    PluginSettings.SetValueString(nameof(Value8), value);
-                } else {
-                    Settings.Default.Value8 = value;
-                }
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-
-        public string Name9 {
-            get {
-                if (!All9) {
-                    return PluginSettings.GetValueString(nameof(Name9), Settings.Default.Name9);
-                } else {
-                    return Settings.Default.Name9;
-                }
-            }
-            set {
-                if (!All9) {
-                    PluginSettings.SetValueString(nameof(Name9), value);
-                } else {
-                    Settings.Default.Name9 = value;
-                }
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-
-        public string Value9 {
-            get {
-                if (!All9) {
-                    return PluginSettings.GetValueString(nameof(Value9), Settings.Default.Value9);
-                } else {
-                    return Settings.Default.Value9;
-                }
-            }
-            set {
-                if (!All9) {
-                    PluginSettings.SetValueString(nameof(Value9), value);
-                } else {
-                    Settings.Default.Value9 = value;
-                }
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-
-        public string Name10 {
-            get {
-                if (!All10) {
-                    return PluginSettings.GetValueString(nameof(Name10), Settings.Default.Name10);
-                } else {
-                    return Settings.Default.Name10;
-                }
-            }
-            set {
-                if (!All10) {
-                    PluginSettings.SetValueString(nameof(Name10), value);
-                } else {
-                    Settings.Default.Name10 = value;
-                }
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-
-        public string Value10 {
-            get {
-                if (!All10) {
-                    return PluginSettings.GetValueString(nameof(Value10), Settings.Default.Value10);
-                } else {
-                    return Settings.Default.Value10;
-                }
-            }
-            set {
-                if (!All10) {
-                    PluginSettings.SetValueString(nameof(Value10), value);
-                } else {
-                    Settings.Default.Value10 = value;
-                }
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-
-
-
-        public bool All1 {
-            get { 
-                return Settings.Default.All1;
-            }
-            set {
-                Settings.Default.All1 = value;
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-        public bool All2 {
-            get {
-                return Settings.Default.All2;
-            }
-            set {
-                Settings.Default.All2 = value;
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-        public bool All3 {
-            get {
-                return Settings.Default.All3;
-            }
-            set {
-                Settings.Default.All3 = value;
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-        public bool All4 {
-            get {
-                return Settings.Default.All4;
-            }
-            set {
-                Settings.Default.All4 = value;
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-        public bool All5 {
-            get {
-                return Settings.Default.All5;
-            }
-            set {
-                Settings.Default.All5 = value;
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-        public bool All6 {
-            get {
-                return Settings.Default.All6;
-            }
-            set {
-                Settings.Default.All6 = value;
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-        public bool All7 {
-            get {
-                return Settings.Default.All7;
-            }
-            set {
-                Settings.Default.All7 = value;
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-        public bool All8 {
-            get {
-                return Settings.Default.All8;
-            }
-            set {
-                Settings.Default.All8 = value;
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-        public bool All9 {
-            get {
-                return Settings.Default.All9;
-            }
-            set {
-                Settings.Default.All9 = value;
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-        public bool All10 {
-            get {
-                return Settings.Default.All10;
-            }
-            set {
-                Settings.Default.All10 = value;
-                CoreUtil.SaveSettings(Settings.Default);
-                RaisePropertyChanged();
-            }
-        }
-
-
-        private string GetValue(string name) {
-            return PluginSettings.GetValueString(name, string.Empty);
-        }
-
-        private void SetValue(string name, string value) {
-            PluginSettings.SetValueString(name, value);
-            CoreUtil.SaveSettings(Settings.Default);
-        }
-
 
         public string ProfileSpecificNotificationMessage {
-            get {
-                return PluginSettings.GetValueString(nameof(ProfileSpecificNotificationMessage), string.Empty);
-            }
+            get { return PluginSettings.GetValueString(nameof(ProfileSpecificNotificationMessage), string.Empty); }
             set {
                 PluginSettings.SetValueString(nameof(ProfileSpecificNotificationMessage), value);
                 RaisePropertyChanged();
             }
         }
 
+        public ConversionViewModel Conversion { get; private set; }
+
         public event PropertyChangedEventHandler PropertyChanged;
         protected void RaisePropertyChanged([CallerMemberName] string propertyName = null) {
             this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
-
-        public ConversionViewModel Conversion { get; private set; }
-
     }
 }

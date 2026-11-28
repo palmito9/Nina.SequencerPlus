@@ -122,7 +122,7 @@ namespace NINA.Plugin.SequencerPlus {
         public bool Validate() {
             var i = new List<string>();
 
-            if (Symbol.IsAttachedToRoot(this)) {
+            if (NINA.Sequencer.Logic.UserSymbol.IsAttachedToRoot(this)) {
                 if (InstructionSetName == null || InstructionSetName.Length == 0) {
                     InstructionSetName = InstructionSetNames[0];
                 } else if (FindInstructionSet() == null) {

@@ -1,4 +1,4 @@
-﻿
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,7 +28,8 @@ using NINA.Core.Model;
 using System.Threading;
 using NINA.Core.Enum;
 using NINA.Sequencer.Validations;
-using System.Runtime.CompilerServices;
+using NINA.Sequencer.Generators;
+using NINA.Sequencer.Logic;
 
 namespace NINA.Plugin.SequencerPlus {
 
@@ -38,7 +39,8 @@ namespace NINA.Plugin.SequencerPlus {
     [ExportMetadata("Category", "Sequencer+ (Misc)")]
     [Export(typeof(ISequenceItem))]
     [JsonObject(MemberSerialization.OptIn)]
-    public class RepeatUntilAllSucceed : IfCommand, IValidatable {
+    [UsesExpressions]
+    public partial class RepeatUntilAllSucceed : IfCommand, IValidatable {
 
         [ImportingConstructor]
         public RepeatUntilAllSucceed() : base() {
@@ -47,11 +49,10 @@ namespace NINA.Plugin.SequencerPlus {
             Instructions.PseudoParent = this;
             Instructions.Name = Name;
             Instructions.Icon = Icon;
-            WaitExpr = new Expr(this, "60");
-           
+            WaitExpression.Definition = "60";
         }
 
-        private RepeatUntilAllSucceed(RepeatUntilAllSucceed cloneMe) : this() {
+        public RepeatUntilAllSucceed(RepeatUntilAllSucceed cloneMe) : this() {
             if (cloneMe != null) {
                 CopyMetaData(cloneMe);
                 Instructions = (IfContainer)cloneMe.Instructions.Clone();
@@ -59,17 +60,12 @@ namespace NINA.Plugin.SequencerPlus {
                 Instructions.PseudoParent = this;
                 Instructions.Name = Name;
                 Instructions.Icon = Icon;
-                WaitExpr = new Expr(this, cloneMe.WaitExpr.Expression);
+                // WaitExpression copy handled by the generator-emitted Clone().
             }
         }
 
-        public override object Clone() {
-            return new RepeatUntilAllSucceed(this) {
-            };
-        }
-
-        [JsonProperty]
-        public Expr WaitExpr { get; set; }
+        [IsExpression(Default = 60)]
+        public partial double Wait { get; set; }
 
         public override void ResetProgress() {
             Status = NINA.Core.Enum.SequenceEntityStatus.CREATED;
@@ -134,14 +130,14 @@ namespace NINA.Plugin.SequencerPlus {
                     break;
                 }
 
-                if (WaitExpr.Value > 0) {
-                    await NINA.Core.Utility.CoreUtil.Wait(TimeSpan.FromSeconds(WaitExpr.Value), true, token, progress, failedItem.Name + " instruction failed; waiting to repeat");
+                if (Wait > 0) {
+                    await NINA.Core.Utility.CoreUtil.Wait(TimeSpan.FromSeconds(Wait), true, token, progress, failedItem.Name + " instruction failed; waiting to repeat");
                 }
             }
             Logger.Info("RetryUntilAllSucceed finished after " + attempts + " attempt" + (attempts == 1 ? "." : "s."));
             return;
         }
-        
+
         private string ValidateTime(double time) {
             if (time >= 0) return String.Empty;
             return "Wait time must be greater than zero!";
@@ -156,12 +152,13 @@ namespace NINA.Plugin.SequencerPlus {
 
             var i = new List<string>();
 
-            string val = ValidateTime(WaitExpr.Value);
+            string val = ValidateTime(Wait);
             if (val != String.Empty) {
                 i.Add(val);
             }
 
-            WaitExpr.Validate();
+            Expression.ValidateExpressions(i, WaitExpression);
+            ExpressionHelper.AddPowerupsConflictIssues(i, WaitExpression);
 
             Issues = i;
             return (i.Count == 0);

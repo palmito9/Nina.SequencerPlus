@@ -1,167 +1,136 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
+using NINA.Core.Enum;
 using NINA.Core.Model;
+using NINA.Core.Utility;
+using NINA.Sequencer.Container;
+using NINA.Sequencer.Logic;
 using NINA.Sequencer.SequenceItem;
-using NINA.Sequencer.Validations;
 using System;
-using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel.Composition;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using NINA.Core.Enum;
-using NINA.Core.Utility;
-using System.Text;
 
 namespace NINA.Plugin.SequencerPlus {
+
+    // A NINA Conditional Instruction Set (Then = Items) with an Else branch.
+    // NINA's ConditionalStrategy evaluates the predicate once; when it is false it marks the
+    // Then items skipped and throws SequenceItemSkippedException, which is what selects Else.
+    // A skip thrown by a nested item is absorbed by that item's own Run() and never reaches here.
     [ExportMetadata("Name", "If/Then/Else")]
-    [ExportMetadata("Description", "Executes an instruction set if the Expression is True (or 1)")]
+    [ExportMetadata("Description", "Runs the Then instructions if the Expression is true (not 0), otherwise the Else instructions")]
     [ExportMetadata("Icon", "IfSVG")]
     [ExportMetadata("Category", "Sequencer+ (Expressions)")]
     [Export(typeof(ISequenceItem))]
+    [Export(typeof(ISequenceContainer))]
     [JsonObject(MemberSerialization.OptIn)]
+    public class IfThenElse : ConditionalContainer, ISequenceContainer {
 
-    public class IfThenElse : IfCommand, IValidatable, ITrueFalse {
+        private ElseContainer elseInstructions;
 
         [ImportingConstructor]
-        public IfThenElse() {
-            IfExpr = new Expr(this);
-            Instructions = new IfContainer();
-            Instructions.AttachNewParent(Parent);
-            Instructions.PseudoParent = this;
-            Instructions.Name = Name;
-            Instructions.Icon = Icon;
-            ElseInstructions = new IfContainer();
-            ElseInstructions.AttachNewParent(Parent);
-            ElseInstructions.PseudoParent = this;
-            ElseInstructions.Name = Name;
-            ElseInstructions.Icon = Icon;
+        public IfThenElse() : base() {
+            ElseInstructions = new ElseContainer();
         }
 
-        public IfThenElse(IfThenElse copyMe) : this() {
-            if (copyMe != null) {
-                CopyMetaData(copyMe);
-                IfExpr = new Expr(this, copyMe.IfExpr.Expression);
-                Instructions = (IfContainer)copyMe.Instructions.Clone();
-                Instructions.AttachNewParent(Parent);
-                Instructions.PseudoParent = this;
-                Instructions.Name = Name;
-                Instructions.Icon = Icon;
-                ElseInstructions = (IfContainer)copyMe.ElseInstructions.Clone();
-                ElseInstructions.AttachNewParent(Parent);
-                ElseInstructions.PseudoParent = this;
-                ElseInstructions.Name = Name;
-                ElseInstructions.Icon = Icon;
+        [JsonProperty]
+        public ElseContainer ElseInstructions {
+            get => elseInstructions;
+            set {
+                elseInstructions = value;
+                if (value != null && value.Parent != this) {
+                    value.AttachNewParent(this);
+                }
+                RaisePropertyChanged();
             }
         }
 
         public override object Clone() {
-            return new IfThenElse(this) {
-            };
-        }
-
-        [JsonProperty]
-        public IfContainer ElseInstructions { get; set; }
-
-        public bool Check() {
-
-            return false;
+            var clone = new IfThenElse();
+            clone.CopyMetaData(this);
+            clone.IsExpanded = IsExpanded;
+            clone.Items = new ObservableCollection<ISequenceItem>(Items.Select(i => i.Clone() as ISequenceItem));
+            foreach (var item in clone.Items) {
+                item.AttachNewParent(clone);
+            }
+            clone.PredicateExpression = new Expression(PredicateExpression, clone);
+            clone.ElseInstructions = (ElseContainer)ElseInstructions.Clone();
+            return clone;
         }
 
         public override async Task Execute(IProgress<ApplicationStatus> progress, CancellationToken token) {
-
-            Logger.Info("Execute, Predicate: " + IfExpr.Expression);
-            if (string.IsNullOrEmpty(IfExpr.Expression)) {
-                Status = SequenceEntityStatus.FAILED;
+            try {
+                await base.Execute(progress, token);
+            } catch (SequenceItemSkippedException) {
+                Logger.Info($"{Name}: running Else instructions");
+                await ElseInstructions.Run(progress, token);
                 return;
             }
+            MarkCreatedItemsSkipped(ElseInstructions);
+        }
 
-            try {
-                // Always get latest data...
-                await Symbol.UpdateSwitchWeatherData();
-
-                if (IfExpr.ImageVolatile) {
-                    Logger.Info("ImageVolatile");
-                    while (TakeExposure.LastImageProcessTime < TakeExposure.LastExposureTIme) {
-                        Logger.Info("Waiting 250ms for processing...");
-                        progress?.Report(new ApplicationStatus() { Status = "" });
-                        await CoreUtil.Wait(TimeSpan.FromMilliseconds(250), token, default);
-                    }
-                    // Get latest values
-                    Logger.Info("ImageVolatile, new data");
-                }
-
-                IfExpr.Evaluate();
-
-                if (!string.Equals(IfExpr.ValueString, "0", StringComparison.OrdinalIgnoreCase) && (IfExpr.Error == null)) {
-                    Logger.Info("Predicate is true; running Then");
-                    await Instructions.Run(progress, token);
-                } else {
-                    Logger.Info("Predicate is false; running Else");
-                    await ElseInstructions.Run(progress, token);
-                }
-            } catch (ArgumentException ex) {
-                Logger.Info("If error: " + ex.Message);
-                Status = SequenceEntityStatus.FAILED;
+        public override async Task Interrupt() {
+            await base.Interrupt();
+            if (ElseInstructions != null) {
+                await ElseInstructions.Interrupt();
             }
         }
 
-        [JsonProperty]
-        public string Predicate {
-            get => null;
-            set {
-                IfExpr.Expression = value;
-                RaisePropertyChanged("IfExpr");
-
-            }
+        public override void AfterParentChanged() {
+            base.AfterParentChanged();
+            ElseInstructions?.AfterParentChanged();
         }
 
-        private Expr _IfExpr;
-        [JsonProperty]
-        public Expr IfExpr {
-            get => _IfExpr;
-            set {
-                _IfExpr = value;
-                RaisePropertyChanged();
+        public override bool Validate() {
+            var valid = base.Validate();
+            var conflicts = new System.Collections.Generic.List<string>();
+            ExpressionHelper.AddPowerupsConflictIssues(conflicts, PredicateExpression);
+            if (conflicts.Count > 0) {
+                Issues = Issues.Concat(conflicts).ToList();
+                RaisePropertyChanged(nameof(Issues));
+                valid = false;
             }
-        }
-        public override string ToString() {
-            return $"Category: {Category}, Item: {nameof(IfThenElse)}, Expr: {IfExpr}";
-        }
-
-        public IList<string> Switches { get; set; } = null;
-
-        public override void ResetProgress() {
-            base.ResetProgress();
-            ElseInstructions.ResetAll();
-            foreach (ISequenceItem item in ElseInstructions.Items) {
-                item.ResetProgress();
-            }
+            return (ElseInstructions?.Validate() ?? true) && valid;
         }
 
         public override void ResetAll() {
             base.ResetAll();
-            ElseInstructions.ResetAll();
+            ElseInstructions?.ResetAll();
         }
 
+        public override void ResetProgress() {
+            base.ResetProgress();
+            ElseInstructions?.ResetProgress();
+        }
 
-        public override void AfterParentChanged() {
-            base.AfterParentChanged();
-            foreach (ISequenceItem item in ElseInstructions.Items) {
-                item.AfterParentChanged();
+        // The last Then item moves into the top of Else instead of out of the block.
+        public new void MoveDown(ISequenceItem item) {
+            if (ElseInstructions != null && Items.Count > 0 && Items.IndexOf(item) == Items.Count - 1) {
+                ElseInstructions.Items.Insert(0, item);
+                item.Parent?.Remove(item);
+                item.AttachNewParent(ElseInstructions);
+                GetRootContainer(this)?.SetChanged();
+                return;
+            }
+            base.MoveDown(item);
+        }
+
+        public override string ToString() {
+            return $"Category: {Category}, Container: {nameof(IfThenElse)}, Predicate: {PredicateExpression.Definition}";
+        }
+
+        private static void MarkCreatedItemsSkipped(ISequenceContainer container) {
+            if (container == null) return;
+            foreach (var item in container.GetItemsSnapshot()) {
+                if (item.Status == SequenceEntityStatus.DISABLED) continue;
+                if (item is ISequenceContainer child) {
+                    MarkCreatedItemsSkipped(child);
+                }
+                if (item.Status == SequenceEntityStatus.CREATED) {
+                    item.Skip();
+                }
             }
         }
-
-        public new bool Validate() {
-
-            var i = new List<string>();
-
-            ValidateInstructions(Instructions);
-            ValidateInstructions(ElseInstructions);
-
-            Expr.AddExprIssues(i, IfExpr);
-
-            Issues = i;
-            return i.Count == 0;
-        }
-
     }
 }

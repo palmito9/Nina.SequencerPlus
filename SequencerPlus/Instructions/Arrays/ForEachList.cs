@@ -33,7 +33,6 @@ namespace NINA.Plugin.SequencerPlus {
 
         [ImportingConstructor]
         public ForEachList() {
-            Add(new AssignVariables() { Name = "Assign Variables" });
         }
 
         public ForEachList(ForEachList copyMe) : this() {
@@ -46,15 +45,6 @@ namespace NINA.Plugin.SequencerPlus {
 
         [OnSerializing]
         public void OnSerializing(StreamingContext context) {
-            ISequenceItem toRemove = null;
-            foreach (ISequenceItem item in Items) {
-                if (item is AssignVariables) {
-                    toRemove = item;
-                }
-            }
-            if (toRemove != null) {
-                Items.Remove(toRemove);
-            }
             Conditions.Clear();
         }
 
@@ -68,12 +58,6 @@ namespace NINA.Plugin.SequencerPlus {
 
         [OnDeserialized]
         public new void OnDeserialized(StreamingContext context) {
-            if (Items.Count == 0 || !(Items[0] is AssignVariables)) {
-                AssignVariables av = new AssignVariables() { Name = "Assign Variables" };
-                Items.Insert(0, av);
-                av.AttachNewParent(this);
-                Logger.Warning("AssignVariables wasn't found in ForEach, adding...");
-            }
         }
 
 
@@ -157,7 +141,7 @@ namespace NINA.Plugin.SequencerPlus {
             return $"Category: {Category}, Item: {nameof(ForEachList)}, Variable: {Variable}, List Expression: {ListExpression}";
         }
 
-        public IList<string> Switches { get; set; } = null;
+        // v3 Switches property removed — only consumer was deleted ExprComboControl.
 
         protected bool IsAttachedToRoot() {
             ISequenceContainer p = Parent;
@@ -190,9 +174,6 @@ namespace NINA.Plugin.SequencerPlus {
                     _ = v.Validate();
                 }
             }
-
-            Switches = Symbol.GetSwitches();
-            RaisePropertyChanged("Switches");
 
             Issues = i;
             RaisePropertyChanged("Issues");

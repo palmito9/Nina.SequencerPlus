@@ -9,7 +9,7 @@
 
     <!--  The datatemplate for the dockable is indicated by the fully qualified class name and the postfix _Dockable  -->
 
-    <DataTemplate DataType="{x:Type local:DockableExpr}">
+    <DataTemplate DataType="{x:Type local:DockableExpression}">
         <Grid Background="{StaticResource BackgroundBrush}" 
               VerticalAlignment="Center" 
               PreviewGiveFeedback="DragFeedback"

@@ -38,6 +38,7 @@ using NINA.Sequencer.Trigger;
 using NINA.Sequencer.SequenceItem.Guider;
 using NINA.Sequencer.SequenceItem.Autofocus;
 using NINA.Sequencer.SequenceItem.Platesolving;
+using NINA.Sequencer.SequenceItem.Utility;
 using System.Windows.Media;
 using System.Windows;
 using NINA.WPF.Base.Interfaces.ViewModel;

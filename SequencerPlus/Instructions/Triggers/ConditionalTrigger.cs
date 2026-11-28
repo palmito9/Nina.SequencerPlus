@@ -1,67 +1,57 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using NINA.Core.Model;
-using NINA.Core.Utility;
 using NINA.Sequencer.Container;
 using NINA.Sequencer.DragDrop;
+using NINA.Sequencer.Generators;
+using NINA.Sequencer.Logic;
 using NINA.Sequencer.SequenceItem;
 using NINA.Sequencer.Trigger;
 using NINA.Sequencer.Validations;
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.ComponentModel.Composition;
-using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
 
 namespace NINA.Plugin.SequencerPlus {
+
     [ExportMetadata("Name", "Conditional Trigger")]
     [ExportMetadata("Description", "The specified trigger will only be active when the Expression is true.")]
     [ExportMetadata("Icon", "WandSVG")]
     [ExportMetadata("Category", "Sequencer+ (Misc)")]
     [Export(typeof(ISequenceTrigger))]
     [JsonObject(MemberSerialization.OptIn)]
-    public class ConditionalTrigger : SequenceTrigger, IValidatable, ITrueFalse {
+    [UsesExpressions]
+    public partial class ConditionalTrigger : SequenceTrigger, IValidatable, ITrueFalse {
 
-
-        [ImportingConstructor]
-        public ConditionalTrigger() {
-            DropIntoDIYTriggersCommand = new GalaSoft.MvvmLight.Command.RelayCommand<DropIntoParameters>(DropInSequenceTrigger);
-            IfExpr = new Expr(this);
-        }
+        private static object lockObj = new object();
 
         public override bool AllowMultiplePerSet => true;
 
         public ICommand DropIntoDIYTriggersCommand { get; set; }
 
+        public bool InFlight { get; set; }
+
+        [IsExpression(Default = 0)]
+        public partial double Predicate { get; set; }
+
+        public IList<string> Issues { get; set; } = new List<string>();
+
+        [ImportingConstructor]
+        public ConditionalTrigger() {
+            DropIntoDIYTriggersCommand = new GalaSoft.MvvmLight.Command.RelayCommand<DropIntoParameters>(DropInSequenceTrigger);
+        }
+
         public ConditionalTrigger(ConditionalTrigger copyMe) : this() {
             if (copyMe != null) {
                 CopyMetaData(copyMe);
                 TriggerRunner = (SequentialContainer)copyMe.TriggerRunner.Clone();
-                IfExpr = new Expr(this, copyMe.IfExpr.Expression);
+                PredicateExpression.Definition = copyMe.PredicateExpression.Definition;
             }
         }
 
-        public override object Clone() {
-            return new ConditionalTrigger(this) {
-            };
-        }
-
-        private static object lockObj = new object();
-        public bool InFlight { get; set; }
-
-        private Expr _IfExpr;
-
-        [JsonProperty]
-        public Expr IfExpr {
-            get => _IfExpr;
-            set {
-                _IfExpr = value;
-                RaisePropertyChanged();
-            }
-        }
         private void DropInSequenceTrigger(DropIntoParameters parameters) {
             lock (lockObj) {
                 ISequenceTrigger item;
@@ -85,23 +75,6 @@ namespace NINA.Plugin.SequencerPlus {
             }
         }
 
-        private IList<string> issues = new List<string>();
-
-        public IList<string> Issues {
-            get => issues;
-            set {
-                issues = ImmutableList.CreateRange(value);
-                RaisePropertyChanged();
-            }
-        }
-
-        /// <summary>
-        /// The actual running logic for when the trigger should run
-        /// </summary>
-        /// <param name="context"></param>
-        /// <param name="progress"></param>
-        /// <param name="token"></param>
-        /// <returns></returns>
         public override async Task Execute(ISequenceContainer context, IProgress<ApplicationStatus> progress, CancellationToken token) {
             InFlight = true;
             TriggerRunner.AttachNewParent(context);
@@ -119,9 +92,9 @@ namespace NINA.Plugin.SequencerPlus {
         }
 
         private bool SkipTrigger() {
-            Symbol.UpdateSwitchWeatherData();
-            IfExpr.Evaluate();
-            return string.Equals(IfExpr.ValueString, "0", StringComparison.OrdinalIgnoreCase) && (IfExpr.Error == null);
+            PredicateExpression.Evaluate();
+            return string.Equals(PredicateExpression.ValueString, "0", StringComparison.OrdinalIgnoreCase)
+                    && PredicateExpression.Error == null;
         }
 
         public override bool ShouldTrigger(ISequenceItem previousItem, ISequenceItem nextItem) {
@@ -136,7 +109,6 @@ namespace NINA.Plugin.SequencerPlus {
             return TriggerRunner.Triggers.FirstOrDefault().ShouldTriggerAfter(previousItem, nextItem);
         }
 
-        // Per Nick Holland
         public override void SequenceBlockInitialize() {
             if (!InFlight && TriggerRunner.Triggers.FirstOrDefault() != null)
                 TriggerRunner.Triggers.FirstOrDefault().SequenceBlockInitialize();
@@ -151,10 +123,12 @@ namespace NINA.Plugin.SequencerPlus {
                 if (item.Parent == null) item.AttachNewParent(TriggerRunner);
             }
             TriggerRunner.AttachNewParent(Parent);
-            IfExpr.Validate();
+            // No eager Evaluate() here — fires NCalcParameterNotDefined storm
+            // on template scan at NINA startup.  ShouldTrigger() / Execute()
+            // evaluate at the correct time.
         }
+
         public virtual bool Validate() {
-            // Validate the Items (this will update their status)
             if (TriggerRunner == null) return true;
             foreach (ISequenceTrigger item in TriggerRunner.Triggers) {
                 if (item is IValidatable vitem) {
@@ -166,10 +140,10 @@ namespace NINA.Plugin.SequencerPlus {
                     _ = vitem.Validate();
                 }
             }
-            IfExpr.Validate();
 
-            IList<string> i = new List<string>();
-            Expr.AddExprIssues(i, IfExpr);
+            var i = new List<string>();
+            Expression.ValidateExpressions(i, PredicateExpression);
+            ExpressionHelper.AddPowerupsConflictIssues(i, PredicateExpression);
 
             if (TriggerRunner.Triggers.Count == 0) {
                 i.Add("There must be a Trigger specified for this instruction");
@@ -177,8 +151,9 @@ namespace NINA.Plugin.SequencerPlus {
             Issues = i;
             return i.Count == 0;
         }
+
         public override string ToString() {
-            return $"Category: {Category}, Item: {nameof(DIYTrigger)}";
+            return $"Category: {Category}, Item: {nameof(ConditionalTrigger)}";
         }
     }
 }

@@ -119,7 +119,6 @@ You can convert individual files or all files contained in a folder, including s
                                         ToolTip=""
                                         ToolTipOpening="ShowConstants"
                                         TextAlignment="Center" />
-                                    <local:SymControl Exp="{Binding Expr, Mode=TwoWay}"/>
                                     </StackPanel>
                                  </DataTemplate>
                             </ItemsControl.ItemTemplate>

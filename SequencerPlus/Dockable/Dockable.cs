@@ -1,70 +1,66 @@
-﻿using NINA.Astrometry;
-using NINA.Astrometry.Interfaces;
 using NINA.Core.Utility;
-using NINA.Equipment.Equipment.MyTelescope;
-using NINA.Equipment.Interfaces.Mediator;
 using NINA.Equipment.Interfaces.ViewModel;
-using NINA.Profile;
-using NINA.Profile.Interfaces;
 using NINA.Sequencer;
+using NINA.Profile.Interfaces;
 using NINA.Sequencer.Conditions;
-using NINA.Sequencer.Container;
+using NINA.Sequencer.Logic;
 using NINA.Sequencer.SequenceItem;
-using NINA.Sequencer.Trigger;
-using NINA.WPF.Base.Mediator;
 using NINA.WPF.Base.ViewModel;
-using Nito.Mvvm;
-using Serilog.Debugging;
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel.Composition;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using System.Windows;
 using System.Windows.Input;
 
 namespace NINA.Plugin.SequencerPlus {
-    /// <summary>
-    /// This Class shows the basic principle on how to add a new panel to N.I.N.A. Imaging tab via the plugin interface
-    /// In this example an altitude chart is added to the imaging tab that shows the altitude chart based on the position of the telescope    
-    /// </summary>
+
     [Export(typeof(IDockableVM))]
     public class SequencerPlusPluginDockable : DockableVM {
 
-        [ImportingConstructor]
-        public SequencerPlusPluginDockable(IProfileService profileService) : base(profileService) {
-            Title = "Sequencer+ Panel";
-
-            ExpressionString = Symbol.SequencerPlusPluginObject.DockableExprs;
-            BuildExprList();
-        }
+        private static ISymbolBroker SymbolBroker;
+        private static ConditionWatchdog ConditionWatchdog;
+        private const char EXPR_DIVIDER = (char)0x0;
+        private const char EXPR_INTERNAL_DIVIDER = (char)0x1;
 
         private static bool InhibitSave { get; set; } = false;
 
-        public DockableExpr Exp {  get; set; }
+        public DockableExpression Exp { get; set; }
+        public string ExpressionString { get; private set; }
+        public static ObservableCollection<DockableExpression> ExpressionList { get; private set; } = new ObservableCollection<DockableExpression>();
+
+        private GalaSoft.MvvmLight.Command.RelayCommand addInstruction;
+        public ICommand AddInstruction => addInstruction ??= new GalaSoft.MvvmLight.Command.RelayCommand(PerformAddInstruction);
+
+        [ImportingConstructor]
+        public SequencerPlusPluginDockable(IProfileService profileService, ISymbolBroker symbolBroker) : base(profileService) {
+            Title = "Sequencer+ Panel";
+            SymbolBroker = symbolBroker;
+            ExpressionString = SequencerPlusPlugin.DockableExpressions;
+            BuildExprList();
+            ConditionWatchdog = new ConditionWatchdog(UpdateData, TimeSpan.FromSeconds(5));
+            ConditionWatchdog.Start();
+        }
 
         private void BuildExprList() {
             InhibitSave = true;
             if (Exp == null) {
-                Exp = new DockableExpr("foo");
-                Exp.Evaluate();
+                // Placeholder DockableExpression used by the XAML bindings
+                // (Exp.GenericData / GaugeSwitchData / WeatherData in DockableTemplates.xaml).
+                // Use an empty definition so NCalc has nothing to resolve — passing a
+                // non-literal name like "foo" forced NCalcParameterNotDefinedException
+                // on every plugin startup.
+                Exp = new DockableExpression("", SymbolBroker);
             }
             try {
                 string[] l = ExpressionString.Split(EXPR_DIVIDER);
                 foreach (string s in l) {
                     if (s.Length > 0) {
                         string[] parts = s.Split(EXPR_INTERNAL_DIVIDER);
-                        DockableExpr expr = new DockableExpr(parts[0]);
-
-                        // Update radio buttons!
-                        if (parts.Length > 1) {
-                            expr.DisplayType = parts[1];
-                        }
-                        if (parts.Length > 2) {
-                            expr.ConversionType = parts[2];
-                        }
+                        DockableExpression expr = new DockableExpression(parts[0], SymbolBroker);
+                        if (parts.Length > 1) expr.DisplayType = parts[1];
+                        if (parts.Length > 2) expr.ConversionType = parts[2];
                         ExpressionList.Add(expr);
                     }
                 }
@@ -75,33 +71,71 @@ namespace NINA.Plugin.SequencerPlus {
 
         public static Task UpdateData() {
             ISequenceItem runningItem = null;
-
             if (ExpressionList.Count > 0) {
                 runningItem = SequencerPlusPlugin.GetRunningItem();
             }
-            foreach (DockableExpr e in ExpressionList) {
-                ISequenceEntity se = e.SequenceEntity;
-                if (runningItem != null) {
-                    e.SequenceEntity = runningItem;
-                }
+            // Snapshot the list — entries can be removed concurrently by RemoveExpr
+            // (the watchdog fires every 5s on its own thread).  Iterating the live
+            // collection or touching a disposed Expression's NCalc state produces
+            // the System.ObjectDisposedException flood seen in the debug output.
+            foreach (DockableExpression e in ExpressionList.ToArray()) {
+                try {
+                    ISequenceEntity context = e.Context;
+                    if (runningItem != null) {
+                        e.Context = (ISequenceEntity)(object)runningItem;
+                    }
+                    e.SymbolBroker = SymbolBroker;
+                    if (runningItem != null) {
+                        e.Context = context;
+                    }
 
-                e.Refresh();
-                if (runningItem != null) {
-                    e.SequenceEntity = se;
+                    // Pre-check every parameter reference against the broker before
+                    // calling Evaluate.  NCalc throws (first-chance, then internally
+                    // caught) NCalcParameterNotDefinedException for every unresolved
+                    // parameter — the visible flood in the VS Output window comes
+                    // from polling expressions like "Camera_Temperature" before the
+                    // equipment is connected and the symbol is registered.
+                    if (!AllReferencesResolved(e)) continue;
+
+                    e.Evaluate(true);
+                    e.DockableValue = "";
+                } catch (ObjectDisposedException) {
+                    // Expression was removed mid-iteration — skip silently.
                 }
             }
             return Task.CompletedTask;
         }
 
-        private const char EXPR_DIVIDER = (char)0x0;
-        private const char EXPR_INTERNAL_DIVIDER = (char)0x1;
+        /// <summary>
+        /// Returns true only when every parameter referenced by the expression
+        /// can be resolved by the symbol broker.  Returns false (silently skips
+        /// evaluation) when any reference is missing, so NCalc never sees an
+        /// unknown parameter and never throws.
+        /// </summary>
+        private static bool AllReferencesResolved(NINA.Sequencer.Logic.Expression e) {
+            if (e == null) return false;
+            string def = e.Definition;
+            if (string.IsNullOrWhiteSpace(def)) return false;
+            var broker = e.SymbolBroker ?? SymbolBroker;
+            if (broker == null) return false;
+            var refs = e.References;
+            if (refs == null || refs.Count == 0) {
+                // No symbol references — literal expression, safe to evaluate.
+                return true;
+            }
+            foreach (string r in refs) {
+                if (string.IsNullOrEmpty(r)) continue;
+                if (!broker.TryGetSymbol(r, out _)) return false;
+            }
+            return true;
+        }
 
-        public static void SaveDockableExprs() {
+        public static void SaveDockableExpressions() {
             if (InhibitSave) return;
             int count = 0;
             StringBuilder sb = new StringBuilder();
-            foreach (DockableExpr e in ExpressionList) {
-                sb.Append(e.Expression);
+            foreach (DockableExpression e in ExpressionList) {
+                sb.Append(e.Definition);
                 sb.Append(EXPR_INTERNAL_DIVIDER);
                 sb.Append(e.DisplayType);
                 sb.Append(EXPR_INTERNAL_DIVIDER);
@@ -109,26 +143,18 @@ namespace NINA.Plugin.SequencerPlus {
                 sb.Append(EXPR_DIVIDER);
                 count++;
             }
-            Logger.Info("SaveDockableExprs saving " + count + " Exprs");
-            Symbol.SequencerPlusPluginObject.DockableExprs = sb.ToString();
+            Logger.Info("SaveDockableExpressions saving " + count + " expressions");
+            SequencerPlusPlugin.DockableExpressions = sb.ToString();
         }
 
-        public string ExpressionString { get; private set; }
-
-        public static ObservableCollection<DockableExpr> ExpressionList { get; private set; } = new ObservableCollection<DockableExpr>();
-        
-        public static void RemoveExpr (DockableExpr e) {
+        public static void RemoveExpr(DockableExpression e) {
             ExpressionList.Remove(e);
-            SaveDockableExprs();
+            SaveDockableExpressions();
         }
-
-        private GalaSoft.MvvmLight.Command.RelayCommand addInstruction;
-
-        public ICommand AddInstruction => addInstruction ??= new GalaSoft.MvvmLight.Command.RelayCommand(PerformAddInstruction);
 
         private void PerformAddInstruction() {
-            ExpressionList.Add(new DockableExpr("New"));
-            SaveDockableExprs();
+            ExpressionList.Add(new DockableExpression("New", SymbolBroker));
+            SaveDockableExpressions();
         }
     }
 }

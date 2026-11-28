@@ -69,7 +69,10 @@ namespace NINA.Plugin.SequencerPlus {
                     }
                     foreach (var file in Directory.GetFiles(defaultTemplatePath, "*" + TemplateFileExtension)) {
                         try {
-                            var container = sequenceJsonConverter.Deserialize(File.ReadAllText(file)) as ISequenceContainer;
+                            ISequenceContainer container;
+                            lock (TemplateLock) {
+                                container = sequenceJsonConverter.Deserialize(File.ReadAllText(file)) as ISequenceContainer;
+                            }
                             if (container is ISequenceRootContainer) continue;
                             Templates.Add(new TemplatedSequenceContainer(profileService, DefaultTemplatesGroup, container));
                         } catch (Exception ex) {
@@ -167,7 +170,10 @@ namespace NINA.Plugin.SequencerPlus {
 
                     foreach (var file in Directory.GetFiles(userTemplatePath, "*" + TemplateFileExtension, SearchOption.AllDirectories)) {
                         try {
-                            var container = sequenceJsonConverter.Deserialize(File.ReadAllText(file));
+                            ISequenceContainer container;
+                            lock (TemplateLock) {
+                                container = sequenceJsonConverter.Deserialize(File.ReadAllText(file));
+                            }
                             if (container is ISequenceRootContainer) continue;
                             var template = new NINA.Sequencer.TemplatedSequenceContainer(profileService, UserTemplatesGroup, container);
                             var fileInfo = new FileInfo(file);

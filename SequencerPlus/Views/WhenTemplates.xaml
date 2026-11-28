@@ -14,7 +14,8 @@
     xmlns:behaviors="clr-namespace:NINA.Sequencer.Behaviors;assembly=NINA.Sequencer"
     xmlns:wpfutil="clr-namespace:NINA.WPF.Base.Utility;assembly=NINA.WPF.Base"
     xmlns:s="clr-namespace:System;assembly=mscorlib"
-    xmlns:i="http://schemas.microsoft.com/xaml/behaviors">
+    xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+    xmlns:logic="clr-namespace:NINA.Sequencer.Logic;assembly=NINA.Sequencer">
 
     <ControlTemplate x:Key="SequencerPlusButtons">
         <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
@@ -348,116 +349,7 @@
             </Setter.Value>
         </Setter>
     </Style>
- 
-    <DataTemplate DataType="{x:Type local:SlewDomeAzimuth}">
-        <nina:SequenceBlockView>
-            <nina:SequenceBlockView.SequenceItemContent>
-                <StackPanel Orientation="Horizontal">
-                    <local:ExprControl Label="Azimuth" Exp="{Binding AzExpr}" />
-                </StackPanel>
-            </nina:SequenceBlockView.SequenceItemContent>
-        </nina:SequenceBlockView>
-    </DataTemplate>
 
-    <DataTemplate DataType="{x:Type local:SetSwitchValue}">
-        <nina:SequenceBlockView>
-            <nina:SequenceBlockView.SequenceItemContent>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock VerticalAlignment="Center" Text="{ns:Loc LblSwitch}" />
-                    <ComboBox
-                        Margin="5,0,0,0"
-                        DisplayMemberPath="Name"
-                        ItemsSource="{Binding WritableSwitches}"
-                        SelectedItem="{Binding SelectedSwitch}"
-                        SelectedValuePath="Name" />
-                    <local:ExprControl 
-                        Visibility="{Binding SelectedSwitch, Converter={StaticResource NullToVisibilityCollapsedConverter}}"
-                        Label="Value" 
-                        Exp="{Binding ValueExpr}" />
-                 </StackPanel>
-            </nina:SequenceBlockView.SequenceItemContent>
-        </nina:SequenceBlockView>
-    </DataTemplate>
-
-    <DataTemplate DataType="{x:Type local:SlewToRADec}">
-        <nina:SequenceBlockView>
-            <nina:SequenceBlockView.SequenceItemContent>
-                <StackPanel Orientation="Horizontal" Visibility="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type nina:SequenceBlockView}}, Path=DataContext.Inherited, Converter={StaticResource InverseBooleanToVisibilityCollapsedConverter}}">
-                    <local:ExprControl Label="RA (decimal hours):" Exp="{Binding RAExpr}" />
-                    <local:ExprControl Margin="8,0,0,0" Label="Dec (decimal degrees):" Exp="{Binding DecExpr}" />
-                </StackPanel>
-            </nina:SequenceBlockView.SequenceItemContent>
-        </nina:SequenceBlockView>
-    </DataTemplate>
-
-    <DataTemplate DataType="{x:Type local:Center}">
-        <nina:SequenceBlockView>
-            <nina:SequenceBlockView.SequenceItemContent>
-                <StackPanel Orientation="Horizontal" Visibility="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type nina:SequenceBlockView}}, Path=DataContext.Inherited, Converter={StaticResource InverseBooleanToVisibilityCollapsedConverter}}">
-                    <local:ExprControl Label="RA (decimal hours):" Exp="{Binding RAExpr}" />
-                    <local:ExprControl Margin="8,0,0,0" Label="Dec (decimal degrees):" Exp="{Binding DecExpr}" />
-                </StackPanel>
-            </nina:SequenceBlockView.SequenceItemContent>
-        </nina:SequenceBlockView>
-    </DataTemplate>
-
-    <DataTemplate DataType="{x:Type local:SlewToAltAz}">
-        <nina:SequenceBlockView>
-            <nina:SequenceBlockView.SequenceItemContent>
-                <StackPanel Orientation="Horizontal">
-                    <local:ExprControl Label="Altitude (decimal degrees):" Exp="{Binding AltExpr}" />
-                    <local:ExprControl Margin="8,0,0,0" Label="Azimuth (decimal degrees):" Exp="{Binding AzExpr}" />
-                </StackPanel>
-            </nina:SequenceBlockView.SequenceItemContent>
-        </nina:SequenceBlockView>
-    </DataTemplate>
-
-    <DataTemplate DataType="{x:Type local:MoveRotatorMechanical}">
-        <nina:SequenceBlockView>
-            <nina:SequenceBlockView.SequenceItemContent>
-                <StackPanel Orientation="Horizontal">
-                    <local:ExprControl Label="Angle:" Exp="{Binding RExpr}" />
-                </StackPanel>
-            </nina:SequenceBlockView.SequenceItemContent>
-        </nina:SequenceBlockView>
-    </DataTemplate>
-
-    <DataTemplate x:Key="local:DitherAfterExposures_Mini">
-        <mini:MiniTrigger>
-            <mini:MiniTrigger.TriggerProgressContent>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock VerticalAlignment="Center" Text="{ns:Loc LblExposures}" />
-                    <TextBlock
-                        Margin="5,0,0,0"
-                        VerticalAlignment="Center"
-                        Text="{Binding ProgressExposures}" />
-                    <TextBlock Text="/" />
-                    <TextBlock VerticalAlignment="Center" Text="{Binding AfterExposures}" />
-                </StackPanel>
-            </mini:MiniTrigger.TriggerProgressContent>
-        </mini:MiniTrigger>
-    </DataTemplate>
-
-    <DataTemplate DataType="{x:Type local:DitherAfterExposures}">
-        <nina:SequenceBlockView>
-            <nina:SequenceBlockView.SequenceItemContent>
-                <StackPanel Orientation="Horizontal">
-                    <local:ExprHintControl Label="After Exposures:" Exp="{Binding AfterExpr}" />
-                </StackPanel>
-            </nina:SequenceBlockView.SequenceItemContent>
-            <nina:SequenceBlockView.SequenceItemProgressContent>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock VerticalAlignment="Center" Text="{ns:Loc LblExposures}" />
-                    <TextBlock
-                        Margin="5,0,0,0"
-                        VerticalAlignment="Center"
-                        Text="{Binding ProgressExposures}" />
-                    <TextBlock Text="/" />
-                    <TextBlock VerticalAlignment="Center" Text="{Binding AfterExposures}" />
-                </StackPanel>
-            </nina:SequenceBlockView.SequenceItemProgressContent>
-        </nina:SequenceBlockView>
-    </DataTemplate>
 
 	<DataTemplate DataType="{x:Type local:DIYTrigger}">
 		<nina:SequenceBlockView DataContext="{Binding}">
@@ -551,7 +443,7 @@
                       BorderBrush="{StaticResource BorderBrush}"
                       BorderThickness="1">
                     <StackPanel Orientation="Vertical" Background="{StaticResource BackgroundBrush}">
-                        <local:ExprControl Label="Enabling Expression:" Exp="{Binding Path=IfExpr, Mode=TwoWay}"/>
+                        <logic:ExprControl Label="Enabling Expression:" Exp="{Binding Path=PredicateExpression, Mode=TwoWay}"/>
                         <StackPanel Orientation="Horizontal">
                             <ItemsControl MinHeight="35" ItemsSource="{Binding TriggerRunner.Triggers}"/>
                             <TextBlock
@@ -603,46 +495,253 @@
         </nina:SequenceBlockView>
     </DataTemplate>
 
-    <DataTemplate x:Key="NINA.Plugin.SequencerPlus.MoveFocuserRelative_Mini">
-        <mini:MiniSequenceItem>
-            <mini:MiniSequenceItem.SequenceItemContent>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock VerticalAlignment="Center" Text="{Binding RelativePosition}" />
-                </StackPanel>
-            </mini:MiniSequenceItem.SequenceItemContent>
-        </mini:MiniSequenceItem>
-    </DataTemplate>
 
-    <DataTemplate DataType="{x:Type local:MoveFocuserRelative}">
-        <nina:SequenceBlockView>
+
+    <DataTemplate DataType="{x:Type local:ReturnFunction}">
+        <nina:SequenceBlockView DataContext="{Binding}">
             <nina:SequenceBlockView.SequenceItemContent>
                 <StackPanel Orientation="Horizontal">
-                    <local:ExprHintControl Label="{ns:Loc LblRelativePosition}" Exp="{Binding PExpr}" />
+                    <logic:ExprControl Label="Return:" Exp="{Binding ReturnExpr, Mode=TwoWay}" />
                 </StackPanel>
             </nina:SequenceBlockView.SequenceItemContent>
         </nina:SequenceBlockView>
     </DataTemplate>
 
-    <DataTemplate DataType="{x:Type local:MoveFocuserAbsolute}">
-        <nina:SequenceBlockView>
-            <nina:SequenceBlockView.SequenceItemContent>
-                <StackPanel Orientation="Horizontal">
-                    <local:ExprControl Label="{ns:Loc LblPosition}" Exp="{Binding PExpr}" />
-                </StackPanel>
-            </nina:SequenceBlockView.SequenceItemContent>
-        </nina:SequenceBlockView>
+    <DataTemplate DataType="{x:Type local:DefineFunction}">
+        <Border>
+            <i:Interaction.Behaviors>
+                <behaviors:DragOverBehavior AllowDragCenter="False" DragAboveSize="25" DragBelowSize="15" />
+            </i:Interaction.Behaviors>
+            <ninactrl:DetachingExpander>
+                <ninactrl:DetachingExpander.Header>
+                    <Grid
+                        MinHeight="35"
+                        Margin="0"
+                        HorizontalAlignment="{Binding HorizontalAlignment, RelativeSource={RelativeSource AncestorType=ContentPresenter}, Mode=OneWayToSource}"
+                        Background="{StaticResource SecondaryBackgroundBrush}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock
+                                MinHeight="25"
+                                Foreground="White"
+                                Margin="10,10,10,0"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center"
+                                Text="Define Function" />
+                            <TextBox
+                                Margin="5,3,5,3"
+                                MinWidth="150"
+                                VerticalAlignment="Center"
+                                Foreground="{StaticResource PrimaryBrush}"
+                                Text="{Binding FunctionName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Background="{StaticResource SecondaryBackgroundBrush}">
+                            <ContentPresenter
+                                Margin="2,0,10,0"
+                                HorizontalAlignment="Right"
+                                Content="{Binding}"
+                                DockPanel.Dock="Right"
+                                Style="{StaticResource ProgressPresenter}" />
+                        </Border>
+                        <Border
+                            Grid.Column="2"
+                            HorizontalAlignment="Stretch"
+                            Background="{StaticResource SecondaryBackgroundBrush}">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button
+                                    Width="25"
+                                    Height="25"
+                                    Margin="25,0,0,0"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Command="{Binding SaveAsFunctionTemplateCommand}"
+                                    Style="{StaticResource SecondaryBackgroundButton}">
+                                    <Grid>
+                                        <Path
+                                            Margin="5"
+                                            Data="{StaticResource SaveAsSVG}"
+                                            Fill="{StaticResource ButtonForegroundBrush}"
+                                            Stretch="Uniform"
+                                            UseLayoutRounding="True" />
+                                    </Grid>
+                                    <Button.ToolTip>
+                                        <ToolTip>
+                                            <TextBlock Foreground="{StaticResource PrimaryBrush}" Text="{ns:Loc Lbl_SequenceContainer_SaveAsTemplate_Tooltip}" />
+                                        </ToolTip>
+                                    </Button.ToolTip>
+                                </Button>
+                                <Control Template="{StaticResource SequencerPlusButtons}" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </ninactrl:DetachingExpander.Header>
+                <VirtualizingStackPanel Orientation="Vertical" VirtualizingPanel.IsVirtualizing="True">
+                    <!-- Function name and arguments editor -->
+                    <Border
+                        MinHeight="35"
+                        Margin="0,5,0,0"
+                        BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1">
+                        <StackPanel Orientation="Vertical" Background="{StaticResource BackgroundBrush}" Margin="5">
+                            <StackPanel Orientation="Horizontal" Margin="0,3,0,3">
+                                <TextBlock VerticalAlignment="Center" Text="Arguments:" Margin="0,0,5,0" />
+                                <ItemsControl ItemsSource="{Binding Arguments}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" Margin="0,1,5,1">
+                                                <TextBox Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MinWidth="80" />
+                                                <Button
+                                                    Margin="2,0,0,0"
+                                                    Content="âœ•"
+                                                    Command="{Binding DataContext.RemoveArgumentCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    Style="{StaticResource SecondaryBackgroundButton}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                                <Button
+                                    Margin="5,0,0,0"
+                                    Content="+"
+                                    Command="{Binding AddArgumentCommand}"
+                                    Style="{StaticResource SecondaryBackgroundButton}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <!-- Function body items -->
+                    <Border
+                        MinHeight="65"
+                        BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1">
+                        <Grid Background="{StaticResource BackgroundBrush}">
+                            <ItemsControl MinHeight="35" ItemsSource="{Binding Items}" />
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontStyle="Italic"
+                                Opacity="0.4"
+                                Text="Drop instructions here..."
+                                Visibility="{Binding Items.Count, Converter={StaticResource InverseZeroToVisibilityConverter}}" />
+                            <i:Interaction.Behaviors>
+                                <behaviors:DragOverBehavior DragAboveSize="0" DragBelowSize="0" />
+                                <behaviors:DropIntoBehavior AllowedDragDropTypesString="NINA.Sequencer.Container.ISequenceContainer;NINA.Sequencer.TemplatedSequenceContainer;NINA.Sequencer.SequenceItem.ISequenceItem" OnDropCommand="DropIntoCommand" />
+                            </i:Interaction.Behaviors>
+                        </Grid>
+                    </Border>
+                </VirtualizingStackPanel>
+            </ninactrl:DetachingExpander>
+        </Border>
     </DataTemplate>
 
-
-
-    <DataTemplate DataType="{x:Type local:Return}">
-        <nina:SequenceBlockView>
-            <nina:SequenceBlockView.SequenceItemContent>
-                <StackPanel Orientation="Horizontal">
-                    <local:ExprControl Label="Return:" Exp="{Binding RExpr}" />
-                </StackPanel>
-            </nina:SequenceBlockView.SequenceItemContent>
-        </nina:SequenceBlockView>
+    <DataTemplate DataType="{x:Type local:CallFunction}">
+        <Border>
+            <i:Interaction.Behaviors>
+                <behaviors:DragOverBehavior AllowDragCenter="False" DragAboveSize="25" DragBelowSize="15" />
+            </i:Interaction.Behaviors>
+            <ninactrl:DetachingExpander>
+                <ninactrl:DetachingExpander.Header>
+                    <Grid
+                        MinHeight="35"
+                        Margin="0"
+                        HorizontalAlignment="{Binding HorizontalAlignment, RelativeSource={RelativeSource AncestorType=ContentPresenter}, Mode=OneWayToSource}"
+                        Background="{StaticResource SecondaryBackgroundBrush}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <WrapPanel Orientation="Vertical">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock
+                                    MinHeight="25"
+                                    Foreground="White"
+                                    Margin="10,10,10,0"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Center"
+                                    Text="Call Function:" />
+                                <ComboBox
+                                    Margin="5,3,5,3"
+                                    MinWidth="150"
+                                    VerticalAlignment="Center"
+                                    ItemsSource="{Binding SortedTemplates}"
+                                    SelectedItem="{Binding SelectedTemplate, Mode=TwoWay}"
+                                    DisplayMemberPath="Container.Name" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="10,2,0,2">
+                                <ItemsControl ItemsSource="{Binding Arguments}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" Margin="0,1,5,1">
+                                                <TextBlock VerticalAlignment="Center" Text="{Binding Label}" Margin="0,0,3,0" MinWidth="60" />
+                                                <logic:ExprControl Exp="{Binding Expression, Mode=TwoWay}" />
+                                                <Button
+                                                    Margin="2,0,0,0"
+                                                    Content="âœ•"
+                                                    Command="{Binding DataContext.RemoveArgumentCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    Style="{StaticResource SecondaryBackgroundButton}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                                <Button
+                                    Margin="5,0,0,0"
+                                    Content="+"
+                                    Command="{Binding AddArgumentCommand}"
+                                    Style="{StaticResource SecondaryBackgroundButton}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="10,2,0,2">
+                                <TextBlock VerticalAlignment="Center" Text="Result:" Margin="0,0,5,0" />
+                                <TextBox
+                                    Text="{Binding Result, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    MinWidth="100"
+                                    VerticalAlignment="Center" />
+                            </StackPanel>
+                        </WrapPanel>
+                        <Border Grid.Column="1" Background="{StaticResource SecondaryBackgroundBrush}">
+                            <ContentPresenter
+                                Margin="2,0,10,0"
+                                HorizontalAlignment="Right"
+                                Content="{Binding}"
+                                DockPanel.Dock="Right"
+                                Style="{StaticResource ProgressPresenter}" />
+                        </Border>
+                        <Border
+                            Grid.Column="2"
+                            HorizontalAlignment="Stretch"
+                            Background="{StaticResource SecondaryBackgroundBrush}">
+                            <Control Template="{StaticResource SequencerPlusButtons}" />
+                        </Border>
+                    </Grid>
+                </ninactrl:DetachingExpander.Header>
+                <VirtualizingStackPanel Orientation="Vertical" VirtualizingPanel.IsVirtualizing="True">
+                    <!-- Expanded function body (shown when running) -->
+                    <Border
+                        MinHeight="35"
+                        BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1"
+                        Visibility="{Binding IsExpanded, Converter={StaticResource BooleanToVisibilityCollapsedConverter}}">
+                        <Grid Background="{StaticResource BackgroundBrush}">
+                            <ItemsControl MinHeight="35" ItemsSource="{Binding Items}" />
+                        </Grid>
+                    </Border>
+                </VirtualizingStackPanel>
+            </ninactrl:DetachingExpander>
+        </Border>
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type local:InterruptTrigger}">
@@ -681,193 +780,15 @@
         </nina:SequenceBlockView>
     </DataTemplate>
 
-    <DataTemplate DataType="{x:Type local:StepTrigger}">
-        <nina:SequenceBlockView DataContext="{Binding}">
-            <nina:SequenceBlockView.SequenceItemContent>
-                <ninactrl:DetachingExpander IsExpanded="True">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-
-                        <Border
-                        Grid.Row="1"
-                        MinHeight="65"
-                        BorderBrush="{StaticResource BorderBrush}"
-                        BorderThickness="1">
-                            <Grid Background="{StaticResource BackgroundBrush}" DataContext="{Binding TriggerRunner}">
-                                <ItemsControl MinHeight="35" ItemsSource="{Binding Items}" />
-                                <TextBlock
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                FontStyle="Italic"
-                                Opacity="0.4"
-                                Text="Instructions will go here..."
-                                Visibility="{Binding Items.Count, Converter={StaticResource InverseZeroToVisibilityConverter}}" />
-                                <i:Interaction.Behaviors>
-                                    <behaviors:DragOverBehavior DragAboveSize="0" DragBelowSize="0" />
-                                    <behaviors:DropIntoBehavior AllowedDragDropTypesString="NINA.Sequencer.Container.ISequenceContainer;NINA.Sequencer.TemplatedSequenceContainer;NINA.Sequencer.SequenceItem.ISequenceItem" OnDropCommand="DropIntoCommand" />
-                                </i:Interaction.Behaviors>
-                            </Grid>
-                        </Border>
-                    </Grid>
-                </ninactrl:DetachingExpander>
-            </nina:SequenceBlockView.SequenceItemContent>
-        </nina:SequenceBlockView>
-    </DataTemplate>
-
-    <DataTemplate DataType="{x:Type local:WaitForTimeSpan}">
-        <nina:SequenceBlockView>
-            <nina:SequenceBlockView.SequenceItemContent>
-                <StackPanel Orientation="Horizontal">
-                    <local:ExprHintControl Label="Delay:" Exp="{Binding WaitExpr, Mode=TwoWay}" />
-                    <TextBlock VerticalAlignment="Center" Text=" s"/>
-                </StackPanel>
-            </nina:SequenceBlockView.SequenceItemContent>
-        </nina:SequenceBlockView>
-    </DataTemplate>
-
-
-    <DataTemplate DataType="{x:Type local:ExternalScript}">
-        <nina:SequenceBlockView>
-            <nina:SequenceBlockView.SequenceItemContent>
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock VerticalAlignment="Center" Text="{ns:Loc LblScript}" />
-                    <TextBox
-                      Grid.Column="1"
-                      MinWidth="40"
-                      Margin="5,0,0,0"
-                      HorizontalAlignment="Stretch"
-                      VerticalAlignment="Center"
-                      Text="{Binding Script}"
-                      TextAlignment="Left"
-                      ToolTip="{Binding ProcessedScriptAnnotated}"
-                       />
-                    <Button
-                      Grid.Column="2"
-                      Width="20"
-                      Height="20"
-                      Margin="5,0,0,0"
-                      HorizontalAlignment="Center"
-                      VerticalAlignment="Center"
-                      Command="{Binding OpenDialogCommand}"
-                      Style="{StaticResource BackgroundButton}">
-                        <Path
-                          Margin="2,10,2,0"
-                          Data="{StaticResource DotsSVG}"
-                          Fill="{StaticResource ButtonForegroundBrush}"
-                          Stretch="Uniform"
-                          UseLayoutRounding="True" />
-                    </Button>
-                </Grid>
-            </nina:SequenceBlockView.SequenceItemContent>
-        </nina:SequenceBlockView>
-    </DataTemplate>
-
-    <DataTemplate DataType="{x:Type local:Log}">
-        <nina:SequenceBlockView>
-            <nina:SequenceBlockView.SequenceItemContent>
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBox
-                      Grid.Column="1"
-                      MinWidth="40"
-                      Margin="5,2,0,0"
-                      HorizontalAlignment="Stretch"
-                      VerticalAlignment="Center"
-                      Text="{Binding Script}"
-                      TextAlignment="Left"
-                      ToolTip="{Binding ProcessedScriptAnnotated}"
-                       />
-                </Grid>
-            </nina:SequenceBlockView.SequenceItemContent>
-        </nina:SequenceBlockView>
-    </DataTemplate>
-
-    <DataTemplate x:Key="NINA.Plugin.SequencerPlus.CoolCamera_Mini">
-        <mini:MiniSequenceItem>
-            <mini:MiniSequenceItem.SequenceItemContent>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock VerticalAlignment="Center" Text="{Binding Temperature}" />
-                    <TextBlock VerticalAlignment="Center" Text="°" />
-                </StackPanel>
-            </mini:MiniSequenceItem.SequenceItemContent>
-        </mini:MiniSequenceItem>
-    </DataTemplate>
-
-    <DataTemplate DataType="{x:Type local:CoolCamera}">
-        <nina:SequenceBlockView>
-            <nina:SequenceBlockView.SequenceItemContent>
-                <StackPanel Orientation="Horizontal">
-                    <StackPanel.Resources>
-                        <util:BindingProxy x:Key="CameraSettings" Data="{Binding CameraSettings}" />
-                        <local:CameraTemperatureConverter  x:Key="TempConverter"/>
-
-                    </StackPanel.Resources>
-                    <TextBlock VerticalAlignment="Center" Text="{ns:Loc LblTemperature}" />
-
-                    <local:ExprHintControl Exp="{Binding TempExpr, Mode=TwoWay}"/>
-
-                    <TextBlock
-                        Margin="4,2,7.5,2 "
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Text="°C   |" />
-                    <TextBlock VerticalAlignment="Center" Text="{ns:Loc LblMinDuration}" />
-                    <local:ExprHintControl Exp="{Binding DurExpr}"/>
-                    <TextBlock
-                       Margin="2.5,0,7.5,2 "
-                       HorizontalAlignment="Center"
-                       VerticalAlignment="Center"
-                       Text="min" />
-                </StackPanel>
-            </nina:SequenceBlockView.SequenceItemContent>
-        </nina:SequenceBlockView>
-    </DataTemplate>
-
-    <DataTemplate DataType="{x:Type local:SetConstant}">
-        <nina:SequenceBlockView DataContext="{Binding}">
-            <nina:SequenceBlockView.SequenceItemContent>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock VerticalAlignment="Center" Text="Name:" />
-                    <TextBox
-                      MinWidth="40"
-                      Margin="5,-1,10,-2"
-                      Text="{Binding Identifier}"
-                      VerticalAlignment="Center"
-                      TextAlignment="Center" />
-                    <TextBlock VerticalAlignment="Center" Text="Value:" />
-                    <TextBox
-                       VerticalAlignment="Center"
-                       MinWidth="40"
-                       Margin="5,0,10,-2"
-                       Text="{Binding Definition}"
-                       ToolTip="Foo"
-                       ToolTipOpening="ShowConstants"
-                       TextAlignment="Center" />
-                    <local:SymControl Exp="{Binding Expr}"/>
-                </StackPanel>
-            </nina:SequenceBlockView.SequenceItemContent>
-        </nina:SequenceBlockView>
-    </DataTemplate>
-
     <DataTemplate DataType="{x:Type local:PutArray}">
         <nina:SequenceBlockView DataContext="{Binding}">
             <nina:SequenceBlockView.SequenceItemContent>
                 <StackPanel Orientation="Horizontal">
-                    <local:ExprControl Label="Name:" Exp="{Binding NameExpr}" />
-                    <local:ExprControl Label="Index:" Exp="{Binding IExpr}" />
-                    <local:ExprControl Label="Value:" Exp="{Binding VExpr}"/>
+                    <TextBlock Margin="5,0,5,0" VerticalAlignment="Center" Text="Name:" />
+                    <TextBox Width="80" VerticalAlignment="Center"
+                             Text="{Binding Identifier, UpdateSourceTrigger=PropertyChanged}" />
+                    <logic:ExprControl Label="Index:" Exp="{Binding IndexExpression}" />
+                    <logic:ExprControl Label="Value:" Exp="{Binding ValueExpression}" />
                 </StackPanel>
             </nina:SequenceBlockView.SequenceItemContent>
         </nina:SequenceBlockView>
@@ -877,9 +798,13 @@
         <nina:SequenceBlockView DataContext="{Binding}">
             <nina:SequenceBlockView.SequenceItemContent>
                 <StackPanel Orientation="Horizontal">
-                    <local:ExprControl Label="Name:" Exp="{Binding NameExpr}" />
-                    <local:ExprControl Label="Index:" Exp="{Binding IExpr}" />
-                    <local:ExprControl Label="Variable:" Exp="{Binding VExpr}"/>
+                    <TextBlock Margin="5,0,5,0" VerticalAlignment="Center" Text="Name:" />
+                    <TextBox Width="80" VerticalAlignment="Center"
+                             Text="{Binding Identifier, UpdateSourceTrigger=PropertyChanged}" />
+                    <logic:ExprControl Label="Index:" Exp="{Binding IndexExpression}" />
+                    <TextBlock Margin="5,0,5,0" VerticalAlignment="Center" Text="Variable:" />
+                    <TextBox Width="100" VerticalAlignment="Center"
+                             Text="{Binding ResultVariable, UpdateSourceTrigger=PropertyChanged}" />
                 </StackPanel>
             </nina:SequenceBlockView.SequenceItemContent>
         </nina:SequenceBlockView>
@@ -889,7 +814,9 @@
         <nina:SequenceBlockView DataContext="{Binding}">
             <nina:SequenceBlockView.SequenceItemContent>
                 <StackPanel Orientation="Horizontal">
-                    <local:ExprControl Label="Name:" Exp="{Binding NameExpr}" />
+                    <TextBlock VerticalAlignment="Center" Margin="0,3,0,0" Text="Name:" />
+                    <TextBox MinWidth="200" Margin="5,5,10,0" VerticalAlignment="Center"
+                             Text="{Binding Identifier, UpdateSourceTrigger=PropertyChanged}" />
                 </StackPanel>
             </nina:SequenceBlockView.SequenceItemContent>
         </nina:SequenceBlockView>
@@ -906,7 +833,7 @@
                       Text="{Binding Identifier}"
                       VerticalAlignment="Center"
                       TextAlignment="Center" />
-                    <local:ExprControl Label="Value:" Exp="{Binding Expr}"/>
+                    <logic:ExprControl Label="Value:" Exp="{Binding Path=ExprExpression, Mode=TwoWay}"/>
                     <TextBlock Margin="20,-1,10,-2" VerticalAlignment="Center" Text="Description:" />
                     <TextBox
                       MinWidth="250"
@@ -914,167 +841,6 @@
                       Text="{Binding PatternDescription}"
                       VerticalAlignment="Center"
                       TextAlignment="Left" />
-                </StackPanel>
-            </nina:SequenceBlockView.SequenceItemContent>
-        </nina:SequenceBlockView>
-    </DataTemplate>
-
-    <DataTemplate DataType="{x:Type local:SetVariable}">
-        <nina:SequenceBlockView DataContext="{Binding}">
-            <nina:SequenceBlockView.SequenceItemContent>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock VerticalAlignment="Center" Text="Name:" />
-                    <TextBox
-                       MinWidth="40"
-                       Margin="5,5,10,-2"
-                       Text="{Binding Identifier}"
-                       TextAlignment="Center" />
-                    <local:ExprControl Label="Initially:" Exp="{Binding OriginalExpr, Mode=TwoWay}"/>
-                    <local:ExprControlVariable Label="Currently:" Exp="{Binding Expr, Mode=TwoWay}" Visibility="{Binding Executed, Converter={StaticResource BooleanToVisibilityCollapsedConverter}}"/>
-                </StackPanel>
-            </nina:SequenceBlockView.SequenceItemContent>
-        </nina:SequenceBlockView>
-    </DataTemplate>
-
-    <DataTemplate DataType="{x:Type local:SetGlobalVariable}">
-        <nina:SequenceBlockView DataContext="{Binding}">
-            <nina:SequenceBlockView.SequenceItemContent>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock VerticalAlignment="Center" Text="Name:" />
-                    <TextBox
-                       MinWidth="40"
-                       Margin="5,5,10,-2"
-                       Text="{Binding Identifier}"
-                       TextAlignment="Center" />
-                    <local:ExprControl Label="Initially:" Exp="{Binding OriginalExpr, Mode=TwoWay}"/>
-                    <local:ExprControlVariable Label="Currently:" Exp="{Binding Expr, Mode=TwoWay}" Visibility="{Binding Executed, Converter={StaticResource BooleanToVisibilityCollapsedConverter}}"/>
-                </StackPanel>
-            </nina:SequenceBlockView.SequenceItemContent>
-        </nina:SequenceBlockView>
-    </DataTemplate>
-
-    <!--
-    We want validation of the variable name, but Validate=ValidateVariable will cause the
-    validation warning to appear with the new value of the variable, which is WRONG
-    -->
-
-    <DataTemplate DataType="{x:Type local:ResetVariable}">
-        <nina:SequenceBlockView DataContext="{Binding}">
-            <nina:SequenceBlockView.SequenceItemContent>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock VerticalAlignment="Center" Text="Variable:" />
-                    <TextBox
-                       MinWidth="40"
-                       Margin="5,5,10,-2"
-                       Text="{Binding Variable}"
-                       TextAlignment="Center" />
-                    <local:ExprControl Label="New value:" Exp="{Binding Expr, Mode=TwoWay}"/>
-                </StackPanel>
-            </nina:SequenceBlockView.SequenceItemContent>
-        </nina:SequenceBlockView>
-    </DataTemplate>
-
-    <DataTemplate DataType="{x:Type local:ResetVariableToDate}">
-        <nina:SequenceBlockView DataContext="{Binding}">
-            <nina:SequenceBlockView.SequenceItemContent>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock VerticalAlignment="Center" Text="Variable:" />
-                    <TextBox
-                       MinWidth="40"
-                       Margin="5,1,10,-2"
-                       Text="{Binding Variable}"
-                       TextAlignment="Center" />
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock VerticalAlignment="Center" Text="{ns:Loc LblSource}" />
-                        <ComboBox
-                           Margin="5,0,0,0"
-                           VerticalAlignment="Center"
-                           VerticalContentAlignment="Center"
-                           DisplayMemberPath="Name"
-                           ItemsSource="{Binding DateTimeProviders}"
-                           SelectedItem="{Binding SelectedProvider}" />
-                            <TextBlock
-                               Margin="5,0,0,0"
-                               VerticalAlignment="Center"
-                               Text="{ns:Loc LblTime}" />
-                            <TextBox
-                               MinWidth="40"
-                               Margin="5,0,0,0"
-                               HorizontalAlignment="Right"
-                               VerticalAlignment="Center"
-                               HorizontalContentAlignment="Right"
-                               IsEnabled="{Binding HasFixedTimeProvider, Converter={StaticResource InverseBooleanConverter}}">
-                                <TextBox.Text>
-                                <Binding Path="Hours">
-                                    <Binding.ValidationRules>
-                                        <rules:IntRangeRule>
-                                            <rules:IntRangeRule.ValidRange>
-                                                <rules:IntRangeChecker Maximum="23" Minimum="0" />
-                                            </rules:IntRangeRule.ValidRange>
-                                        </rules:IntRangeRule>
-                                    </Binding.ValidationRules>
-                                </Binding>
-                            </TextBox.Text>
-                        </TextBox>
-                        <TextBlock VerticalAlignment="Center" Text=":" />
-                        <TextBox
-                           MinWidth="40"
-                           Margin="5,0,0,0"
-                           HorizontalAlignment="Right"
-                           VerticalAlignment="Center"
-                           HorizontalContentAlignment="Right"
-                           IsEnabled="{Binding HasFixedTimeProvider, Converter={StaticResource InverseBooleanConverter}}">
-                            <TextBox.Text>
-                                <Binding Path="Minutes">
-                                    <Binding.ValidationRules>
-                                        <rules:IntRangeRule>
-                                            <rules:IntRangeRule.ValidRange>
-                                                <rules:IntRangeChecker Maximum="59" Minimum="0" />
-                                            </rules:IntRangeRule.ValidRange>
-                                        </rules:IntRangeRule>
-                                    </Binding.ValidationRules>
-                                </Binding>
-                            </TextBox.Text>
-                        </TextBox>
-                        <TextBlock VerticalAlignment="Center" Text=":" />
-                        <TextBox
-                           MinWidth="40"
-                           Margin="5,0,0,0"
-                           HorizontalAlignment="Right"
-                           VerticalAlignment="Center"
-                           HorizontalContentAlignment="Right"
-                           IsEnabled="{Binding HasFixedTimeProvider, Converter={StaticResource InverseBooleanConverter}}">
-                            <TextBox.Text>
-                                <Binding Path="Seconds">
-                                    <Binding.ValidationRules>
-                                        <rules:IntRangeRule>
-                                            <rules:IntRangeRule.ValidRange>
-                                                <rules:IntRangeChecker Maximum="59" Minimum="0" />
-                                            </rules:IntRangeRule.ValidRange>
-                                        </rules:IntRangeRule>
-                                    </Binding.ValidationRules>
-                                </Binding>
-                            </TextBox.Text>
-                        </TextBox>
-                        <StackPanel Orientation="Horizontal" Visibility="{Binding HasFixedTimeProvider, Converter={StaticResource VisibilityConverter}}">
-                            <TextBlock
-                               Margin="5,0,0,0"
-                               VerticalAlignment="Center"
-                               Text="{ns:Loc LblTimeOffset}"
-                               ToolTip="{ns:Loc LblTimeOffsetTooltip}" />
-                            <TextBox
-                               MinWidth="30"
-                               Margin="5,0,0,0"
-                               HorizontalAlignment="Right"
-                               VerticalAlignment="Center"
-                               HorizontalContentAlignment="Right"
-                               Text="{Binding MinutesOffset}" />
-                            <TextBlock Margin="0,-2,0,0" VerticalAlignment="Center">m</TextBlock>
-                        </StackPanel>
-                        <TextBlock Margin="10,-4,0,0" Foreground="GreenYellow" VerticalAlignment="Center" Text="{}{" />
-                        <TextBlock Margin="0,-4,0,0" Foreground="GreenYellow" VerticalAlignment="Center" Text="{Binding TimeString}" />
-                        <TextBlock Margin="0,-4,0,0" Foreground="GreenYellow" VerticalAlignment="Center" Text="{}}" />
-                    </StackPanel>
                 </StackPanel>
             </nina:SequenceBlockView.SequenceItemContent>
         </nina:SequenceBlockView>
@@ -1118,85 +884,15 @@
         </nina:SequenceBlockView>
     </DataTemplate>
 
-    <DataTemplate DataType="{x:Type local:IfSwitch}">
-        <nina:SequenceBlockView DataContext="{Binding}">
-            <nina:SequenceBlockView.SequenceItemContent>
-                <ninactrl:DetachingExpander>
-                    <ninactrl:DetachingExpander.Header>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock VerticalAlignment="Center" Margin="0,3,0,0" Text="Enter an expression using the available switch/weather values:" />
-                            <TextBox
-                                    MinWidth="300"
-                                    Margin="5,5,10,0"
-                                    Text="{Binding Predicate}"
-                                    VerticalAlignment="Center"
-                                    TextAlignment="Left" />
-                        </StackPanel>
-                    </ninactrl:DetachingExpander.Header>
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-                        <Border
-                        Grid.Row="1"
-                        MinHeight="35"
-                        Margin="0,10,0,10"
-                        BorderBrush="{StaticResource BorderBrush}"
-                        BorderThickness="1">
-                            <Grid Background="{StaticResource BackgroundBrush}" DataContext="{Binding Instructions}">
-                                <ItemsControl MinHeight="35" ItemsSource="{Binding Items}" />
-                                <TextBlock
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                FontStyle="Italic"
-                                Opacity="0.4"
-                                Text="Conditional instructions go here"
-                                Visibility="{Binding Items.Count, Converter={StaticResource InverseZeroToVisibilityConverter}}" />
-                                <i:Interaction.Behaviors>
-                                    <behaviors:DragOverBehavior DragAboveSize="0" DragBelowSize="0" />
-                                    <behaviors:DropIntoBehavior AllowedDragDropTypesString="NINA.Sequencer.SequenceItem.ISequenceItem;" OnDropCommand="DropIntoCommand" />
-                                </i:Interaction.Behaviors>
-                            </Grid>
-                        </Border>
-                    </Grid>
-                </ninactrl:DetachingExpander>
-
-            </nina:SequenceBlockView.SequenceItemContent>
-        </nina:SequenceBlockView>
-    </DataTemplate>
-
-    <DataTemplate DataType="{x:Type local:LoopWhile}">
-        <nina:SequenceBlockView DataContext="{Binding}">
-            <nina:SequenceBlockView.SequenceItemContent>
-                <StackPanel Orientation="Horizontal">
-                    <local:ExprControl Label="Expression:" Exp="{Binding Path=PredicateExpr, Mode=TwoWay}"/>
-                </StackPanel>
-
-            </nina:SequenceBlockView.SequenceItemContent>
-        </nina:SequenceBlockView>
-    </DataTemplate>
-
-    <DataTemplate DataType="{x:Type local:WaitUntil}">
-        <nina:SequenceBlockView DataContext="{Binding}">
-            <nina:SequenceBlockView.SequenceItemContent>
-                <StackPanel Orientation="Horizontal">
-                    <local:ExprControl Label="Expression:" Exp="{Binding Path=PredicateExpr, Mode=TwoWay}"/>
-                </StackPanel>
-
-            </nina:SequenceBlockView.SequenceItemContent>
-        </nina:SequenceBlockView>
-    </DataTemplate>
-
     <DataTemplate DataType="{x:Type local:RepeatUntilAllSucceed}">
         <nina:SequenceBlockView DataContext="{Binding}">
             <nina:SequenceBlockView.SequenceItemContent>
                 <ninactrl:DetachingExpander>
                     <ninactrl:DetachingExpander.Header>
                         <StackPanel Orientation="Horizontal">
-                            <local:ExprControl 
+                            <logic:ExprControl
                                 Label="Wait "
-                                Exp="{Binding Path=WaitExpr, Mode=TwoWay}" />
+                                Exp="{Binding Path=WaitExpression, Mode=TwoWay}" />
                             <TextBlock VerticalAlignment="Center" Margin="0,-1,0,0" Text=" s before repeating " />
                         </StackPanel>
                     </ninactrl:DetachingExpander.Header>
@@ -1385,7 +1081,7 @@
                        Margin="0,0,0,0"
                        BorderBrush="{StaticResource BorderBrush}"
                        BorderThickness="1">
-                        <Grid Background="{StaticResource BackgroundBrush}" DataContext="{Binding Instructions}">
+                        <Grid Background="{StaticResource BackgroundBrush}">
                             <ItemsControl MinHeight="35" ItemsSource="{Binding Items}" />
                             <TextBlock
                                HorizontalAlignment="Center"
@@ -1405,103 +1101,6 @@
         </Border>
     </DataTemplate>
 
-    <DataTemplate DataType="{x:Type local:Call}">
-        <Border>
-            <Border.Resources>
-                <wpfutil:SharedResourceDictionary Source="/NINA.Sequencer;component/Resources/Styles/ProgressStyle.xaml" />
-            </Border.Resources>
-            <i:Interaction.Behaviors>
-                <!--  Drop area above and below the Sequence Container  -->
-                <behaviors:DragOverBehavior
-                   AllowDragCenter="False"
-                   DragAboveSize="25"
-                   DragBelowSize="15" />
-            </i:Interaction.Behaviors>
-            <ninactrl:DetachingExpander>
-                <ninactrl:DetachingExpander.Header>
-                    <Grid
-                       MinHeight="35"
-                       Margin="0"
-                       HorizontalAlignment="{Binding HorizontalAlignment, RelativeSource={RelativeSource AncestorType=ContentPresenter}, Mode=OneWayToSource}"
-                       Background="{StaticResource SecondaryBackgroundBrush}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <Grid>
-                            <WrapPanel Orientation="Vertical">
-                                <TextBlock 
-                                  Foreground="{StaticResource ButtonForegroundBrush}"
-                                  MinHeight="30"
-                                  Margin="10,11,10,0"
-                                  HorizontalAlignment="Left"
-                                  VerticalAlignment="Center"
-                                  Text="Call" />
-                                <TextBlock
-                                   Foreground="{StaticResource ButtonForegroundBrush}"
-                                   MinHeight="30"
-                                   Margin="10,10,10,0"
-                                   HorizontalAlignment="Left"
-                                   VerticalAlignment="Center"
-                                   Opacity="0.9"
-                                   Text="Function/Template Name:" />
-                                <ComboBox
-                                   Foreground="{StaticResource ButtonForegroundBrush}"
-                                   Height="24"
-                                   Margin="10,-4,0,0"
-                                   DisplayMemberPath="Container.Name"
-                                   ItemsSource="{Binding SortedTemplates}"
-                                   SelectedItem="{Binding SelectedTemplate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                   SelectedValuePath="Container.Name" />
-                                <local:ExprControl Margin="10,-4,0,0" Label="Arg1:" Exp="{Binding Arg1Expr}" />
-                                <local:ExprControl Margin="10,-4,0,0" Label="Arg2:" Exp="{Binding Arg2Expr}" />
-                                <local:ExprControl Margin="10,-4,0,0" Label="Arg3:" Exp="{Binding Arg3Expr}" />
-                                <local:ExprControl Margin="10,-4,0,0" Label="Arg4:" Exp="{Binding Arg4Expr}" />
-                                <local:ExprControl Margin="10,-4,0,0" Label="Arg5:" Exp="{Binding Arg5Expr}" />
-                                <local:ExprControl Margin="10,-4,0,0" Label="Arg6:" Exp="{Binding Arg6Expr}" />
-                                <local:ExprControl Margin="10,-4,0,0" Label="Result:" Exp="{Binding ResultExpr}" />
-
-                            </WrapPanel>
-                        </Grid>
-                        <Border Grid.Column="1" Background="{StaticResource SecondaryBackgroundBrush}">
-                            <ContentPresenter
-                               Margin="2,0,10,0"
-                               HorizontalAlignment="Right"
-                               Content="{Binding}"
-                               DockPanel.Dock="Right"
-                               Style="{StaticResource ProgressPresenter}" />
-                        </Border>
-                        <Border
-                          x:Name="ButtonCommands"
-                          Grid.Column="2"
-                          HorizontalAlignment="Stretch"
-                          Background="{StaticResource SecondaryBackgroundBrush}">
-                            <Control Template="{StaticResource SequencerPlusButtons}" />
-                        </Border>
-                    </Grid>
-                </ninactrl:DetachingExpander.Header>
-                <VirtualizingStackPanel Grid.Row="1" Orientation="Vertical" VirtualizingPanel.IsVirtualizing="True">
-                    <Border
-                       MinHeight="35"
-                       Margin="0,0,0,0"
-                       BorderBrush="{StaticResource BorderBrush}"
-                       BorderThickness="1">
-                        <Grid Background="{StaticResource BackgroundBrush}" DataContext="{Binding Instructions}">
-                            <ItemsControl MinHeight="35" ItemsSource="{Binding Items}" />
-                            <TextBlock
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               FontStyle="Italic"
-                               Opacity="0.4"
-                               Text="The specified function/template will appear here during execution"
-                               Visibility="{Binding Items.Count, Converter={StaticResource InverseZeroToVisibilityConverter}}" />
-                        </Grid>
-                    </Border>
-                </VirtualizingStackPanel>
-            </ninactrl:DetachingExpander>
-        </Border>
-    </DataTemplate>
 
 
     <DataTemplate DataType="{x:Type local:GSSend}">
@@ -1959,108 +1558,6 @@
     </DataTemplate>
 
 
-    <DataTemplate DataType="{x:Type local:IfConstant}">
-        <Border>
-            <Border.Resources>
-                <wpfutil:SharedResourceDictionary Source="/NINA.Sequencer;component/Resources/Styles/ProgressStyle.xaml" />
-            </Border.Resources>
-            <i:Interaction.Behaviors>
-                <!--  Drop area above and below the Sequence Container  -->
-                <behaviors:DragOverBehavior
-                  AllowDragCenter="False"
-                  DragAboveSize="25"
-                  DragBelowSize="15" />
-            </i:Interaction.Behaviors>
-            <ninactrl:DetachingExpander>
-                <ninactrl:DetachingExpander.Header>
-                    <Grid
-                      MinHeight="35"
-                      Margin="0"
-                      HorizontalAlignment="{Binding HorizontalAlignment, RelativeSource={RelativeSource AncestorType=ContentPresenter}, Mode=OneWayToSource}"
-                      Background="{StaticResource SecondaryBackgroundBrush}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock 
-                                 MinHeight="25"
-                                 Margin="10,10,10,0"
-                                 Foreground="White"
-                                 HorizontalAlignment="Left"
-                                 VerticalAlignment="Center"
-                                 Text="If" />
-                            <Border
-                               Width="20"
-                               Height="20"
-                               Margin="5,0,5,0"
-                               Background="{StaticResource NotificationErrorBrush}"
-                               BorderBrush="Transparent"
-                               CornerRadius="10">
-                                <Border.Visibility>
-                                    <PriorityBinding>
-                                        <Binding
-                                           Converter="{StaticResource ZeroToVisibilityConverter}"
-                                           FallbackValue="Collapsed"
-                                           Path="Issues.Count" />
-                                    </PriorityBinding>
-                                </Border.Visibility>
-                                <Path
-                                   HorizontalAlignment="Right"
-                                   Data="{StaticResource ExclamationCircledSVG}"
-                                   Fill="{StaticResource ButtonForegroundBrush}"
-                                   Stretch="Uniform" />
-                                <Border.ToolTip>
-                                    <ItemsControl ItemsSource="{Binding Issues}" />
-                                </Border.ToolTip>
-                            </Border>
-
-                            <local:ExprControl Label="Expression:" Exp="{Binding IfExpr, Mode=TwoWay}"/>
-                        </StackPanel>
-                        <Border Grid.Column="1" Background="{StaticResource SecondaryBackgroundBrush}">
-                            <ContentPresenter
-                              Margin="2,0,10,0"
-                              HorizontalAlignment="Right"
-                              Content="{Binding}"
-                              DockPanel.Dock="Right"
-                              Style="{StaticResource ProgressPresenter}" />
-                        </Border>
-                        <Border
-                           x:Name="ButtonCommands"
-                           Grid.Column="2"
-                           HorizontalAlignment="Stretch"
-                           Background="{StaticResource SecondaryBackgroundBrush}">
-                            <Control Template="{StaticResource SequencerPlusButtons}" />
-                        </Border>
-                    </Grid>
-                </ninactrl:DetachingExpander.Header>
-                <VirtualizingStackPanel Grid.Row="1" Orientation="Vertical" VirtualizingPanel.IsVirtualizing="True">
-                    <Border
-                      MinHeight="35"
-                      Margin="0,0,0,0"
-                      BorderBrush="{StaticResource BorderBrush}"
-                      BorderThickness="1">
-                        <Grid Background="{StaticResource BackgroundBrush}" DataContext="{Binding Instructions}">
-                            <ItemsControl MinHeight="35" ItemsSource="{Binding Items}" />
-                            <TextBlock
-                              HorizontalAlignment="Center"
-                              VerticalAlignment="Center"
-                              FontStyle="Italic"
-                              Opacity="0.4" 
-                              Text="Conditional instructions go here"
-                              Visibility="{Binding Items.Count, Converter={StaticResource InverseZeroToVisibilityConverter}}" />
-                            <i:Interaction.Behaviors>
-                                <behaviors:DragOverBehavior DragAboveSize="0" DragBelowSize="0" />
-                                <behaviors:DropIntoBehavior AllowedDragDropTypesString="NINA.Sequencer.Container.ISequenceContainer;NINA.Sequencer.SequenceItem.ISequenceItem;NINA.Sequencer.TemplatedSequenceContainer" OnDropCommand="DropIntoCommand" />
-                            </i:Interaction.Behaviors>
-                        </Grid>
-                    </Border>
-                </VirtualizingStackPanel>
-            </ninactrl:DetachingExpander>
-        </Border>
-    </DataTemplate>
-
      <DataTemplate DataType="{x:Type local:ForEachInArray}">
         <Border>
             <Border.Resources>
@@ -2131,7 +1628,13 @@
                                 Text="{Binding ValueVariable}"
                                 VerticalAlignment="Center"
                                 TextAlignment="Center" />
-                            <local:ExprControl Label="Name:" Exp="{Binding NameExpr}" />
+                            <TextBlock Margin="0,3,0,0" VerticalAlignment="Center" Text="Name:" />
+                            <TextBox
+                                MinWidth="80"
+                                Margin="5,2,10,-2"
+                                Text="{Binding Identifier, UpdateSourceTrigger=PropertyChanged}"
+                                VerticalAlignment="Center"
+                                TextAlignment="Center" />
                         </StackPanel>
                         <Border Grid.Column="1" Background="{StaticResource SecondaryBackgroundBrush}">
                             <ContentPresenter
@@ -2516,12 +2019,11 @@
                               VerticalAlignment="Center"
                               FontStyle="Italic"
                               Opacity="0.4"
-                              Text="Constant and Variable definition instructions go here"
+                              Text="Drop Variable, Constant, GlobalVariable, GlobalConstant or Annotation instructions here"
                               Visibility="{Binding Items.Count, Converter={StaticResource InverseZeroToVisibilityConverter}}" />
                             <i:Interaction.Behaviors>
                                 <behaviors:DragOverBehavior DragAboveSize="0" DragBelowSize="0" />
-                                <behaviors:DropIntoBehavior AllowedDragDropTypesString="NINA.Plugin.SequencerPlus.SetConstant, NINA.Plugin.SequencerPlus, Culture=neutral, PublicKeyToken=null;
-NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus, Culture=neutral, PublicKeyToken=null;NINA.Sequencer.SequenceItem.Utility.Annotation" OnDropCommand="DropIntoCommand"/>
+                                <behaviors:DropIntoBehavior AllowedDragDropTypesString="NINA.Sequencer.SequenceItem.Expressions.Variable;NINA.Sequencer.SequenceItem.Expressions.Constant;NINA.Sequencer.SequenceItem.Expressions.GlobalVariable;NINA.Sequencer.SequenceItem.Expressions.GlobalConstant;NINA.Sequencer.SequenceItem.Utility.Annotation" OnDropCommand="DropIntoCommand"/>
                             </i:Interaction.Behaviors>
                         </Grid>
                     </Border>
@@ -2555,7 +2057,7 @@ NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus, Culture=neutra
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock 
+                            <TextBlock
                                   MinHeight="25"
                                   Foreground="White"
                                   Margin="10,10,10,0"
@@ -2586,7 +2088,7 @@ NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus, Culture=neutra
                                     <ItemsControl ItemsSource="{Binding Issues}" />
                                 </Border.ToolTip>
                             </Border>
-                            <local:ExprControl Label="Expression:" Exp="{Binding Path=IfExpr, Mode=TwoWay}" />
+                            <logic:ExprControl Label="Expression:" Exp="{Binding PredicateExpression, Mode=TwoWay}" />
                         </StackPanel>
                         <Border Grid.Column="1" Background="{StaticResource SecondaryBackgroundBrush}">
                             <ContentPresenter
@@ -2611,7 +2113,7 @@ NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus, Culture=neutra
                        Margin="0,0,0,0"
                        BorderBrush="{StaticResource BorderBrush}"
                        BorderThickness="1">
-                        <Grid Background="{StaticResource BackgroundBrush}" DataContext="{Binding Instructions}">
+                        <Grid Background="{StaticResource BackgroundBrush}">
                             <ItemsControl MinHeight="35" ItemsSource="{Binding Items}" />
                             <TextBlock
                                HorizontalAlignment="Center"
@@ -2657,7 +2159,7 @@ NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus, Culture=neutra
        x:Shared="false"
        Orientation="Horizontal">
 
-        <local:ExprControl Label="#" Exp="{Binding Parent.IterExpr}" />
+        <logic:ExprControl Label="#" Exp="{Binding Parent.IterExpr}" />
 
         <TextBlock
            Margin="7.5,0,7.5,0"
@@ -2684,7 +2186,7 @@ NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus, Culture=neutra
                 </CompositeCollection>
             </ComboBox.ItemsSource>
         </ComboBox>
-        <local:ExprComboControl
+        <logic:ExprComboControl
             Visibility="{Binding Parent.CVFilter, Converter={StaticResource BooleanToVisibilityCollapsedConverter}}"
             Exp="{Binding Path=Parent.FExpr, Mode=TwoWay}"
             Combo="{Binding Path=Parent.FilterNames, Mode=TwoWay}"/>
@@ -2773,7 +2275,7 @@ NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus, Culture=neutra
                    HorizontalAlignment="Center"
                    VerticalAlignment="Center"
                    Text="|" />
-                <local:ExprHintControl Label="Gain" Exp="{Binding GExpr}" />
+                <logic:ExprControl Label="Gain" Exp="{Binding GExpr}" />
             </WrapPanel>
 
             <!--  Offset  -->
@@ -2792,7 +2294,7 @@ NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus, Culture=neutra
                    HorizontalAlignment="Center"
                    VerticalAlignment="Center"
                    Text="|" />
-                <local:ExprHintControl Label="Offset" Exp="{Binding OExpr}" />
+                <logic:ExprControl Label="Offset" Exp="{Binding OExpr}" />
 
             </WrapPanel>
         </StackPanel>
@@ -2832,13 +2334,6 @@ NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus, Culture=neutra
         </nina:SequenceBlockView>
     </ControlTemplate>
 
-    <DataTemplate DataType="{x:Type local:TrainedFlatExposure}">
-        <nina:SequenceBlockView Template="{StaticResource TrainedFlatExposureTemplate}" />
-    </DataTemplate>
-
-    <DataTemplate DataType="{x:Type local:TrainedDarkFlatExposure}">
-        <nina:SequenceBlockView Template="{StaticResource TrainedFlatExposureTemplate}" />
-    </DataTemplate>
 
     <!--<DataTemplate x:Key="NINA.Sequencer.SequenceItem.FilterWheel.SwitchFilter_Mini">
         <mini:MiniSequenceItem>
@@ -2871,7 +2366,7 @@ NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus, Culture=neutra
                             </CompositeCollection>
                         </ComboBox.ItemsSource>
                     </ComboBox>
-                    <local:ExprComboControl
+                    <logic:ExprComboControl
                        Visibility="{Binding CVFilter, Converter={StaticResource BooleanToVisibilityCollapsedConverter}}"
                        Exp="{Binding Path=FExpr, Mode=TwoWay}" 
                        Combo="{Binding Path=FilterNames}"/>
@@ -2883,26 +2378,6 @@ NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus, Culture=neutra
         </nina:SequenceBlockView>
     </DataTemplate>
 
-    <DataTemplate DataType="{x:Type local:AssignVariables}">
-        <nina:SequenceBlockView>
-            <nina:SequenceBlockView.SequenceItemContent>
-                <Grid>
-                    <TextBlock Text="{Binding Assignments}" VerticalAlignment="Center" />
-                 </Grid>
-            </nina:SequenceBlockView.SequenceItemContent>
-            <nina:SequenceBlockView.SequenceItemProgressContent>
-                <WrapPanel DataContext="{Binding Parent}" Orientation="Horizontal" Margin="0,-4,0,0">
-                    <TextBlock VerticalAlignment="Center" Text="{ns:Loc LblProgress}" />
-                    <TextBlock
-                       Margin="5,0,0,0"
-                       VerticalAlignment="Center"
-                       Text="{Binding Conditions[0].CompletedIterations}" />
-                    <TextBlock VerticalAlignment="Center" Text="/" />
-                    <TextBlock VerticalAlignment="Center" Text="{Binding Conditions[0].Iterations}" />
-                </WrapPanel>
-            </nina:SequenceBlockView.SequenceItemProgressContent>
-        </nina:SequenceBlockView>
-    </DataTemplate>
     
     <DataTemplate DataType="{x:Type local:WhenSwitch}">
         <Border>
@@ -2960,7 +2435,7 @@ NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus, Culture=neutra
                                     <ItemsControl ItemsSource="{Binding Issues}" />
                                 </Border.ToolTip>
                             </Border>
-                            <local:ExprControl Label="Expression:" Exp="{Binding IfExpr, Mode=TwoWay}"/>
+                            <logic:ExprControl Label="Expression:" Exp="{Binding PredicateExpression, Mode=TwoWay}"/>
                             <TextBlock VerticalAlignment="Center" Margin="25,0,0,0" Text="Once Only"  Foreground="White"/>
                             <CheckBox
                                   MinWidth="40"
@@ -3233,7 +2708,7 @@ NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus, Culture=neutra
             <util:BindingProxy x:Key="CameraInfo" Data="{Binding CameraInfo}" />
         </WrapPanel.Resources>
 
-        <local:ExprControl Margin="0,0,0,0" Label="{ns:Loc LblTime}" Exp="{Binding EExpr}"/>
+        <logic:ExprControl Margin="0,0,0,0" Label="{ns:Loc LblTime}" Exp="{Binding EExpr}"/>
 
         <TextBlock
             Margin="7,-2,7.5,0"
@@ -3329,7 +2804,7 @@ NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus, Culture=neutra
                 VerticalAlignment="Center"
                 Text="|" />
 
-            <local:ExprHintControl Label="Gain" Exp="{Binding GExpr}" />
+            <logic:ExprControl Label="Gain" Exp="{Binding GExpr}" />
 
         </WrapPanel>
 
@@ -3349,284 +2824,9 @@ NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus, Culture=neutra
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 Text="|" />
-            <local:ExprHintControl Label="Offset" Exp="{Binding OExpr}" />
+            <logic:ExprControl Label="Offset" Exp="{Binding OExpr}" />
         </WrapPanel>
     </WrapPanel>
-
-    <DataTemplate x:Key="NINA.Plugin.SequencerPlus.TakeExposure_Mini">
-        <mini:MiniSequenceItem>
-            <mini:MiniSequenceItem.SequenceItemContent>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock VerticalAlignment="Center" Text="{Binding ExposureTime}" />
-                    <TextBlock VerticalAlignment="Center" Text="s" />
-                </StackPanel>
-            </mini:MiniSequenceItem.SequenceItemContent>
-        </mini:MiniSequenceItem>
-    </DataTemplate>
-
-    <DataTemplate DataType="{x:Type local:TakeExposure}">
-        <nina:SequenceBlockView DataContext="{Binding}">
-            <nina:SequenceBlockView.SequenceItemContent>
-                <WrapPanel Orientation="Vertical">
-                    <ContentPresenter Content="{StaticResource TakeExposureDetails}" />
-                </WrapPanel>
-            </nina:SequenceBlockView.SequenceItemContent>
-        </nina:SequenceBlockView>
-    </DataTemplate>
-
-    <DataTemplate x:Key="NINA.Plugin.SequencerPlus.TakeManyExposures_Mini" DataType="{x:Type local:TakeManyExposures}">
-        <mini:MiniSequenceItem>
-            <mini:MiniSequenceItem.SequenceItemContent>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock VerticalAlignment="Center" Text="{Binding Conditions[0].Iterations}" />
-                    <TextBlock VerticalAlignment="Center" Text="x" />
-                    <TextBlock
-                        Margin="5,0,0,0"
-                        VerticalAlignment="Center"
-                        Text="{Binding Items[0].ExposureTime}" />
-                    <TextBlock VerticalAlignment="Center" Text="s" />
-                </StackPanel>
-            </mini:MiniSequenceItem.SequenceItemContent>
-            <mini:MiniSequenceItem.SequenceItemProgressContent>
-                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
-                    <TextBlock VerticalAlignment="Center" Text="{ns:Loc LblProgress}" />
-                    <TextBlock
-                        Margin="5,0,0,0"
-                        VerticalAlignment="Center"
-                        Text="{Binding Conditions[0].CompletedIterations}" />
-                    <TextBlock VerticalAlignment="Center" Text="/" />
-                    <TextBlock VerticalAlignment="Center" Text="{Binding Conditions[0].Iterations}" />
-                </StackPanel>
-            </mini:MiniSequenceItem.SequenceItemProgressContent>
-        </mini:MiniSequenceItem>
-    </DataTemplate>
-
-    <DataTemplate DataType="{x:Type local:TakeManyExposures}">
-        <nina:SequenceBlockView DataContext="{Binding}">
-            <nina:SequenceBlockView.SequenceItemContent>
-                <WrapPanel Orientation="Horizontal">
-                    <local:ExprHintControl Margin="0,1,0,0" Label="#" Exp="{Binding IterExpr}" />
-                    <ContentPresenter Content="{StaticResource TakeExposureDetails}" DataContext="{Binding Items[0]}" />
-                </WrapPanel>
-            </nina:SequenceBlockView.SequenceItemContent>
-            <nina:SequenceBlockView.SequenceItemProgressContent>
-                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
-                    <TextBlock VerticalAlignment="Center" Text="{ns:Loc LblProgress}" />
-                    <TextBlock
-                        Margin="5,0,0,0"
-                        VerticalAlignment="Center"
-                        Text="{Binding Conditions[0].CompletedIterations}" />
-                    <TextBlock VerticalAlignment="Center" Text="/" />
-                    <TextBlock VerticalAlignment="Center" Text="{Binding Conditions[0].Iterations}" />
-                </StackPanel>
-            </nina:SequenceBlockView.SequenceItemProgressContent>
-        </nina:SequenceBlockView>
-    </DataTemplate>
-
-    <DataTemplate x:Key="NINA.Plugin.SequencerPlus.SmartExposure_Mini" DataType="{x:Type local:SmartExposure}">
-        <mini:MiniSequenceItem>
-            <mini:MiniSequenceItem.SequenceItemContent>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock VerticalAlignment="Center" Text="{Binding Conditions[0].Iterations}" />
-                    <TextBlock VerticalAlignment="Center" Text="x" />
-                    <TextBlock
-                        Margin="5,0,0,0"
-                        VerticalAlignment="Center"
-                        Text="{Binding Items[0].Filter.Name}" />
-                    <TextBlock
-                        Margin="5,0,0,0"
-                        VerticalAlignment="Center"
-                        Text="{Binding Items[1].ExposureTime}" />
-                    <TextBlock VerticalAlignment="Center" Text="s" />
-                </StackPanel>
-            </mini:MiniSequenceItem.SequenceItemContent>
-            <mini:MiniSequenceItem.SequenceItemProgressContent>
-                <WrapPanel VerticalAlignment="Center" Orientation="Horizontal">
-                    <TextBlock VerticalAlignment="Center" Text="{ns:Loc LblProgress}" />
-                    <TextBlock
-                        Margin="5,0,0,0"
-                        VerticalAlignment="Center"
-                        Text="{Binding Conditions[0].CompletedIterations}" />
-                    <TextBlock VerticalAlignment="Center" Text="/" />
-                    <TextBlock VerticalAlignment="Center" Text="{Binding Conditions[0].Iterations}" />
-                </WrapPanel>
-            </mini:MiniSequenceItem.SequenceItemProgressContent>
-        </mini:MiniSequenceItem>
-    </DataTemplate>
-
-    <DataTemplate DataType="{x:Type local:SmartExposure}">
-        <nina:SequenceBlockView DataContext="{Binding}">
-            <nina:SequenceBlockView.SequenceItemContent>
-
-                <WrapPanel Orientation="Horizontal">
-                    <local:ExprHintControl Margin="0,1,0,0" Label="#" Exp="{Binding IterExpr}" />
-                    <TextBlock
-                        Margin="7.5,-2,7.5,0"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Text="|" />
-                    <ContentPresenter Content="{StaticResource TakeExposureDetails}" DataContext="{Binding Items[1]}" />
-
-                    <TextBlock
-                        Margin="7.5,-4,7.5,0"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Text="|" />
-                    <TextBlock
-                        Margin="5,-2,0,0"
-                        VerticalAlignment="Center"
-                        Text="{ns:Loc LblFilter}" />
-                    <ComboBox
-                        Margin="5,-1,0,0"
-                        IsEditable="True"
-                        DisplayMemberPath="Name"
-                        VerticalAlignment="Center"
-                        SelectedItem="{Binding SelectedFilter}"
-                        Text="{Binding FilterExpr, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
-                        <ComboBox.Resources>
-                            <CollectionViewSource x:Key="Filters" Source="{Binding Source={StaticResource ProfileService}, Path=ActiveProfile.FilterWheelSettings.FilterWheelFilters}" />
-                        </ComboBox.Resources>
-                        <ComboBox.ItemsSource>
-                            <CompositeCollection>
-                                <x:Static Member="filter:NullFilter.Instance" />
-                                <CollectionContainer Collection="{Binding Source={StaticResource Filters}}" />
-                            </CompositeCollection>
-                        </ComboBox.ItemsSource>
-                    </ComboBox>
-                    <local:ExprComboControl
-                        Visibility="{Binding CVFilter, Converter={StaticResource BooleanToVisibilityCollapsedConverter}}"
-                        Exp="{Binding Path=FExpr, Mode=TwoWay}"
-                        Combo="{Binding Path=FilterNames, Mode=TwoWay}"/>
-                    <TextBlock
-                        Margin="7.5,-2,7.5,0"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Text="|" />
-                    <local:ExprHintControl Label="{ns:Loc LblDitherEveryNoFrame}" Exp="{Binding DExpr}" />
-                </WrapPanel>
-            </nina:SequenceBlockView.SequenceItemContent>
-            <nina:SequenceBlockView.SequenceItemProgressContent>
-                <WrapPanel Margin="0,-4,0,0" VerticalAlignment="Center" Orientation="Horizontal">
-                    <TextBlock VerticalAlignment="Center" Text="{ns:Loc LblProgress}" />
-                    <TextBlock
-                        Margin="5,0,0,0"
-                        VerticalAlignment="Center"
-                        Text="{Binding Conditions[0].CompletedIterations}" />
-                    <TextBlock VerticalAlignment="Center" Text="/" />
-                    <TextBlock VerticalAlignment="Center" Text="{Binding Conditions[0].Iterations}" />
-                </WrapPanel>
-            </nina:SequenceBlockView.SequenceItemProgressContent>
-        </nina:SequenceBlockView>
-    </DataTemplate>
-
-    <DataTemplate DataType="{x:Type local:SmartSubframeExposure}">
-        <nina:SequenceBlockView DataContext="{Binding}">
-            <nina:SequenceBlockView.SequenceItemContent>
-
-                <WrapPanel Orientation="Horizontal">
-                    <local:ExprHintControl Margin="0,1,0,0" Label="#" Exp="{Binding IterExpr}" />
-                    <TextBlock
-                        Margin="7.5,-2,7.5,0"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Text="|" />
-                    <ContentPresenter Content="{StaticResource TakeExposureDetails}" DataContext="{Binding Items[1]}" />
-
-                    <TextBlock
-                        Margin="7.5,-4,7.5,0"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Text="|" />
-                    <TextBlock
-                        Margin="5,-2,0,0"
-                        VerticalAlignment="Center"
-                        Text="{ns:Loc LblFilter}" />
-                    <ComboBox
-                        Margin="5,-1,0,0"
-                        IsEditable="True"
-                        DisplayMemberPath="Name"
-                        VerticalAlignment="Center"
-                        SelectedItem="{Binding SelectedFilter}"
-                        Text="{Binding FilterExpr, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
-                        <ComboBox.Resources>
-                            <CollectionViewSource x:Key="Filters" Source="{Binding Source={StaticResource ProfileService}, Path=ActiveProfile.FilterWheelSettings.FilterWheelFilters}" />
-                        </ComboBox.Resources>
-                        <ComboBox.ItemsSource>
-                            <CompositeCollection>
-                                <x:Static Member="filter:NullFilter.Instance" />
-                                <CollectionContainer Collection="{Binding Source={StaticResource Filters}}" />
-                            </CompositeCollection>
-                        </ComboBox.ItemsSource>
-                    </ComboBox>
-                    <local:ExprComboControl
-                        Visibility="{Binding CVFilter, Converter={StaticResource BooleanToVisibilityCollapsedConverter}}"
-                        Exp="{Binding Path=FExpr, Mode=TwoWay}"
-                        Combo="{Binding Path=FilterNames, Mode=TwoWay}"/>
-                    <TextBlock
-                        Margin="7.5,-2,7.5,0"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Text="|" />
-                    <local:ExprHintControl Label="{ns:Loc LblDitherEveryNoFrame}" Exp="{Binding DExpr}" />
-                    <StackPanel Orientation="Horizontal" Visibility="{Binding CanSubsample, Converter={StaticResource BooleanToVisibilityCollapsedConverter}}">
-                        <TextBlock
-                            Margin="5,-2,0,0"
-                            VerticalAlignment="Center"
-                            Text="Subsample" />
-                        <ComboBox
-                            Margin="5,0,0,0"
-                            ItemsSource="{Binding ROIOptions}"
-                            SelectedItem="{Binding ROIOption}" />
-                        <StackPanel Orientation="Horizontal" Visibility="{Binding IsROI, Converter={StaticResource BooleanToVisibilityCollapsedConverter}}">
-                            <TextBlock
-                                Margin="7.5,-2,7.5,0"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                Text="|" />
-                            <local:ExprHintControl Label="ROI(%)" Exp="{Binding RExpr}" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Visibility="{Binding IsDimensions, Converter={StaticResource BooleanToVisibilityCollapsedConverter}}">
-                            <TextBlock
-                                Margin="7.5,-2,7.5,0"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                Text="|" />
-                            <local:ExprHintControl Label="X" Exp="{Binding XExpr}" />
-                            <TextBlock
-                                Margin="7.5,-2,7.5,0"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                Text="|" />
-                            <local:ExprHintControl Label="Y" Exp="{Binding YExpr}" />
-                            <TextBlock
-                                Margin="7.5,-2,7.5,0"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                Text="|" />
-                            <local:ExprHintControl Label="Width" Exp="{Binding WExpr}" />
-                            <TextBlock
-                                Margin="7.5,-2,7.5,0"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                Text="|" />
-                            <local:ExprHintControl Label="Height" Exp="{Binding HExpr}" />
-                        </StackPanel>
-                    </StackPanel>
-                </WrapPanel>
-            </nina:SequenceBlockView.SequenceItemContent>
-            <nina:SequenceBlockView.SequenceItemProgressContent>
-                <WrapPanel Margin="0,-4,0,0" VerticalAlignment="Center" Orientation="Horizontal">
-                    <TextBlock VerticalAlignment="Center" Text="{ns:Loc LblProgress}" />
-                    <TextBlock
-                        Margin="5,0,0,0"
-                        VerticalAlignment="Center"
-                        Text="{Binding Conditions[0].CompletedIterations}" />
-                    <TextBlock VerticalAlignment="Center" Text="/" />
-                    <TextBlock VerticalAlignment="Center" Text="{Binding Conditions[0].Iterations}" />
-                </WrapPanel>
-            </nina:SequenceBlockView.SequenceItemProgressContent>
-        </nina:SequenceBlockView>
-    </DataTemplate>
 
     <DataTemplate x:Key="NINA.Plugin.SequencerPlus.WhenUnsafe_Mini" DataType="{x:Type local:WhenUnsafe}">
         <mini:MiniContainer DataContext="{Binding Instructions}">
@@ -3649,16 +2849,6 @@ NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus, Culture=neutra
     </DataTemplate>
 
     <DataTemplate x:Key="NINA.Plugin.SequencerPlus.TemplateByReference_Mini" DataType="{x:Type local:TemplateByReference}">
-        <mini:MiniContainer DataContext="{Binding Instructions}">
-            <mini:MiniContainer.Content>
-                <Grid Background="{StaticResource BackgroundBrush}" DataContext="{Binding Instructions}">
-                    <ItemsControl MinHeight="35" ItemsSource="{Binding Items}" />
-                </Grid>
-            </mini:MiniContainer.Content>
-        </mini:MiniContainer>
-    </DataTemplate>
-
-    <DataTemplate x:Key="NINA.Plugin.SequencerPlus.IfConstant_Mini" DataType="{x:Type local:IfConstant}">
         <mini:MiniContainer DataContext="{Binding Instructions}">
             <mini:MiniContainer.Content>
                 <Grid Background="{StaticResource BackgroundBrush}" DataContext="{Binding Instructions}">
@@ -3840,7 +3030,7 @@ NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus, Culture=neutra
             <mini:MiniSequenceItem.SequenceItemContent>
                 <StackPanel Orientation="Horizontal">
                     <TextBlock VerticalAlignment="Center" Text="{Binding MechanicalPosition}" />
-                    <TextBlock VerticalAlignment="Center" Text="°" />
+                    <TextBlock VerticalAlignment="Center" Text="Â°" />
                 </StackPanel>
             </mini:MiniSequenceItem.SequenceItemContent>
         </mini:MiniSequenceItem>

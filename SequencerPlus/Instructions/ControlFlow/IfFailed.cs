@@ -103,12 +103,6 @@ namespace NINA.Plugin.SequencerPlus {
 
         public override void AfterParentChanged() {
             base.AfterParentChanged();
-            foreach (ISequenceItem item in Condition.Items) {
-                item.AfterParentChanged();
-            }
-            foreach (ISequenceItem item in Instructions.Items) {
-                item.AfterParentChanged();
-            }
         }
 
         public override void ResetAll() {
