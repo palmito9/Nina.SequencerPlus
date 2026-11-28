@@ -275,7 +275,16 @@ namespace NINA.Plugin.SequencerPlus {
                     // sequences that may lack the top-level Items key, extract from Instructions.
                     // Use DeepClone() to avoid Newtonsoft parent-management conflicts.
                     if (json["Items"] == null && json["Instructions"] is JObject instrObj && instrObj["Items"] is JObject instrItems) {
-                        json["Items"] = (JObject)instrItems.DeepClone();
+                        JObject items = (JObject)instrItems.DeepClone();
+                        // The items' "Parent": {"$ref"} names the removed Instructions container, which would
+                        // resolve to null: point them at this container, as RewriteIfThenElse does.
+                        if (json["$id"] != null && items["$values"] is JArray values) {
+                            foreach (JToken token in values) {
+                                if (token is JObject item && item["Parent"] != null)
+                                    item["Parent"] = new JObject { ["$ref"] = json["$id"].ToString() };
+                            }
+                        }
+                        json["Items"] = items;
                     }
                     json.Remove("Instructions");
                     return json;
