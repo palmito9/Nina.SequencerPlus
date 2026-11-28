@@ -42,6 +42,7 @@ namespace NINA.Plugin.SequencerPlus {
 
         private TemplatedSequenceContainer selectedTemplate;
         private System.Collections.Generic.IList<ISequenceItem> savedItems;
+        private readonly List<Variable> argumentVariables = new List<Variable>();
 
         [JsonProperty]
         public string TemplateName { get; set; }
@@ -188,6 +189,12 @@ namespace NINA.Plugin.SequencerPlus {
             var broker = SymbolBroker ?? SequencerPlusPlugin.SymbolBroker;
             var sp = SequencerPlusPlugin.SymbolProvider;
             var stringArgNames = new List<string>();
+            // A previous run of this instance left its argument Variables registered in this scope;
+            // release them so the new ones register under the same names.
+            foreach (var previous in argumentVariables) {
+                ((IDroppable)(object)previous).AttachNewParent(null);
+            }
+            argumentVariables.Clear();
             foreach (var arg in Arguments) {
                 if (string.IsNullOrWhiteSpace(arg.Label)) continue;
                 var evalExpr = new NinaExpression(arg.Expression.Definition, (ISequenceEntity)(object)this);
@@ -199,6 +206,7 @@ namespace NINA.Plugin.SequencerPlus {
                 if (isNumeric) {
                     var argVar = new Variable(arg.Label, evalExpr.ValueString, (ISequenceContainer)(object)this);
                     ((IDroppable)(object)argVar).AttachNewParent((ISequenceContainer)(object)this);
+                    argumentVariables.Add(argVar);
                 } else if (sp != null) {
                     sp.AddOrUpdateSymbol(arg.Label, evalExpr.ValueString);
                     stringArgNames.Add(arg.Label);
