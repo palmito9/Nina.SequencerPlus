@@ -107,6 +107,7 @@ namespace NINA.Plugin.SequencerPlus {
                     } catch (Exception ex) {
                         Logger.Warning("Exception running instruction in RUOS: " + ex);
                         failedItem = item;
+                        Instructions.ResetProgress();
                         failed = true;
                         attempts++;
                         break;
@@ -115,14 +116,17 @@ namespace NINA.Plugin.SequencerPlus {
 
                 // It's possible that an instruction was interrupted and is therefore still CREATED
                 // This happens with a PHD2 calibration, for example.
-                foreach (ISequenceItem item in Instructions.Items) {
-                    if (item.Status == SequenceEntityStatus.CREATED) {
-                        Logger.Info(item.Name + ": didn't finish, restarting instructions...");
-                        failedItem = item;
-                        Instructions.ResetProgress();
-                        attempts++;
-                        failed = true;
-                        break;
+                // A pass that failed above has already been reset and counted.
+                if (!failed) {
+                    foreach (ISequenceItem item in Instructions.Items) {
+                        if (item.Status == SequenceEntityStatus.CREATED) {
+                            Logger.Info(item.Name + ": didn't finish, restarting instructions...");
+                            failedItem = item;
+                            Instructions.ResetProgress();
+                            attempts++;
+                            failed = true;
+                            break;
+                        }
                     }
                 }
 
