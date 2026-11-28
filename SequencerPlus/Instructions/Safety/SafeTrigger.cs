@@ -105,6 +105,7 @@ namespace NINA.Plugin.SequencerPlus {
             if (InFlight) return false;
             SafetyMonitorInfo info = safetyMediator.GetInfo();
             MirrorParentStatus(info.IsSafe);
+            if (TriggerRunner.Triggers.FirstOrDefault()?.Status == SequenceEntityStatus.DISABLED) return false;
             if (!info.IsSafe) return false;
             if (TriggerRunner.Triggers.FirstOrDefault() == null) return false;
             return TriggerRunner.Triggers.FirstOrDefault().ShouldTrigger(previousItem, nextItem);
@@ -114,6 +115,7 @@ namespace NINA.Plugin.SequencerPlus {
             if (InFlight) return false;
             SafetyMonitorInfo info = safetyMediator.GetInfo();
             MirrorParentStatus(info.IsSafe);
+            if (TriggerRunner.Triggers.FirstOrDefault()?.Status == SequenceEntityStatus.DISABLED) return false;
             if (!info.IsSafe) return false;
             if (TriggerRunner.Triggers.FirstOrDefault() == null) return false;
             return TriggerRunner.Triggers.FirstOrDefault().ShouldTriggerAfter(previousItem, nextItem);

@@ -105,6 +105,7 @@ namespace NINA.Plugin.SequencerPlus {
             }
         }
         public override bool ShouldTrigger(ISequenceItem previousItem, ISequenceItem nextItem) {
+            if (TriggerRunner.Triggers.FirstOrDefault()?.Status == SequenceEntityStatus.DISABLED) return false;
             if (InFlight) return false;
             if (TriggerRunner.Triggers.FirstOrDefault() == null) return false;
             var trigger = TriggerRunner.Triggers.FirstOrDefault();
@@ -116,6 +117,7 @@ namespace NINA.Plugin.SequencerPlus {
         }
 
         public override bool ShouldTriggerAfter(ISequenceItem previousItem, ISequenceItem nextItem) {
+            if (TriggerRunner.Triggers.FirstOrDefault()?.Status == SequenceEntityStatus.DISABLED) return false;
             if (InFlight) return false;
             if (TriggerRunner.Triggers.FirstOrDefault() == null) return false;
             var trigger = TriggerRunner.Triggers.FirstOrDefault();
