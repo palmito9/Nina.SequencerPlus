@@ -3,9 +3,11 @@ using NINA.Core.Enum;
 using NINA.Core.Model;
 using NINA.Core.Utility;
 using NINA.Sequencer.Container;
+using NINA.Sequencer.Editing;
 using NINA.Sequencer.Logic;
 using NINA.Sequencer.SequenceItem;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel.Composition;
 using System.Linq;
@@ -25,7 +27,7 @@ namespace NINA.Plugin.SequencerPlus {
     [Export(typeof(ISequenceItem))]
     [Export(typeof(ISequenceContainer))]
     [JsonObject(MemberSerialization.OptIn)]
-    public class IfThenElse : ConditionalContainer, ISequenceContainer {
+    public class IfThenElse : ConditionalContainer, ISequenceContainer, ISequenceEditorChildProvider {
 
         private ElseContainer elseInstructions;
 
@@ -44,6 +46,12 @@ namespace NINA.Plugin.SequencerPlus {
                 }
                 RaisePropertyChanged();
             }
+        }
+
+        // NINA's edit history (1058+) reaches only Items, Conditions and Triggers unless an entity declares
+        // its other lists; undo and redo would otherwise lose instructions moved into or out of Else.
+        public IEnumerable<ISequenceEditorChildList> GetEditorChildLists() {
+            yield return new FixedEditorChildList(nameof(ElseInstructions), () => ElseInstructions);
         }
 
         public override object Clone() {
