@@ -730,6 +730,17 @@ namespace NINA.Plugin.SequencerPlus {
             }
         }
 
+        // v3 evaluated an array's NameExpr, so a single string literal ('dark_gain_array') named the array by
+        // its text.  v4's Identifier is the plain name.
+        private static string V3ArrayName(string definition) {
+            string trimmed = definition.Trim();
+            if (trimmed.Length >= 2 && (trimmed[0] == '\'' || trimmed[0] == '"')
+                    && trimmed.IndexOf(trimmed[0], 1) == trimmed.Length - 1) {
+                return trimmed.Substring(1, trimmed.Length - 2);
+            }
+            return definition;
+        }
+
         private static void PutExpr(Type t, ISequenceEntity item, string propertyName, string value) {
             PropertyInfo prop = t.GetProperty(propertyName);
             if (prop == null) return;
@@ -876,7 +887,7 @@ namespace NINA.Plugin.SequencerPlus {
                             string nameDef = GetExprFromJson(json, "iNameExpr");
                             if (nameDef != null) {
                                 var nameProp = type.GetProperty("Identifier");
-                                nameProp?.SetValue(item, nameDef);
+                                nameProp?.SetValue(item, V3ArrayName(nameDef));
                             }
                         }
                         return obj;
@@ -888,7 +899,7 @@ namespace NINA.Plugin.SequencerPlus {
                             string nameDef = GetExprFromJson(json, "iNameExpr");
                             if (nameDef != null) {
                                 var nameProp = type.GetProperty("Identifier");
-                                nameProp?.SetValue(item, nameDef);
+                                nameProp?.SetValue(item, V3ArrayName(nameDef));
                             }
                             string indexDef = GetExprFromJson(json, "iIExpr");
                             if (indexDef != null)
@@ -907,7 +918,7 @@ namespace NINA.Plugin.SequencerPlus {
                             string nameDef = GetExprFromJson(json, "iNameExpr");
                             if (nameDef != null) {
                                 var nameProp = type.GetProperty("Identifier");
-                                nameProp?.SetValue(item, nameDef);
+                                nameProp?.SetValue(item, V3ArrayName(nameDef));
                             }
                             string indexDef = GetExprFromJson(json, "iIExpr");
                             if (indexDef != null)
