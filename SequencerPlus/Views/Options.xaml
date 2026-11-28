@@ -73,58 +73,76 @@ You can convert individual files or all files contained in a folder, including s
 
             <TextBlock Margin="0,0,0,10" TextWrapping="Wrap">
                 <TextBlock.Inlines>
-                    <Run FontWeight="Bold" FontSize="13pt"  Text="Global Constants (applicable in any Constant expression). Note that these are optionally per profile!" />
+                    <Run FontWeight="Bold" FontSize="13pt" Text="Profile Global Variables" />
+                    <Run Text="  (profile " /><Run Text="{Binding CurrentProfileName, Mode=OneWay}" /><Run Text=")" />
                 </TextBlock.Inlines>
             </TextBlock>
+
+            <TextBlock Margin="0,0,0,10" FontStyle="Italic" TextWrapping="Wrap" Text="Usable by name in every expression of this profile. A value that reads as a number (for example 100 or 2.5) is a number; anything else is text. A name starts with a letter or _ and holds only letters, digits and _." />
 
             <StackPanel Orientation="Vertical">
                 <Border
                     MinHeight="35"
-                    Margin="0,20,0,0"
                     BorderBrush="{StaticResource BorderBrush}"
                     BorderThickness="1">
-                    <Grid  Background="{StaticResource BackgroundBrush}">
-                        <ItemsControl MinHeight="40" ItemsSource="{Binding Globals.Items}">
+                    <Grid Background="{StaticResource BackgroundBrush}">
+                        <ItemsControl MinHeight="40" ItemsSource="{Binding ProfileGlobalVariables}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <StackPanel Orientation="Horizontal" Visibility="Visible">
-                                    <Path
-                                        Grid.Column="0"
-                                        Width="20"
-                                        Height="30"
-                                        Margin="5,0,0,0"
-                                        Data="{Binding Icon}"
-                                        Fill="{StaticResource ButtonForegroundBrush}"
-                                        Stretch="Uniform" />
-                                    <TextBlock VerticalAlignment="Center" Margin="12,0,0,0" Text="All Profiles" />
-                                    <CheckBox
-                                        MinWidth="40"
-                                        Margin="8,0,0,0"
-                                        VerticalAlignment="Center"
-                                        IsChecked="{Binding AllProfiles, Mode=TwoWay}"
-                                        ToolTip="If set, this Global Constant will apply to ALL profiles; otherwise, just for the current profile." />
-                                    <TextBlock Margin="50,0,0,0" VerticalAlignment="Center" Text="Name:"/>
-                                    <TextBox
-                                        MinWidth="140"
-                                        Margin="5,-1,10,-2"
-                                        Text="{Binding Identifier, Mode=TwoWay}"
-                                        TextAlignment="Center"
-                                        VerticalAlignment="Center"/>
-                                    <TextBlock VerticalAlignment="Center" Text="Value:" />
-                                    <TextBox
-                                        VerticalAlignment="Center"
-                                        MinWidth="40"
-                                        Margin="5,-2,10,-2"
-                                        Text="{Binding Definition}"
-                                        ToolTip=""
-                                        ToolTipOpening="ShowConstants"
-                                        TextAlignment="Center" />
+                                    <StackPanel Margin="0,3,0,3" Orientation="Horizontal">
+                                        <TextBlock Margin="12,0,0,0" VerticalAlignment="Center" Text="Name:" />
+                                        <TextBox
+                                            MinWidth="160"
+                                            Margin="5,0,10,0"
+                                            VerticalAlignment="Center"
+                                            TextAlignment="Center"
+                                            Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+                                        <TextBlock VerticalAlignment="Center" Text="Value:" />
+                                        <TextBox
+                                            MinWidth="100"
+                                            Margin="5,0,10,0"
+                                            VerticalAlignment="Center"
+                                            TextAlignment="Center"
+                                            Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+                                        <Button
+                                            Width="20"
+                                            Height="20"
+                                            Margin="5,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Command="{Binding DataContext.RemoveProfileGlobalVariableCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}"
+                                            ToolTip="Remove this variable">
+                                            <Path
+                                                Margin="3"
+                                                Data="{StaticResource TrashCanSVG}"
+                                                Fill="{StaticResource ButtonForegroundBrush}"
+                                                Stretch="Uniform" />
+                                        </Button>
+                                        <TextBlock
+                                            Margin="10,0,0,0"
+                                            VerticalAlignment="Center"
+                                            FontStyle="Italic"
+                                            Text="not a valid name, so not available in expressions"
+                                            Visibility="{Binding IsValid, Converter={StaticResource InverseBooleanToVisibilityCollapsedConverter}}" />
                                     </StackPanel>
-                                 </DataTemplate>
+                                </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </Grid>
                 </Border>
+                <Button
+                    Width="25"
+                    Height="25"
+                    Margin="0,5,0,0"
+                    HorizontalAlignment="Left"
+                    Command="{Binding AddProfileGlobalVariableCommand}"
+                    ToolTip="Add a Profile Global Variable">
+                    <Path
+                        Margin="5"
+                        Data="{StaticResource AddSVG}"
+                        Fill="{StaticResource ButtonForegroundBrush}"
+                        Stretch="Uniform" />
+                </Button>
             </StackPanel>
 
             <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
