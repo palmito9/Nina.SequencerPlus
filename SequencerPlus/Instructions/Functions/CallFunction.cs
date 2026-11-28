@@ -239,7 +239,13 @@ namespace NINA.Plugin.SequencerPlus {
             // can locate it via UserSymbol.FindSymbol().  The "_" prefix on Result signals that
             // a scoped Variable should be auto-created; the actual name is the suffix.
             if (!string.IsNullOrEmpty(Result) && Result.StartsWith("_")) {
-                new Variable(Result.Substring(1), "", Parent);
+                string resultName = Result.Substring(1);
+                // Created once per scope: an earlier execution (of this or another Call Function in the
+                // same instruction set) already registered it, and a second registration would collide.
+                if (Parent == null || !(NINA.Sequencer.Logic.UserSymbol.SymbolCache.TryGetValue(Parent, out var scope)
+                                        && scope.ContainsKey(resultName))) {
+                    new Variable(resultName, "", Parent);
+                }
             }
 
             await base.Execute(progress, token);
