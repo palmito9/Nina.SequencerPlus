@@ -11,11 +11,13 @@ using NINA.Sequencer.DragDrop;
 using NINA.Sequencer.Editing;
 using NINA.Sequencer.Interfaces.Mediator;
 using NINA.Sequencer.SequenceItem;
+using NINA.Sequencer.Trigger;
 using NINA.WPF.Base.Interfaces.Mediator;
 using NUnit.Framework;
 using System.Collections;
 using System.Reflection;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Media;
 
 namespace NINA.Plugin.SequencerPlus.Tests {
@@ -423,6 +425,129 @@ namespace NINA.Plugin.SequencerPlus.Tests {
 
             EditorHistory.Redo(edit!);
             s.Command.Items.Should().BeEmpty();
+        }
+    }
+
+    // A drop onto one of S+'s own slots runs an S+ command, which NINA records only because WhenTemplates.xaml
+    // sets RecordSequenceStructure on that drop target. These tests replay what each of those commands changes.
+    [TestFixture]
+    public class EditorHistoryDropCommandTests {
+
+        private sealed class HistoryTrigger : SequenceTrigger {
+
+            public HistoryTrigger(string name) {
+                Name = name;
+            }
+
+            public override bool ShouldTrigger(ISequenceItem previousItem, ISequenceItem nextItem) => false;
+
+            public override Task Execute(ISequenceContainer context, IProgress<ApplicationStatus> progress, CancellationToken token) => Task.CompletedTask;
+
+            public override object Clone() => new HistoryTrigger(Name);
+        }
+
+        private static (SequenceRootContainer root, SequentialContainer outer) Host() {
+            var root = new SequenceRootContainer();
+            var outer = new SequentialContainer();
+            root.Add(outer);
+            return (root, outer);
+        }
+
+        private static void ReplaceWrappedTrigger(SequenceTrigger wrapper, ICommand drop) {
+            var (root, outer) = Host();
+            outer.Add(wrapper);
+            var original = new HistoryTrigger("Original");
+            wrapper.TriggerRunner.Add(original);
+            var replacement = new HistoryTrigger("Replacement");
+            outer.Add(replacement);
+
+            var edit = EditorHistory.Record(root, () => drop.Execute(new DropIntoParameters(replacement)));
+            wrapper.TriggerRunner.Triggers.Should().Equal(replacement);
+            outer.Triggers.Should().Equal(wrapper);
+
+            EditorHistory.Undo(edit);
+            wrapper.TriggerRunner.Triggers.Should().Equal(original);
+            outer.Triggers.Should().Equal(wrapper, replacement);
+
+            EditorHistory.Redo(edit!);
+            wrapper.TriggerRunner.Triggers.Should().Equal(replacement);
+            outer.Triggers.Should().Equal(wrapper);
+        }
+
+        [Test]
+        public void DIYTrigger_WrappedTriggerReplacedByItsDrop_UndoRestoresTheOriginal() {
+            var wrapper = new DIYTrigger();
+            ReplaceWrappedTrigger(wrapper, wrapper.DropIntoDIYTriggersCommand);
+        }
+
+        [Test]
+        public void ConditionalTrigger_WrappedTriggerReplacedByItsDrop_UndoRestoresTheOriginal() {
+            var wrapper = new ConditionalTrigger();
+            ReplaceWrappedTrigger(wrapper, wrapper.DropIntoDIYTriggersCommand);
+        }
+
+        [Test]
+        public void SafeTrigger_WrappedTriggerReplacedByItsDrop_UndoRestoresTheOriginal() {
+            var wrapper = new SafeTrigger(new Mock<ISafetyMonitorMediator>().Object);
+            ReplaceWrappedTrigger(wrapper, wrapper.SafeTriggerCommand);
+        }
+
+        // SPT-20 "C1 Relaxed Loop TriggerRunner": drop a new condition onto the Relaxed Loop, then undo.
+        [Test]
+        public void RelaxedLoop_ConditionReplacedByItsDrop_UndoRestoresTheOriginal() {
+            var (root, outer) = Host();
+            var relaxed = new LoopTrigger();
+            outer.Add(relaxed);
+            var original = new LoopCondition { Iterations = 3 };
+            relaxed.TriggerRunner.Add(original);
+            var replacement = new LoopCondition { Iterations = 5 };
+            outer.Add(replacement);
+
+            var edit = EditorHistory.Record(root, () => relaxed.DropIntoDIYTriggersCommand.Execute(new DropIntoParameters(replacement)));
+            relaxed.TriggerRunner.Conditions.Should().Equal(replacement);
+            outer.Conditions.Should().Equal(relaxed);
+
+            EditorHistory.Undo(edit);
+            relaxed.TriggerRunner.Conditions.Should().Equal(original);
+            outer.Conditions.Should().Equal(relaxed, replacement);
+
+            EditorHistory.Redo(edit!);
+            relaxed.TriggerRunner.Conditions.Should().Equal(replacement);
+            outer.Conditions.Should().Equal(relaxed);
+        }
+
+        private static void ReplaceWatchedInstruction(IfCommand command, ICommand drop) {
+            var (root, outer) = Host();
+            outer.Add(command);
+            var original = new HistoryItem("Original");
+            command.Condition.Add(original);
+            var replacement = new HistoryItem("Replacement");
+            outer.Add(replacement);
+
+            var edit = EditorHistory.Record(root, () => drop.Execute(new DropIntoParameters(replacement)));
+            command.Condition.Items.Should().Equal(replacement);
+            outer.Items.Should().Equal(command);
+
+            EditorHistory.Undo(edit);
+            command.Condition.Items.Should().Equal(original);
+            outer.Items.Should().Equal(command, replacement);
+
+            EditorHistory.Redo(edit!);
+            command.Condition.Items.Should().Equal(replacement);
+            outer.Items.Should().Equal(command);
+        }
+
+        // SPT-20: "If Fails: drop an Annotation onto the 'instruction to check' slot, then Ctrl+Z".
+        [Test]
+        public void IfFailed_WatchedInstructionReplacedByItsDrop_UndoRestoresTheOriginal() {
+            var command = new IfFailed();
+            ReplaceWatchedInstruction(command, command.DropIntoIfCommand);
+        }
+
+        [Test]
+        public void IfTimeout_WatchedInstructionReplacedByItsDrop_UndoRestoresTheOriginal() {
+            var command = new IfTimeout();
+            ReplaceWatchedInstruction(command, command.DropIntoIfCommand);
         }
     }
 }

@@ -376,7 +376,7 @@
 								</i:Interaction.Behaviors>
 							</Grid>
 							<i:Interaction.Behaviors>
-								<behaviors:DropIntoBehavior AllowedDragDropTypesString="NINA.Sequencer.Trigger.SequenceTrigger" OnDropCommand="DropIntoDIYTriggersCommand" />
+								<behaviors:DropIntoBehavior AllowedDragDropTypesString="NINA.Sequencer.Trigger.SequenceTrigger" OnDropCommand="DropIntoDIYTriggersCommand" RecordSequenceStructure="True" />
 							</i:Interaction.Behaviors>
 						</Border>
 					</ninactrl:DetachingExpander.Header>
@@ -427,7 +427,7 @@
                                MinWidth="200"/>
 							<i:Interaction.Behaviors>
 								<behaviors:DragOverBehavior DragAboveSize="0" DragBelowSize="0" />
-								<behaviors:DropIntoBehavior AllowedDragDropTypesString="NINA.Sequencer.Conditions.SequenceCondition" OnDropCommand="DropIntoDIYTriggersCommand" />
+								<behaviors:DropIntoBehavior AllowedDragDropTypesString="NINA.Sequencer.Conditions.SequenceCondition" OnDropCommand="DropIntoDIYTriggersCommand" RecordSequenceStructure="True" />
 							</i:Interaction.Behaviors>
 						</StackPanel>
 					</StackPanel>
@@ -457,7 +457,7 @@
                                MinWidth="200"/>
                             <i:Interaction.Behaviors>
                                 <behaviors:DragOverBehavior DragAboveSize="0" DragBelowSize="0" />
-                                <behaviors:DropIntoBehavior AllowedDragDropTypesString="NINA.Sequencer.Trigger.SequenceTrigger" OnDropCommand="DropIntoDIYTriggersCommand" />
+                                <behaviors:DropIntoBehavior AllowedDragDropTypesString="NINA.Sequencer.Trigger.SequenceTrigger" OnDropCommand="DropIntoDIYTriggersCommand" RecordSequenceStructure="True" />
                             </i:Interaction.Behaviors>
                         </StackPanel>
                     </StackPanel>
@@ -488,7 +488,7 @@
                         </i:Interaction.Behaviors>
                     </Grid>
                     <i:Interaction.Behaviors>
-                        <behaviors:DropIntoBehavior AllowedDragDropTypesString="NINA.Sequencer.Trigger.SequenceTrigger" OnDropCommand="SafeTriggerCommand" />
+                        <behaviors:DropIntoBehavior AllowedDragDropTypesString="NINA.Sequencer.Trigger.SequenceTrigger" OnDropCommand="SafeTriggerCommand" RecordSequenceStructure="True" />
                     </i:Interaction.Behaviors>
                 </Border>
             </nina:SequenceBlockView.SequenceItemContent>
@@ -1197,7 +1197,7 @@
                     </Grid>
                     <i:Interaction.Behaviors>
                         <behaviors:DragOverBehavior DragAboveSize="0" DragBelowSize="0" />
-                        <behaviors:DropIntoBehavior AllowedDragDropTypesString="NINA.Sequencer.SequenceItem.ISequenceItem" OnDropCommand="DropIntoIfCommand" />
+                        <behaviors:DropIntoBehavior AllowedDragDropTypesString="NINA.Sequencer.SequenceItem.ISequenceItem" OnDropCommand="DropIntoIfCommand" RecordSequenceStructure="True" />
                     </i:Interaction.Behaviors>
                 </Border>
             </ninactrl:DetachingExpander>
@@ -1298,7 +1298,7 @@
                     </Grid>
                     <i:Interaction.Behaviors>
                         <behaviors:DragOverBehavior DragAboveSize="0" DragBelowSize="0" />
-                        <behaviors:DropIntoBehavior AllowedDragDropTypesString="NINA.Sequencer.SequenceItem.ISequenceItem" OnDropCommand="DropIntoIfCommand" />
+                        <behaviors:DropIntoBehavior AllowedDragDropTypesString="NINA.Sequencer.SequenceItem.ISequenceItem" OnDropCommand="DropIntoIfCommand" RecordSequenceStructure="True" />
                     </i:Interaction.Behaviors>
                 </Border>
             </ninactrl:DetachingExpander>
@@ -1383,7 +1383,7 @@
                                     </i:Interaction.Behaviors>
                                 </Grid>
                                 <i:Interaction.Behaviors>
-                                    <behaviors:DropIntoBehavior AllowedDragDropTypesString="NINA.Sequencer.SequenceItem.ISequenceItem" OnDropCommand="DropIntoIfCommand" />
+                                    <behaviors:DropIntoBehavior AllowedDragDropTypesString="NINA.Sequencer.SequenceItem.ISequenceItem" OnDropCommand="DropIntoIfCommand" RecordSequenceStructure="True" />
                                 </i:Interaction.Behaviors>
                             </Border>
                         </StackPanel>
@@ -1510,7 +1510,7 @@
                                     </i:Interaction.Behaviors>
                                 </Grid>
                                 <i:Interaction.Behaviors>
-                                    <behaviors:DropIntoBehavior AllowedDragDropTypesString="NINA.Sequencer.Container.ISequenceContainer;NINA.Sequencer.SequenceItem.ISequenceItem;NINA.Sequencer.TemplatedSequenceContainer" OnDropCommand="DropIntoIfCommand" />
+                                    <behaviors:DropIntoBehavior AllowedDragDropTypesString="NINA.Sequencer.Container.ISequenceContainer;NINA.Sequencer.SequenceItem.ISequenceItem;NINA.Sequencer.TemplatedSequenceContainer" OnDropCommand="DropIntoIfCommand" RecordSequenceStructure="True" />
                                 </i:Interaction.Behaviors>
                             </Border>
                         </StackPanel>
