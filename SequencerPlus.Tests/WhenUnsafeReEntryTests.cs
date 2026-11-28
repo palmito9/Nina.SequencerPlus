@@ -8,6 +8,7 @@ using NINA.Sequencer.Logic;
 using NINA.WPF.Base.Interfaces.Mediator;
 using NUnit.Framework;
 using System.IO;
+using System.Diagnostics;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -302,6 +303,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         /// </summary>
         private sealed class TestableWhenUnsafe : WhenUnsafe {
             public System.Collections.Generic.Queue<bool> CheckResults = new();
+            public volatile bool AlwaysUnsafe;
             public int CheckCallCount = 0;
 
             public TestableWhenUnsafe(ISafetyMonitorMediator safetyMediator, ISequenceMediator sequenceMediator,
@@ -315,7 +317,8 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             }
 
             public override bool Check() {
-                CheckCallCount++;
+                Interlocked.Increment(ref CheckCallCount);
+                if (AlwaysUnsafe) return false;
                 return CheckResults.Count > 0 ? CheckResults.Dequeue() : true;
             }
         }
@@ -377,6 +380,58 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             await ((When)sut).Execute(null!, CancellationToken.None);
 
             sut.InFlight.Should().BeFalse("InFlight must be cleared after Execute completes");
+        }
+
+        [Test]
+        public async Task Execute_PausesOneSecondPerPass_WhileStillUnsafe() {
+            var sut = Create();
+            sut.CheckResults.Enqueue(false);
+            sut.CheckResults.Enqueue(false);
+            sut.CheckResults.Enqueue(true);
+            sut.SetTriggerRunner(new SequentialContainer());
+
+            var watch = Stopwatch.StartNew();
+            await ((When)sut).Execute(null!, CancellationToken.None);
+            watch.Stop();
+
+            sut.CheckCallCount.Should().Be(3);
+            watch.Elapsed.Should().BeGreaterThanOrEqualTo(TimeSpan.FromMilliseconds(1900),
+                "each of the two re-runs while still unsafe waits one second first");
+        }
+
+        [Test]
+        public async Task Execute_StillUnsafe_DoesNotSpin() {
+            var sut = Create();
+            sut.AlwaysUnsafe = true;
+            sut.SetTriggerRunner(new SequentialContainer());
+            using var cts = new CancellationTokenSource();
+
+            var run = ((When)sut).Execute(null!, cts.Token);
+            await Task.Delay(500);
+            int checksWithinHalfASecond = Volatile.Read(ref sut.CheckCallCount);
+            cts.Cancel();
+
+            await FluentActions.Awaiting(() => run).Should().ThrowAsync<OperationCanceledException>();
+            checksWithinHalfASecond.Should().BeLessThanOrEqualTo(1,
+                "a body that finishes at once must not be re-run without a pause while still unsafe");
+        }
+
+        [Test]
+        public async Task Execute_CancelDuringThePause_EndsPromptlyAndClearsInFlight() {
+            var sut = Create();
+            sut.AlwaysUnsafe = true;
+            sut.SetTriggerRunner(new SequentialContainer());
+            using var cts = new CancellationTokenSource();
+
+            var run = ((When)sut).Execute(null!, cts.Token);
+            await Task.Delay(200);
+            var watch = Stopwatch.StartNew();
+            cts.Cancel();
+
+            await FluentActions.Awaiting(() => run).Should().ThrowAsync<OperationCanceledException>();
+            watch.Stop();
+            watch.Elapsed.Should().BeLessThan(TimeSpan.FromMilliseconds(500), "the pause must observe cancellation");
+            sut.InFlight.Should().BeFalse();
         }
     }
 }
