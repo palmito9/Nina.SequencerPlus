@@ -10,6 +10,9 @@
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="SequencerPlus.Tests\**\*.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <Compile Remove="localappdata\**" />
     <Compile Remove="SequencerPlus\CVE - Copy\**" />
     <EmbeddedResource Remove="localappdata\**" />
