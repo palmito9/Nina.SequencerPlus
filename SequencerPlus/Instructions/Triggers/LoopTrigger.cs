@@ -122,5 +122,44 @@ namespace NINA.Plugin.SequencerPlus {
             if (TriggerRunner.Conditions.Count == 0) return false;
             return TriggerRunner.Conditions[0].RunCheck(previousItem, nextItem);
         }
+
+        public override void SequenceBlockInitialize() {
+            ForwardToCondition(c => c.SequenceBlockInitialize());
+        }
+
+        public override void SequenceBlockStarted() {
+            ForwardToCondition(c => c.SequenceBlockStarted());
+        }
+
+        public override void SequenceBlockFinished() {
+            ForwardToCondition(c => c.SequenceBlockFinished());
+        }
+
+        public override void SequenceBlockTeardown() {
+            ForwardToCondition(c => c.SequenceBlockTeardown());
+        }
+
+        public override void ResetProgress() {
+            base.ResetProgress();
+            ForwardToCondition(c => c.ResetProgress());
+        }
+
+        // The inner condition follows the block lifecycle (a Loop for Time Span starts its clock), but its
+        // ConditionWatchdog is detached meanwhile: a Relaxed Loop never interrupts the running instruction.
+        private void ForwardToCondition(Action<ISequenceCondition> hook) {
+            if (TriggerRunner == null || TriggerRunner.Conditions.Count == 0) return;
+            ISequenceCondition inner = TriggerRunner.Conditions[0];
+            if (inner is SequenceCondition condition) {
+                var watchdog = condition.ConditionWatchdog;
+                condition.ConditionWatchdog = null;
+                try {
+                    hook(inner);
+                } finally {
+                    condition.ConditionWatchdog = watchdog;
+                }
+            } else {
+                hook(inner);
+            }
+        }
     }
 }
