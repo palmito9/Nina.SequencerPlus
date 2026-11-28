@@ -139,8 +139,9 @@ jobs:
 
       - name: Create pull request
         shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.PAT }}
         run: |
-          echo "${{ secrets.PAT }}" | gh auth login --with-token
           gh pr create \
             --title "Add manifest for ${{ env.PLUGIN_NAME }} ${{ github.ref_name }}" \
             --body "Automatically generated manifest for release ${{ github.ref_name }}" \
