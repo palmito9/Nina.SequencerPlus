@@ -13,6 +13,9 @@
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="SequencerPlus.Tests\**\*.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <Reference Include="ReachFramework" />
     <Reference Include="System.Net" />
     <Reference Include="System.Printing" />

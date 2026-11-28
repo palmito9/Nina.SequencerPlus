@@ -1,5 +1,8 @@
 ﻿using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+
+[assembly: InternalsVisibleTo("SequencerPlus.Tests")]
 
 [assembly: Guid("9bb66de3-b145-433c-b07b-1c432454817a")]
 

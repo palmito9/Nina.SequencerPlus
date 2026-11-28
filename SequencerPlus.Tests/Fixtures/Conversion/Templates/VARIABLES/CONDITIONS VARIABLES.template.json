@@ -1,0 +1,280 @@
+{
+  "$id": "1",
+  "$type": "NINA.Plugin.SequencerPlus.CVContainer, NINA.Plugin.SequencerPlus",
+  "Strategy": {
+    "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+  },
+  "Name": "CONDITIONS VARIABLES",
+  "Conditions": {
+    "$id": "2",
+    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+    "$values": []
+  },
+  "IsExpanded": true,
+  "Items": {
+    "$id": "3",
+    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+    "$values": [
+      {
+        "$id": "4",
+        "$type": "NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus",
+        "OriginalDefinition": "MoonAltitude",
+        "Variable": null,
+        "OValueExpr": null,
+        "Identifier": "moon_altitude",
+        "Definition": "",
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1
+      },
+      {
+        "$id": "5",
+        "$type": "NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus",
+        "OriginalDefinition": "MoonIllumination",
+        "Variable": null,
+        "OValueExpr": null,
+        "Identifier": "moon_illumination",
+        "Definition": "",
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1
+      },
+      {
+        "$id": "6",
+        "$type": "NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus",
+        "OriginalDefinition": "false",
+        "Variable": null,
+        "OValueExpr": null,
+        "Identifier": "moon_rising",
+        "Definition": "",
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1
+      },
+      {
+        "$id": "7",
+        "$type": "NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus",
+        "OriginalDefinition": "false",
+        "Variable": null,
+        "OValueExpr": null,
+        "Identifier": "moon_growing",
+        "Definition": "",
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1
+      },
+      {
+        "$id": "8",
+        "$type": "NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus",
+        "OriginalDefinition": "\"\"",
+        "Variable": null,
+        "OValueExpr": null,
+        "Identifier": "moon_icon",
+        "Definition": "",
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1
+      },
+      {
+        "$id": "9",
+        "$type": "NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus",
+        "OriginalDefinition": "\"\"",
+        "Variable": null,
+        "OValueExpr": null,
+        "Identifier": "moon_rising_icon",
+        "Definition": "",
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1
+      },
+      {
+        "$id": "10",
+        "$type": "NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus",
+        "OriginalDefinition": "\"\"",
+        "Variable": null,
+        "OValueExpr": null,
+        "Identifier": "sun_label",
+        "Definition": "",
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1
+      },
+      {
+        "$id": "11",
+        "$type": "NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus",
+        "OriginalDefinition": "\"{round(MoonAltitude,1)}°\"",
+        "Variable": null,
+        "OValueExpr": null,
+        "Identifier": "moon_alt_label",
+        "Definition": "",
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1
+      },
+      {
+        "$id": "12",
+        "$type": "NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus",
+        "OriginalDefinition": "\"{round(100*MoonIllumination,1)}%\"",
+        "Variable": null,
+        "OValueExpr": null,
+        "Identifier": "moon_illum_label",
+        "Definition": "",
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1
+      },
+      {
+        "$id": "13",
+        "$type": "NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus",
+        "OriginalDefinition": "\"\"",
+        "Variable": null,
+        "OValueExpr": null,
+        "Identifier": "cloud_label",
+        "Definition": "",
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1
+      },
+      {
+        "$id": "14",
+        "$type": "NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus",
+        "OriginalDefinition": "\"\"",
+        "Variable": null,
+        "OValueExpr": null,
+        "Identifier": "wind_label",
+        "Definition": "",
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1
+      },
+      {
+        "$id": "15",
+        "$type": "NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus",
+        "OriginalDefinition": "\"\"",
+        "Variable": null,
+        "OValueExpr": null,
+        "Identifier": "temperature_label",
+        "Definition": "",
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1
+      },
+      {
+        "$id": "16",
+        "$type": "NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus",
+        "OriginalDefinition": "\"\"",
+        "Variable": null,
+        "OValueExpr": null,
+        "Identifier": "humidity_label",
+        "Definition": "",
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1
+      },
+      {
+        "$id": "17",
+        "$type": "NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus",
+        "OriginalDefinition": "\"\"",
+        "Variable": null,
+        "OValueExpr": null,
+        "Identifier": "conditions_label",
+        "Definition": "",
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1
+      },
+      {
+        "$id": "18",
+        "$type": "NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus",
+        "OriginalDefinition": "\"N/A\"",
+        "Variable": null,
+        "OValueExpr": null,
+        "Identifier": "na_label",
+        "Definition": "",
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1
+      },
+      {
+        "$id": "19",
+        "$type": "NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus",
+        "OriginalDefinition": "true",
+        "Variable": null,
+        "OValueExpr": null,
+        "Identifier": "wind_kph",
+        "Definition": "",
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1
+      },
+      {
+        "$id": "20",
+        "$type": "NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus",
+        "OriginalDefinition": "false",
+        "Variable": null,
+        "OValueExpr": null,
+        "Identifier": "single_block",
+        "Definition": "",
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1
+      },
+      {
+        "$id": "21",
+        "$type": "NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus",
+        "OriginalDefinition": "\"\"",
+        "Variable": null,
+        "OValueExpr": null,
+        "Identifier": "moon_label",
+        "Definition": "",
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1
+      }
+    ]
+  },
+  "Triggers": {
+    "$id": "22",
+    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+    "$values": []
+  },
+  "Parent": null,
+  "ErrorBehavior": 0,
+  "Attempts": 1
+}
