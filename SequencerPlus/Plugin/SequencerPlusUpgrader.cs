@@ -504,6 +504,17 @@ namespace NINA.Plugin.SequencerPlus {
                     && json["Variable"] != null && json["Variable"].Type == JTokenType.String) {
                 json["Identifier"] = json["Variable"];
             }
+            // The oldest SetConstant shape names the constant in Constant.  The name goes before "Parent", as
+            // NINA writes it: populated after the Parent it is lost on a real sequence load.
+            if ((json["Identifier"] == null || json["Identifier"].Type != JTokenType.String
+                    || json["Identifier"].ToString().Length == 0)
+                    && json["Constant"] != null && json["Constant"].Type == JTokenType.String
+                    && json["Constant"].ToString().Length > 0) {
+                json.Remove("Identifier");
+                var identifier = new JProperty("Identifier", json["Constant"].ToString());
+                if (json.Property("Parent") is JProperty parent) parent.AddBeforeSelf(identifier);
+                else json.Add(identifier);
+            }
 
             // Authored value — priority: OriginalDefinition, then OValueExpr,
             // then a non-empty Definition (SetConstant).
@@ -515,6 +526,13 @@ namespace NINA.Plugin.SequencerPlus {
             else if (json["Definition"] != null && json["Definition"].Type == JTokenType.String
                      && json["Definition"].ToString().Length > 0)
                 def = json["Definition"].ToString();
+            // The oldest SetConstant shape: the value in CValueExpr, its evaluated copy in CValue.
+            else if (json["CValueExpr"] != null && json["CValueExpr"].Type == JTokenType.String
+                     && json["CValueExpr"].ToString().Length > 0)
+                def = json["CValueExpr"].ToString();
+            else if (json["CValue"] != null && json["CValue"].Type == JTokenType.String
+                     && json["CValue"].ToString().Length > 0)
+                def = json["CValue"].ToString();
             if (def != null)
                 json["OriginalDefinition"] = UpdateSymbols(def);
 
