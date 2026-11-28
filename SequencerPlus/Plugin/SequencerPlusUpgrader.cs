@@ -521,7 +521,12 @@ namespace NINA.Plugin.SequencerPlus {
                     }
                     break;
                 case "NINA.Plugin.SequencerPlus.ConditionalTrigger, NINA.Plugin.SequencerPlus":
-                case "NINA.Plugin.SequencerPlus.WhenSwitch, NINA.Plugin.SequencerPlus":
+                case "NINA.Plugin.SequencerPlus.WhenSwitch, NINA.Plugin.SequencerPlus": {
+                    // A v3 file carries the predicate in IfExpr (or in a v3 Predicate scalar); a v4 file
+                    // carries it in PredicateExpression / PredicateDefinition, which are authoritative
+                    // and must survive every load.  Only v3 data is migrated by Stage 8.
+                    bool v3Predicate = jObject.ContainsKey("IfExpr") || jObject.ContainsKey("iIfExpr")
+                                       || IsV3PredicateScalar(jObject["Predicate"]);
                     // v3 had `IfExpr` as an Expr object — rename so it doesn't collide
                     // with the generator-emitted PredicateExpression on the v4 class.
                     if (jObject.ContainsKey("IfExpr") && !jObject.ContainsKey("iIfExpr")) {
@@ -541,14 +546,26 @@ namespace NINA.Plugin.SequencerPlus {
                             jObject.Add("iPredicate", jObject["Predicate"]);
                         jObject.Remove("Predicate");
                     }
-                    // v3 ConditionalTrigger also serialized PredicateExpression / PredicateDefinition
-                    // — they're emitted again by the generator. The v3 shapes may differ; drop them
-                    // so the generator's freshly-initialized backing fields are used.  Stage 8
-                    // repopulates from iIfExpr / iPredicate.
-                    if (jObject.ContainsKey("PredicateExpression")) jObject.Remove("PredicateExpression");
-                    if (jObject.ContainsKey("PredicateDefinition")) jObject.Remove("PredicateDefinition");
+                    // When v3 data is present, any PredicateExpression / PredicateDefinition beside it
+                    // may have a v3 shape; drop them so the generator's freshly-initialized backing
+                    // fields are used.  Stage 8 repopulates from iIfExpr / iPredicate.
+                    if (v3Predicate) {
+                        if (jObject.ContainsKey("PredicateExpression")) jObject.Remove("PredicateExpression");
+                        if (jObject.ContainsKey("PredicateDefinition")) jObject.Remove("PredicateDefinition");
+                    }
                     break;
+                }
             }
+        }
+
+        // v3 wrote `Predicate` as null (WhenSwitch proxy) or as an expression string; the v4 generator
+        // writes the evaluated double, as a number or as "NaN" / "Infinity" / "-Infinity".
+        private static bool IsV3PredicateScalar(JToken token) {
+            if (token == null) return false;
+            if (token.Type == JTokenType.Null) return true;
+            if (token.Type != JTokenType.String) return false;
+            return !double.TryParse(token.ToString(), System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out _);
         }
 
         /// <summary>
