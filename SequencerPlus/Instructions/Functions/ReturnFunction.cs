@@ -112,9 +112,12 @@ namespace NINA.Plugin.SequencerPlus {
 
                     UserSymbol sym = UserSymbol.FindSymbol(resultVar, callFunction.Parent);
                     if (sym is Variable variable) {
-                        variable.Expr.Definition = double.IsNegativeInfinity(ReturnExpr.Value)
+                        // A number is passed as its value: ValueString is display text (recent times as clock text).
+                        double value = ReturnExpr.Value;
+                        variable.Expr.Definition = double.IsNegativeInfinity(value)
                             ? EncodeNCalcString(ReturnExpr.StringValue ?? string.Empty)
-                            : ReturnExpr.ValueString;
+                            : double.IsNaN(value) ? string.Empty
+                            : value.ToString("R", CultureInfo.InvariantCulture);
                         variable.Expr.Evaluate();
                         Logger.Info($"ReturnFunction: set '{resultVar}' = '{variable.Expr.ValueString}'");
                         return Task.CompletedTask;
