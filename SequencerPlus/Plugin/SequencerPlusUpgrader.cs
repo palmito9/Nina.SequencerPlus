@@ -692,6 +692,9 @@ namespace NINA.Plugin.SequencerPlus {
             }
             PropertyInfo condProp = ((object)item).GetType().GetProperty("Condition");
             if (condProp == null) return;
+            // No S+ v4 class has CheckInstruction: If Fails / If Timed Out keep the instruction they watch in
+            // Condition, so without that target there is nothing to move and Condition must not be emptied.
+            if (((object)item).GetType().GetProperty("CheckInstruction") == null) return;
             object condVal = condProp.GetValue(item, null);
             ISequenceContainer condContainer = condVal as ISequenceContainer;
             if (condContainer != null && condContainer.Items.Count > 0) {
