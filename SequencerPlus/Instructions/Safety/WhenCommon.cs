@@ -30,6 +30,7 @@ using NINA.Sequencer.Utility;
 using NINA.Sequencer.Trigger;
 using NINA.Sequencer.Container;
 using NINA.Sequencer.Conditions;
+using NINA.Sequencer.Editing;
 using Newtonsoft.Json;
 using System.Reflection;
 using NINA.Sequencer.Interfaces.Mediator;
@@ -46,7 +47,7 @@ namespace NINA.Plugin.SequencerPlus {
     [ExportMetadata("Icon", "ShieldSVG")]
     [JsonObject(MemberSerialization.OptIn)]
 
-    public abstract class When : SequenceTrigger, IValidatable, IDSOTargetProxy {
+    public abstract class When : SequenceTrigger, IValidatable, IDSOTargetProxy, ISequenceTriggerEditor {
         protected ISafetyMonitorMediator safetyMediator;
         protected ISequenceMediator sequenceMediator;
         protected ISequenceNavigationVM sequenceNavigationVM;
@@ -127,6 +128,12 @@ namespace NINA.Plugin.SequencerPlus {
 
         [JsonProperty]
         public IfContainer Instructions { get; protected set; }
+
+        // NINA's edit history (1058+): the instructions run when the trigger fires sit outside its
+        // TriggerRunner, so they are declared here, as NINA's Programmable Meridian Flip does.
+        IEnumerable<ISequenceContainer> ISequenceTriggerEditor.GetAdditionalEditorContainers() {
+            yield return Instructions;
+        }
 
         private bool isSafe;
 

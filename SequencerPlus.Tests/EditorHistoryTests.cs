@@ -1,11 +1,16 @@
 using FluentAssertions;
+using Moq;
 using NINA.Core.Enum;
 using NINA.Core.Model;
+using NINA.Equipment.Equipment.MySafetyMonitor;
+using NINA.Equipment.Interfaces.Mediator;
 using NINA.Sequencer;
 using NINA.Sequencer.Container;
 using NINA.Sequencer.DragDrop;
 using NINA.Sequencer.Editing;
+using NINA.Sequencer.Interfaces.Mediator;
 using NINA.Sequencer.SequenceItem;
+using NINA.WPF.Base.Interfaces.Mediator;
 using NUnit.Framework;
 using System.Collections;
 using System.Reflection;
@@ -145,6 +150,75 @@ namespace NINA.Plugin.SequencerPlus.Tests {
 
             EditorHistory.Redo(edit!);
             ite.ElseInstructions.Items.Should().Equal(x);
+        }
+    }
+
+    [TestFixture]
+    public class EditorHistoryWhenTests {
+
+        private sealed record WhenSetup(SequenceRootContainer Root, SequentialContainer Outer, When When, HistoryItem Body, HistoryItem Outside);
+
+        private static WhenSetup Build(Type type) {
+            var safety = new Mock<ISafetyMonitorMediator>();
+            safety.Setup(m => m.GetInfo()).Returns(new SafetyMonitorInfo());
+            var when = (When)Activator.CreateInstance(type, safety.Object, new Mock<ISequenceMediator>().Object,
+                new Mock<IApplicationStatusMediator>().Object, new Mock<ISwitchMediator>().Object, new Mock<IWeatherDataMediator>().Object,
+                new Mock<ICameraMediator>().Object, new Mock<ITelescopeMediator>().Object)!;
+            var root = new SequenceRootContainer();
+            var outer = new SequentialContainer();
+            root.Add(outer);
+            outer.Add(when);
+            var body = new HistoryItem("Body");
+            when.Instructions.Add(body);
+            var outside = new HistoryItem("Outside");
+            outer.Add(outside);
+            return new WhenSetup(root, outer, when, body, outside);
+        }
+
+        [TestCase(typeof(WhenUnsafe))]
+        [TestCase(typeof(WhenSwitch))]
+        public void TheEditHistoryReachesTheInstructions(Type type) {
+            var s = Build(type);
+
+            EditorHistory.Lists(s.Root).Should().Contain(l => ReferenceEquals(l.Owner, s.When.Instructions) && l.Name == "Items");
+        }
+
+        // SPT-20 C1-c for the When body.
+        [TestCase(typeof(WhenUnsafe))]
+        [TestCase(typeof(WhenSwitch))]
+        public void BodyItemDeleted_UndoRestoresIt(Type type) {
+            var s = Build(type);
+
+            var edit = EditorHistory.Record(s.Root, () => s.Body.Detach());
+            s.When.Instructions.Items.Should().BeEmpty();
+
+            EditorHistory.Undo(edit);
+            s.When.Instructions.Items.Should().Equal(s.Body);
+            s.Body.Parent.Should().BeSameAs(s.When.Instructions);
+
+            EditorHistory.Redo(edit!);
+            s.When.Instructions.Items.Should().BeEmpty();
+        }
+
+        // SPT-20 C1-a for the When body: an instruction dragged from outside into the body.
+        [TestCase(typeof(WhenUnsafe))]
+        [TestCase(typeof(WhenSwitch))]
+        public void ItemDroppedIntoTheBody_UndoAndRedoKeepItInOneList(Type type) {
+            var s = Build(type);
+
+            var edit = EditorHistory.Record(s.Root,
+                () => s.When.Instructions.DropIntoCommand.Execute(new DropIntoParameters(s.Outside, s.Body, DropTargetEnum.Bottom)));
+            s.When.Instructions.Items.Should().Equal(s.Body, s.Outside);
+            s.Outer.Items.Should().BeEmpty();
+
+            EditorHistory.Undo(edit);
+            s.When.Instructions.Items.Should().Equal(s.Body);
+            s.Outer.Items.Should().Equal(s.Outside);
+
+            EditorHistory.Redo(edit!);
+            s.When.Instructions.Items.Should().Equal(s.Body, s.Outside);
+            s.Outer.Items.Should().BeEmpty();
+            s.Outside.Parent.Should().BeSameAs(s.When.Instructions);
         }
     }
 }
