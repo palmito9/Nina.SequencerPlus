@@ -68,11 +68,18 @@ namespace NINA.Plugin.SequencerPlus {
         }
 
         public TemplatedSequenceContainer SelectedTemplate {
-            get => selectedTemplate;
+            get {
+                if (selectedTemplate != null && TemplateName != null && NinaTemplateController != null && !NinaTemplateController.Templates.Contains(selectedTemplate)) {
+                    TemplatedSequenceContainer current = FindTemplate(TemplateName);
+                    if (current != null) {
+                        selectedTemplate = current;
+                    }
+                }
+                return selectedTemplate;
+            }
             set {
                 if (value == null) {
-                    value = FindTemplate(TemplateName);
-                    if (value == null) return;
+                    return;
                 }
                 selectedTemplate = value;
                 TemplateName = selectedTemplate?.Container?.Name;
