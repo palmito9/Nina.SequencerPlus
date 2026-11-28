@@ -122,5 +122,31 @@ namespace NINA.Plugin.SequencerPlus {
             if (TriggerRunner.Conditions.Count == 0) return false;
             return TriggerRunner.Conditions[0].RunCheck(previousItem, nextItem);
         }
+
+        public override void SequenceBlockInitialize() {
+            ForwardToCondition(c => c.SequenceBlockInitialize());
+        }
+
+        public override void SequenceBlockStarted() {
+            ForwardToCondition(c => c.SequenceBlockStarted());
+        }
+
+        public override void SequenceBlockFinished() {
+            ForwardToCondition(c => c.SequenceBlockFinished());
+        }
+
+        public override void SequenceBlockTeardown() {
+            ForwardToCondition(c => c.SequenceBlockTeardown());
+        }
+
+        public override void ResetProgress() {
+            base.ResetProgress();
+            ForwardToCondition(c => c.ResetProgress());
+        }
+
+        private void ForwardToCondition(Action<ISequenceCondition> hook) {
+            if (TriggerRunner == null || TriggerRunner.Conditions.Count == 0) return;
+            hook(TriggerRunner.Conditions[0]);
+        }
     }
 }

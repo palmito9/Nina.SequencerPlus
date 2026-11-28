@@ -256,7 +256,7 @@ namespace NINA.Plugin.SequencerPlus {
         private void CheckSlewing() {
             TelescopeInfo info = telescopeMediator.GetInfo();
 
-            Logger.Warning("CheckSlewing, WhenUnsafe = " + (this is WhenUnsafe) + ", Connected = " + info.Connected + ", CanSlew = " + info.CanSlew + ", info.Slewing = " + info.Slewing);
+            Logger.Debug("CheckSlewing, WhenUnsafe = " + (this is WhenUnsafe) + ", Connected = " + info.Connected + ", CanSlew = " + info.CanSlew + ", info.Slewing = " + info.Slewing);
             if (this is WhenUnsafe && info.Connected && info.CanSlew && info.Slewing) {
                 try {
                     Logger.Warning("WBU, mount slewing; attempting to stop the slew");
@@ -280,6 +280,10 @@ namespace NINA.Plugin.SequencerPlus {
             Logger.Trace("*When Interrupt*");
             if (!sequenceMediator.Initialized || !sequenceMediator.IsAdvancedSequenceRunning()) return; 
             if (!Interrupt) return;
+            if (Triggered && Check()) {
+                Triggered = false;
+                Logger.Info("When: trigger condition cleared; Triggered -> false");
+            }
             if (InFlight || Triggered || Critical) {
 
                 if (RunningItem != null) {
@@ -406,6 +410,7 @@ namespace NINA.Plugin.SequencerPlus {
                     if (!(this is WhenUnsafe) || Check()) {
                         break;
                     }
+                    await Task.Delay(TimeSpan.FromSeconds(1), token);
                     TriggerRunner.ResetAll();
                 }
             } finally {

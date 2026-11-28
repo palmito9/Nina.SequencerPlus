@@ -83,6 +83,7 @@ namespace NINA.Plugin.SequencerPlus {
         public async override Task Execute(IProgress<ApplicationStatus> progress, CancellationToken token) {
             int attempts = 1;
             while (true) {
+                token.ThrowIfCancellationRequested();
                 bool failed = false;
                 ISequenceItem failedItem = null;
                 foreach (ISequenceItem item in Instructions.Items) {
@@ -108,9 +109,12 @@ namespace NINA.Plugin.SequencerPlus {
                         } else {
                             Logger.Info(item.Name + ": ok");
                         }
+                    } catch (OperationCanceledException) when (token.IsCancellationRequested) {
+                        throw;
                     } catch (Exception ex) {
                         Logger.Warning("Exception running instruction in RUOS: " + ex);
                         failedItem = item;
+                        Instructions.ResetProgress();
                         failed = true;
                         attempts++;
                         break;
@@ -119,14 +123,16 @@ namespace NINA.Plugin.SequencerPlus {
 
                 // It's possible that an instruction was interrupted and is therefore still CREATED
                 // This happens with a PHD2 calibration, for example.
-                foreach (ISequenceItem item in Instructions.Items) {
-                    if (item.Status == SequenceEntityStatus.CREATED) {
-                        Logger.Info(item.Name + ": didn't finish, restarting instructions...");
-                        failedItem = item;
-                        Instructions.ResetProgress();
-                        attempts++;
-                        failed = true;
-                        break;
+                if (!failed) {
+                    foreach (ISequenceItem item in Instructions.Items) {
+                        if (item.Status == SequenceEntityStatus.CREATED) {
+                            Logger.Info(item.Name + ": didn't finish, restarting instructions...");
+                            failedItem = item;
+                            Instructions.ResetProgress();
+                            attempts++;
+                            failed = true;
+                            break;
+                        }
                     }
                 }
 

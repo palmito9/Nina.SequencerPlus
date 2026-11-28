@@ -96,6 +96,14 @@ namespace NINA.Plugin.SequencerPlus {
 
         public bool InFlight { get; set; }
 
+        protected override void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e) {
+            base.OnPropertyChanged(e);
+            if (e.PropertyName == nameof(Status) && Status == SequenceEntityStatus.CREATED
+                    && NINA.Sequencer.Utility.ItemUtility.GetRootContainer(Parent)?.Status != SequenceEntityStatus.RUNNING) {
+                InFlight = false;
+            }
+        }
+
         public override async Task Execute(ISequenceContainer context, IProgress<ApplicationStatus> progress, CancellationToken token) {
             InFlight = true;
             try {

@@ -55,6 +55,8 @@ namespace NINA.Plugin.SequencerPlus {
         private static object lockObj = new object();
         public bool InFlight { get; set; }
 
+        private bool blockActive;
+
         private void DropInSequenceTrigger(DropIntoParameters parameters) {
             lock (lockObj) {
                 ISequenceTrigger item;
@@ -100,23 +102,61 @@ namespace NINA.Plugin.SequencerPlus {
                 InFlight = false;
                 TriggerRunner.Parent?.Remove(TriggerRunner);
                 TriggerRunner.AttachNewParent(Parent);
+                RearmWrappedTrigger();
+            }
+        }
+
+        private void RearmWrappedTrigger() {
+            ISequenceTrigger trigger = TriggerRunner.Triggers.FirstOrDefault();
+            if (blockActive && trigger != null) {
+                trigger.SequenceBlockTeardown();
+                trigger.SequenceBlockInitialize();
             }
         }
 
         public override bool ShouldTrigger(ISequenceItem previousItem, ISequenceItem nextItem) {
+            if (TriggerRunner.Triggers.FirstOrDefault()?.Status == SequenceEntityStatus.DISABLED) return false;
             if (InFlight) return false;
             SafetyMonitorInfo info = safetyMediator.GetInfo();
-            if (!info.IsSafe) return false;
+            if (info?.IsSafe != true) return false;
             if (TriggerRunner.Triggers.FirstOrDefault() == null) return false;
             return TriggerRunner.Triggers.FirstOrDefault().ShouldTrigger(previousItem, nextItem);
         }
 
         public override bool ShouldTriggerAfter(ISequenceItem previousItem, ISequenceItem nextItem) {
+            if (TriggerRunner.Triggers.FirstOrDefault()?.Status == SequenceEntityStatus.DISABLED) return false;
             if (InFlight) return false;
             SafetyMonitorInfo info = safetyMediator.GetInfo();
-            if (!info.IsSafe) return false;
+            if (info?.IsSafe != true) return false;
             if (TriggerRunner.Triggers.FirstOrDefault() == null) return false;
             return TriggerRunner.Triggers.FirstOrDefault().ShouldTriggerAfter(previousItem, nextItem);
+        }
+
+        public override void Initialize() {
+            TriggerRunner.Triggers.FirstOrDefault()?.Initialize();
+        }
+
+        public override void SequenceBlockInitialize() {
+            blockActive = true;
+            if (!InFlight && TriggerRunner.Triggers.FirstOrDefault() != null)
+                TriggerRunner.Triggers.FirstOrDefault().SequenceBlockInitialize();
+        }
+
+        public override void SequenceBlockStarted() {
+            TriggerRunner.Triggers.FirstOrDefault()?.SequenceBlockStarted();
+        }
+
+        public override void SequenceBlockFinished() {
+            TriggerRunner.Triggers.FirstOrDefault()?.SequenceBlockFinished();
+        }
+
+        public override void SequenceBlockTeardown() {
+            blockActive = false;
+            TriggerRunner.Triggers.FirstOrDefault()?.SequenceBlockTeardown();
+        }
+
+        public override void Teardown() {
+            TriggerRunner.Triggers.FirstOrDefault()?.Teardown();
         }
 
         public override void AfterParentChanged() {
@@ -127,6 +167,10 @@ namespace NINA.Plugin.SequencerPlus {
                 if (item.Parent == null) item.AttachNewParent(TriggerRunner);
             }
             TriggerRunner.AttachNewParent(Parent);
+            if (Parent == null) {
+                blockActive = false;
+                TriggerRunner.Triggers.FirstOrDefault()?.SequenceBlockTeardown();
+            }
         }
 
         public virtual bool Validate() {
