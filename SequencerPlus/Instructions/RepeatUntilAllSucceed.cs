@@ -83,6 +83,7 @@ namespace NINA.Plugin.SequencerPlus {
         public async override Task Execute(IProgress<ApplicationStatus> progress, CancellationToken token) {
             int attempts = 1;
             while (true) {
+                token.ThrowIfCancellationRequested();
                 bool failed = false;
                 ISequenceItem failedItem = null;
                 foreach (ISequenceItem item in Instructions.Items) {
@@ -108,6 +109,8 @@ namespace NINA.Plugin.SequencerPlus {
                         } else {
                             Logger.Info(item.Name + ": ok");
                         }
+                    } catch (OperationCanceledException) when (token.IsCancellationRequested) {
+                        throw;
                     } catch (Exception ex) {
                         Logger.Warning("Exception running instruction in RUOS: " + ex);
                         failedItem = item;
