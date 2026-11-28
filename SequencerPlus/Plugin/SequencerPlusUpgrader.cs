@@ -215,17 +215,22 @@ namespace NINA.Plugin.SequencerPlus {
                 // Only the outer $type is redirected.  NINA's recursive
                 // deserialization processes inner Items independently, so
                 // each inner v3 item goes through its own Stage 1 redirect.
+                // The container's own v3 settings are carried over first (see CarryV3SmartExposureSettings).
                 case "NINA.Plugin.SequencerPlus.TakeManyExposures, NINA.Plugin.SequencerPlus":
                     json["$type"] = "NINA.Sequencer.SequenceItem.Imaging.TakeManyExposures, NINA.Sequencer";
+                    ReshapeV3Expr(json, "IterExpr", "IterationsExpression");
                     return json;
                 case "NINA.Plugin.SequencerPlus.SmartExposure, NINA.Plugin.SequencerPlus":
                     json["$type"] = "NINA.Sequencer.SequenceItem.Imaging.SmartExposure, NINA.Sequencer";
+                    CarryV3SmartExposureSettings(json);
                     return json;
                 case "NINA.Plugin.SequencerPlus.TrainedFlatExposure, NINA.Plugin.SequencerPlus":
                     json["$type"] = "NINA.Sequencer.SequenceItem.FlatDevice.TrainedFlatExposure, NINA.Sequencer";
+                    CarryV3TrainedFlatSettings(json);
                     return json;
                 case "NINA.Plugin.SequencerPlus.TrainedDarkFlatExposure, NINA.Plugin.SequencerPlus":
                     json["$type"] = "NINA.Sequencer.SequenceItem.FlatDevice.TrainedDarkFlatExposure, NINA.Sequencer";
+                    CarryV3TrainedFlatSettings(json);
                     return json;
 
                 // ─── Removed plugin types — redirect to surviving equivalents ─────
@@ -355,6 +360,63 @@ namespace NINA.Plugin.SequencerPlus {
             json.Remove("Filter");
             json.Remove("FInfo");
         }
+
+        // ──────────────────────────────────────────────────────────────────
+        // v3 Smart Exposure + / Take Many Exposures + / Trained (Dark) Flat Exposure + kept their count,
+        // dither interval and filter in their own expressions (IterExpr, DExpr, FilterExpr) and pushed the
+        // values into their children when evaluated, so the children's saved values can be stale.  Carry the
+        // container's settings into the NINA container's expression, or into the child before the child's
+        // own Stage 1 redirect runs.
+        // ──────────────────────────────────────────────────────────────────
+        public static void CarryV3SmartExposureSettings(JObject json) {
+            ReshapeV3Expr(json, "IterExpr", "IterationsExpression");
+            string dither = V3ExprDefinition(json["DExpr"]);
+            if (!string.IsNullOrEmpty(dither) && ItemAt(json, "Triggers", 0) is JObject trigger) {
+                string triggerType = trigger["$type"]?.ToString() ?? string.Empty;
+                if (triggerType.StartsWith("NINA.Plugin.SequencerPlus.DitherAfterExposures,", StringComparison.Ordinal)) {
+                    trigger["AfterExpr"] = dither;
+                } else if (triggerType.StartsWith("NINA.Sequencer.Trigger.Guider.DitherAfterExposures,", StringComparison.Ordinal)) {
+                    trigger["AfterExposuresExpression"] = NinaExpressionJson(dither);
+                    trigger.Remove("AfterExposures");
+                }
+            }
+            CarryV3Filter(json, 0);
+        }
+
+        public static void CarryV3TrainedFlatSettings(JObject json) {
+            CarryV3Filter(json, 2);
+            string iterations = V3ExprDefinition(json["IterExpr"]);
+            if (!string.IsNullOrEmpty(iterations) && ItemAt(json, "Items", 4) is JObject exposures
+                    && ItemAt(exposures, "Conditions", 0) is JObject loop
+                    && (loop["$type"]?.ToString() ?? string.Empty).StartsWith("NINA.Sequencer.Conditions.LoopCondition,", StringComparison.Ordinal)) {
+                loop["IterationsExpression"] = NinaExpressionJson(iterations);
+                loop.Remove("Iterations");
+            }
+        }
+
+        // v3 ran the container's Switch Filter with the container's FilterExpr.
+        private static void CarryV3Filter(JObject json, int index) {
+            JToken filter = json["FilterExpr"];
+            if (filter == null || filter.Type != JTokenType.String || filter.ToString().Length == 0) return;
+            if (ItemAt(json, "Items", index) is JObject switchFilter
+                    && switchFilter["$type"]?.ToString() == "NINA.Plugin.SequencerPlus.SwitchFilter, NINA.Plugin.SequencerPlus") {
+                switchFilter["FilterExpr"] = filter.ToString();
+            }
+        }
+
+        private static JToken ItemAt(JObject json, string collection, int index) =>
+            (json[collection] as JObject)?["$values"] is JArray values && values.Count > index ? values[index] : null;
+
+        private static string V3ExprDefinition(JToken token) =>
+            token == null ? null
+            : token.Type == JTokenType.Object ? token["Expression"]?.ToString()
+            : token.Type == JTokenType.String ? token.ToString()
+            : null;
+
+        private static JObject NinaExpressionJson(string definition) => new JObject {
+            ["$type"]      = "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+            ["Definition"] = UpdateSymbols(definition)
+        };
 
         // ──────────────────────────────────────────────────────────────────
         // Reshape a v3 `Expr` JSON object {Expression, Type} into a v4 NINA
