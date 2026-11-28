@@ -1,5 +1,24 @@
 ﻿# Sequencer+ — Changelog
 
+## 3.29.0.13 — 2026-11-28
+
+**Bug fixes**
+
+- Fixed: PassMeridian+ left telescope tracking off when its wait was cancelled or interrupted, so the meridian flip never completed. Tracking is now resumed. (reported by Indigo2233)
+- Fixed: DIY Trigger, Conditional Trigger and Safe Trigger now pass the whole sequence lifecycle on to the trigger they wrap. A wrapped Center After Drift no longer keeps working on later containers, a wrapped Reconnect on Download Failure keeps reacting after the wrapper has run, and Safe Trigger now arms the trigger it wraps at all. (reported by isbeorn)
+- Fixed: DIY Trigger, Conditional Trigger and Safe Trigger no longer fire for a wrapped trigger that is disabled.
+- Fixed: When Becomes Unsafe could stop interrupting the sequence for the rest of the session after a short unsafe episode. (reported by archer3310, analysis by ivym1ke)
+- Fixed: When Becomes Unsafe re-ran its instructions without any pause while conditions stayed unsafe. It now waits one second between runs.
+- Fixed: If Timed Out watching an instruction set worked only the first time, for example inside When Becomes Unsafe. If Fails had the same problem inside Repeat Until All Succeed. (reported by jsanchez.es)
+- Fixed: If Timed Out could abort the instruction it watches right at the start while reporting success.
+- Fixed: Repeat Until All Succeed with Wait set to 0 could not be stopped.
+- Fixed: Repeat Until All Succeed logged too many attempts and, while waiting, named the wrong instruction as the failed one.
+- Fixed: A Relaxed Loop with Loop for Time Span never expired. Its remaining time now counts down.
+- Fixed: Interrupt Trigger and Autofocus Trigger did not fire again after Reset Progress.
+- Fixed: The template drop-down of a Call could show empty after its view was collapsed and expanded again.
+
+---
+
 ## 3.29.0.12 — 2026-05-10
 
 **Bug fixes**
