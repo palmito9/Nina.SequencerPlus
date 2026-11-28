@@ -96,6 +96,16 @@ namespace NINA.Plugin.SequencerPlus {
 
         public bool InFlight { get; set; }
 
+        // A reset to CREATED while the sequence is not running (Reset Progress) re-arms the trigger;
+        // the resets between loop iterations happen while it runs and leave it spent.
+        protected override void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e) {
+            base.OnPropertyChanged(e);
+            if (e.PropertyName == nameof(Status) && Status == SequenceEntityStatus.CREATED
+                    && NINA.Sequencer.Utility.ItemUtility.GetRootContainer(Parent)?.Status != SequenceEntityStatus.RUNNING) {
+                InFlight = false;
+            }
+        }
+
         public override async Task Execute(ISequenceContainer context, IProgress<ApplicationStatus> progress, CancellationToken token) {
             InFlight = true;
             try {
