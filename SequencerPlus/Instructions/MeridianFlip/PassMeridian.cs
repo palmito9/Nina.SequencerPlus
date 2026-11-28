@@ -140,21 +140,41 @@ namespace NINA.Plugin.SequencerPlus {
 
             Logger.Info("Meridian Flip - Stopping tracking to pass meridian; time remaining = " + remainingTime);
             Waiting = true;
-            telescopeMediator.SetTrackingEnabled(false);
-            do {
-                progress.Report(new ApplicationStatus() { Status = remainingTime.ToString(@"hh\:mm\:ss") });
+            bool trackingStopped = false;
+            bool passed = false;
+            try {
+                telescopeMediator.SetTrackingEnabled(false);
+                trackingStopped = true;
+                do {
+                    progress.Report(new ApplicationStatus() { Status = remainingTime.ToString(@"hh\:mm\:ss") });
 
-                var delta = await CoreUtil.Delay(1000, token);
+                    var delta = await CoreUtil.Delay(1000, token);
 
-                remainingTime -= delta;
-                if (MinutesAfterMeridian > 0) {
-                    FlipStatus = $"Flip expected at {TimeString(remainingTime)}, {MinutesAfterMeridian} minutes after transit";
+                    remainingTime -= delta;
+                    if (MinutesAfterMeridian > 0) {
+                        FlipStatus = $"Flip expected at {TimeString(remainingTime)}, {MinutesAfterMeridian} minutes after transit";
+                    }
+                    else {
+                        FlipStatus = $"Flip expected at {TimeString(remainingTime)}";
+                    }
+                    RaisePropertyChanged("FlipStatus");
+                } while (remainingTime.TotalSeconds >= 1);
+                passed = true;
+            } finally {
+                if (!passed) {
+                    Waiting = false;
+                    FlipStatus = "Waiting...";
+                    RaisePropertyChanged("FlipStatus");
+                    if (trackingStopped) {
+                        Logger.Info("Meridian Flip - Waiting to pass meridian ended early; resuming tracking");
+                        try {
+                            telescopeMediator.SetTrackingEnabled(true);
+                        } catch (Exception ex) {
+                            Logger.Error("Meridian Flip - Could not resume tracking: " + ex);
+                        }
+                    }
                 }
-                else {
-                    FlipStatus = $"Flip expected at {TimeString(remainingTime)}";
-                }
-                RaisePropertyChanged("FlipStatus");
-            } while (remainingTime.TotalSeconds >= 1);
+            }
             progress.Report(new ApplicationStatus() { Status = Loc.Instance["LblResumeTracking"] });
 
             Waiting = false;
