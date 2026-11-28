@@ -86,12 +86,17 @@ namespace NINA.Plugin.SequencerPlus {
             // that value overrides the safety-monitor reading.
             double safeValue = Double.NaN;
             NINA.Sequencer.Logic.UserSymbol sym = NINA.Sequencer.Logic.UserSymbol.FindSymbol("SAFE", item.Parent);
-            if (sym != null && sym.Expr != null) {
+            // As in v3, a SAFE Variable overrides the monitor only once it has executed, and only with a valid
+            // value: an unexecuted Variable, an evaluation error or NaN leaves the monitor reading in charge.
+            if (sym != null && sym.Expr != null
+                    && !(sym is NINA.Sequencer.SequenceItem.Expressions.Variable variable && !variable.Executed)) {
                 sym.Expr.Evaluate(true);
                 safeValue = sym.Expr.Value;
-                PluginGlobals.LogOnce("SAFE is defined with value: " + safeValue);
-                SPLogger.Debug("SAFE is defined with value: " + safeValue);
-                return (safeValue != 0);
+                if (sym.Expr.Error == null && !double.IsNaN(safeValue)) {
+                    PluginGlobals.LogOnce("SAFE is defined with value: " + safeValue);
+                    SPLogger.Debug("SAFE is defined with value: " + safeValue);
+                    return (safeValue != 0);
+                }
             }
             // Otherwise, it's the safety monitor value
             return safe;
