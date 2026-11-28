@@ -117,8 +117,20 @@ namespace NINA.Plugin.SequencerPlus {
             CopyMetaData(copyMe);
             TemplateName = copyMe.TemplateName;
             Arguments = new ObservableCollection<ExpressionArg>(
-                copyMe.Arguments.Select(a => new ExpressionArg(a.Label, this)));
+                copyMe.Arguments.Select(a => CloneArgument(a)));
             Result = copyMe.Result;
+        }
+
+        // The clone keeps each argument's expression (definition, type and default), so it passes
+        // the same values as the original.
+        private ExpressionArg CloneArgument(ExpressionArg source) {
+            var arg = new ExpressionArg(source.Label, this);
+            if (source.Expression != null) {
+                arg.Expression = new NinaExpression(source.Expression, (ISequenceEntity)(object)this) {
+                    SymbolBroker = SequencerPlusPlugin.SymbolBroker
+                };
+            }
+            return arg;
         }
 
         private void AddArgument() {
