@@ -541,8 +541,9 @@ namespace NINA.Plugin.SequencerPlus {
                     // The v4 generator emits `Predicate` as [JsonProperty] partial Double.
                     // Deserializing null or a string into Double throws JsonSerializationException.
                     // Capture the v3 value into `iPredicate` for Stage 8 then drop the key.
+                    // A v4 `Predicate` is only the cached value of PredicateExpression: drop it uncaptured.
                     if (jObject.ContainsKey("Predicate")) {
-                        if (!jObject.ContainsKey("iPredicate"))
+                        if (v3Predicate && !jObject.ContainsKey("iPredicate"))
                             jObject.Add("iPredicate", jObject["Predicate"]);
                         jObject.Remove("Predicate");
                     }
