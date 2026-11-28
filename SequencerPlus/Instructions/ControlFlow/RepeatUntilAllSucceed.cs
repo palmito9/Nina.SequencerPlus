@@ -79,6 +79,8 @@ namespace NINA.Plugin.SequencerPlus {
         public async override Task Execute(IProgress<ApplicationStatus> progress, CancellationToken token) {
             int attempts = 1;
             while (true) {
+                // With Wait <= 0 nothing else between passes looks at the token: Stop must end the retries here.
+                token.ThrowIfCancellationRequested();
                 bool failed = false;
                 ISequenceItem failedItem = null;
                 foreach (ISequenceItem item in Instructions.Items) {
@@ -104,6 +106,9 @@ namespace NINA.Plugin.SequencerPlus {
                         } else {
                             Logger.Info(item.Name + ": ok");
                         }
+                    } catch (OperationCanceledException) when (token.IsCancellationRequested) {
+                        // A stopped sequence is not a failed pass: do not reset and retry.
+                        throw;
                     } catch (Exception ex) {
                         Logger.Warning("Exception running instruction in RUOS: " + ex);
                         failedItem = item;
