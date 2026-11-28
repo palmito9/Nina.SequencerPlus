@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.ComponentModel.Composition;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -287,9 +288,18 @@ namespace NINA.Plugin.SequencerPlus {
                 }
             }
             foreach (var kv in desired) {
-                SymbolProvider.AddOrUpdateSymbol(kv.Key, kv.Value);
+                SymbolProvider.AddOrUpdateSymbol(kv.Key, SymbolValue(kv.Value));
                 registeredProfileGlobalSymbols.Add(kv.Key);
             }
+        }
+
+        // A value that reads as a finite number in the invariant culture is published as a number, so arithmetic and
+        // comparisons in expressions work; anything else is published as text.
+        internal static object SymbolValue(string value) {
+            if (double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double number) && !double.IsNaN(number) && !double.IsInfinity(number)) {
+                return number;
+            }
+            return value ?? string.Empty;
         }
 
         public bool ProfileGlobalVariableExists(string name) {
@@ -302,7 +312,7 @@ namespace NINA.Plugin.SequencerPlus {
             var pv = ProfileGlobalVariables.FirstOrDefault(c => c.IsValid && string.Equals(c.Name, name, StringComparison.Ordinal));
             if (pv != null) {
                 pv.Value = value;
-                SymbolProvider.AddOrUpdateSymbol(name, value);
+                SymbolProvider.AddOrUpdateSymbol(name, SymbolValue(value));
                 SaveProfileGlobalVariables();
             }
         }
