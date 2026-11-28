@@ -300,8 +300,54 @@ namespace NINA.Plugin.SequencerPlus {
                 }
                 case "NINA.Plugin.SequencerPlus.IfThenElse, NINA.Plugin.SequencerPlus":
                     return RewriteIfThenElse(json);
+
+                // ─── Functions ────────────────────────────────────────────
+                case "NINA.Plugin.SequencerPlus.Call, NINA.Plugin.SequencerPlus":
+                    return RewriteV3Call(json);
+                case "NINA.Plugin.SequencerPlus.Return, NINA.Plugin.SequencerPlus": {
+                    json["$type"] = "NINA.Plugin.SequencerPlus.ReturnFunction, NINA.Plugin.SequencerPlus";
+                    string returned = V3ExprDefinition(json["RExpr"]);
+                    if (!string.IsNullOrEmpty(returned)) json["ReturnValueDefinition"] = UpdateSymbols(returned);
+                    json.Remove("RExpr");
+                    json.Remove("RelativePositionExpr");
+                    return json;
+                }
             }
             return null;
+        }
+
+        // ──────────────────────────────────────────────────────────────────
+        // v3 Call (Arg1Expr..Arg6Expr, ResultExpr, TemplateName) → v4 Call Function.  v3 passed each non-empty
+        // argument to the template as a variable named Arg1..Arg6, and Return set the variable that ResultExpr
+        // names; Call Function passes labelled arguments and returns into Result.
+        // ──────────────────────────────────────────────────────────────────
+        public static JObject RewriteV3Call(JObject json) {
+            json["$type"] = "NINA.Plugin.SequencerPlus.CallFunction, NINA.Plugin.SequencerPlus";
+            var arguments = new JArray();
+            for (int n = 1; n <= 6; n++) {
+                string definition = V3ExprDefinition(json["Arg" + n + "Expr"]);
+                if (!string.IsNullOrEmpty(definition)) {
+                    arguments.Add(new JObject {
+                        ["$type"]      = "NINA.Plugin.SequencerPlus.ExpressionArg, NINA.Plugin.SequencerPlus",
+                        ["Expression"] = NinaExpressionJson(definition),
+                        ["Label"]      = "Arg" + n
+                    });
+                }
+                json.Remove("Arg" + n + "Expr");
+            }
+            json["Arguments"] = new JObject {
+                ["$type"]   = "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Plugin.SequencerPlus.ExpressionArg, NINA.Plugin.SequencerPlus]], System.ObjectModel",
+                ["$values"] = arguments
+            };
+            json["Result"] = V3ExprDefinition(json["ResultExpr"]) ?? string.Empty;
+            json.Remove("ResultExpr");
+            // v3's IfCommand containers: the empty Condition and the Instructions that held the running template.
+            json.Remove("Condition");
+            json.Remove("Instructions");
+            if (json["Strategy"] == null) {
+                json["Strategy"] = new JObject { ["$type"] = "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer" };
+            }
+            return json;
         }
 
         // ──────────────────────────────────────────────────────────────────
