@@ -97,16 +97,16 @@ namespace NINA.Plugin.SequencerPlus {
                 //await TriggerRunner.Run(progress, token);
             } finally {
                 InFlight = false;
-                MirrorParentStatus(safetyMediator.GetInfo().IsSafe);
+                MirrorParentStatus(safetyMediator.GetInfo()?.IsSafe == true);
             }
         }
 
         public override bool ShouldTrigger(ISequenceItem previousItem, ISequenceItem nextItem) {
             if (InFlight) return false;
             SafetyMonitorInfo info = safetyMediator.GetInfo();
-            MirrorParentStatus(info.IsSafe);
+            MirrorParentStatus(info?.IsSafe == true);
             if (TriggerRunner.Triggers.FirstOrDefault()?.Status == SequenceEntityStatus.DISABLED) return false;
-            if (!info.IsSafe) return false;
+            if (info?.IsSafe != true) return false;
             if (TriggerRunner.Triggers.FirstOrDefault() == null) return false;
             return TriggerRunner.Triggers.FirstOrDefault().ShouldTrigger(previousItem, nextItem);
         }
@@ -114,21 +114,21 @@ namespace NINA.Plugin.SequencerPlus {
         public override bool ShouldTriggerAfter(ISequenceItem previousItem, ISequenceItem nextItem) {
             if (InFlight) return false;
             SafetyMonitorInfo info = safetyMediator.GetInfo();
-            MirrorParentStatus(info.IsSafe);
+            MirrorParentStatus(info?.IsSafe == true);
             if (TriggerRunner.Triggers.FirstOrDefault()?.Status == SequenceEntityStatus.DISABLED) return false;
-            if (!info.IsSafe) return false;
+            if (info?.IsSafe != true) return false;
             if (TriggerRunner.Triggers.FirstOrDefault() == null) return false;
             return TriggerRunner.Triggers.FirstOrDefault().ShouldTriggerAfter(previousItem, nextItem);
         }
 
         public override void SequenceBlockInitialize() {
-            MirrorParentStatus(safetyMediator.GetInfo().IsSafe);
+            MirrorParentStatus(safetyMediator.GetInfo()?.IsSafe == true);
             if (!InFlight && TriggerRunner.Triggers.FirstOrDefault() != null)
                 TriggerRunner.Triggers.FirstOrDefault().SequenceBlockInitialize();
         }
 
         public override void SequenceBlockStarted() {
-            MirrorParentStatus(safetyMediator.GetInfo().IsSafe);
+            MirrorParentStatus(safetyMediator.GetInfo()?.IsSafe == true);
             TriggerRunner.Triggers.FirstOrDefault()?.SequenceBlockStarted();
         }
 
@@ -182,7 +182,7 @@ namespace NINA.Plugin.SequencerPlus {
             }
 
             SafetyMonitorInfo info = safetyMediator.GetInfo();
-            if (!info.Connected) {
+            if (info?.Connected != true) {
                 i.Add("Safety monitor not connected");
             }
 

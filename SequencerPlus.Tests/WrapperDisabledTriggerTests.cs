@@ -12,7 +12,7 @@ using NUnit.Framework;
 namespace NINA.Plugin.SequencerPlus.Tests {
 
     // A trigger disabled inside DIY Trigger, Conditional Trigger or Safe Trigger must not make the wrapper fire,
-    // the way NINA skips a disabled trigger.
+    // the way NINA skips a disabled trigger; Safe Trigger treats missing safety information as unsafe.
     [TestFixture]
     public class WrapperDisabledTriggerTests {
 
@@ -78,6 +78,27 @@ namespace NINA.Plugin.SequencerPlus.Tests {
 
             sut.ShouldTrigger(null, null).Should().BeFalse();
             sut.ShouldTriggerAfter(null, null).Should().BeFalse();
+        }
+
+        [Test]
+        public void Safe_NoSafetyInformation_DoesNotFireAndDoesNotThrow() {
+            var (sut, _) = Wrap(Safe(null));
+
+            sut.ShouldTrigger(null, null).Should().BeFalse();
+            sut.ShouldTriggerAfter(null, null).Should().BeFalse();
+        }
+
+        [Test]
+        public async Task Safe_NoSafetyInformation_LifecycleExecuteAndValidateDoNotThrow() {
+            var (sut, _) = Wrap(Safe(null));
+
+            FluentActions.Invoking(() => sut.SequenceBlockInitialize()).Should().NotThrow();
+            FluentActions.Invoking(() => sut.SequenceBlockStarted()).Should().NotThrow();
+            await FluentActions.Awaiting(() => sut.Execute(new SequentialContainer(), new Progress<ApplicationStatus>(), CancellationToken.None))
+                .Should().NotThrowAsync();
+            sut.TriggerRunner.Status.Should().Be(SequenceEntityStatus.CREATED);
+            sut.Validate().Should().BeFalse();
+            sut.Issues.Should().Contain("Safety monitor not connected");
         }
     }
 }
