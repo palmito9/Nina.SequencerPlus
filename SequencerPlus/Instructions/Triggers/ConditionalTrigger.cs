@@ -93,7 +93,10 @@ namespace NINA.Plugin.SequencerPlus {
 
         private bool SkipTrigger() {
             PredicateExpression.Evaluate();
-            return string.Equals(PredicateExpression.ValueString, "0", StringComparison.OrdinalIgnoreCase)
+            // [IsExpression(Default = 0)] makes ValueString render an evaluated 0 as the default "{0}",
+            // so the value is tested; an empty predicate still never skips.
+            return !string.IsNullOrWhiteSpace(PredicateExpression.Definition)
+                    && PredicateExpression.Value == 0
                     && PredicateExpression.Error == null;
         }
 
