@@ -218,7 +218,34 @@ namespace NINA.Plugin.SequencerPlus {
 
         private void ReloadAndSyncProfileGlobalVariables() {
             LoadProfileGlobalVariables();
+            ImportV3GlobalConstants();
             SyncProfileGlobalVariablesToSymbols();
+        }
+
+        // Once per profile: v3's Global Constants become Profile Global Variables of this profile.
+        private void ImportV3GlobalConstants() {
+            try {
+                if (PluginSettings.GetValueBoolean(V3GlobalConstantsMigration.MarkerKey, false)) return;
+                var settings = Settings.Default;
+                var (imported, skipped) = V3GlobalConstantsMigration.Import(
+                    key => settings[key],
+                    (key, defaultValue) => PluginSettings.GetValueString(key, defaultValue),
+                    ProfileGlobalVariables);
+                foreach (var pv in imported) {
+                    pv.PropertyChanged += ProfileGlobalVariable_PropertyChanged;
+                    ProfileGlobalVariables.Add(pv);
+                }
+                if (imported.Count > 0) {
+                    SaveProfileGlobalVariables();
+                    Logger.Info($"Sequencer+: imported {imported.Count} v3 Global Constant(s) into profile '{CurrentProfileName}': {string.Join(", ", imported.Select(v => v.Name))}");
+                }
+                foreach (string name in skipped) {
+                    Logger.Warning($"Sequencer+: v3 Global Constant '{name}' was not imported into profile '{CurrentProfileName}': not a valid variable name, or already defined");
+                }
+                PluginSettings.SetValueBoolean(V3GlobalConstantsMigration.MarkerKey, true);
+            } catch (Exception ex) {
+                Logger.Error("Sequencer+: importing the v3 Global Constants failed", ex);
+            }
         }
 
         private void AddProfileGlobalVariable(object obj) {
