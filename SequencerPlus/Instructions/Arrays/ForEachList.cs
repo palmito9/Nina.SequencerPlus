@@ -137,6 +137,65 @@ namespace NINA.Plugin.SequencerPlus {
             lp.CompletedIterations = 0;
         }
 
+        // The loop variables are assigned before the first iteration and then whenever the LoopCondition
+        // counts a finished iteration, i.e. before the next iteration starts.
+        public override async Task Execute(IProgress<ApplicationStatus> progress, CancellationToken token) {
+            LoopCondition loop = Conditions.Count > 0 ? Conditions[0] as LoopCondition : null;
+            bool assign = ValidateArguments() == null;
+            if (assign && loop != null) loop.PropertyChanged += LoopIterationChanged;
+            try {
+                if (assign) AssignLoopVariables(loop?.CompletedIterations ?? 0);
+                await base.Execute(progress, token);
+            } finally {
+                if (assign && loop != null) loop.PropertyChanged -= LoopIterationChanged;
+            }
+        }
+
+        private void LoopIterationChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e) {
+            if (e.PropertyName == nameof(LoopCondition.CompletedIterations) && sender is LoopCondition loop) {
+                AssignLoopVariables(loop.CompletedIterations);
+            }
+        }
+
+        private void AssignLoopVariables(int iteration) {
+            if (ETokens == null || VTokens == null || iteration < 0 || iteration >= ETokens.Length) return;
+            string[] values = ETokens[iteration].Split(",", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            for (int i = 0; i < VTokens.Length && i < values.Length; i++) {
+                try {
+                    AssignLoopVariable(VTokens[i], values[i]);
+                } catch (Exception ex) {
+                    Logger.Error($"{Name}: could not assign {VTokens[i]} = {values[i]}: {ex.Message}");
+                }
+            }
+        }
+
+        // Like NINA's Set Variable: the group's expression is evaluated and its value assigned to the
+        // Variable of that name in scope; without one, a Variable is created in this instruction's scope.
+        private void AssignLoopVariable(string name, string definition) {
+            var expr = new NINA.Sequencer.Logic.Expression(definition, this) {
+                SymbolBroker = SymbolBroker ?? SequencerPlusPlugin.SymbolBroker
+            };
+            expr.Evaluate();
+            string value = definition;
+            if (expr.Error == null && expr.StringValue != null) {
+                value = "'" + expr.StringValue + "'";
+            } else if (expr.Error == null && !double.IsNaN(expr.Value)) {
+                value = expr.Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            }
+            NINA.Sequencer.Logic.UserSymbol sym = NINA.Sequencer.Logic.UserSymbol.FindSymbol(name, this);
+            if (sym is NINA.Sequencer.SequenceItem.Expressions.Variable existing) {
+                if (expr.StringValue != null) existing.Expr.Error = null;
+                existing.Expr.Definition = value;
+                NINA.Sequencer.Logic.UserSymbol.SymbolDirty(existing);
+            } else if (sym == null) {
+                _ = new NINA.Sequencer.SequenceItem.Expressions.Variable(name, value, this);
+            } else {
+                Logger.Warning($"{Name}: {name} is not a Variable and is not assigned");
+                return;
+            }
+            Logger.Info($"{Name}: {name} = {value}");
+        }
+
         public override string ToString() {
             return $"Category: {Category}, Item: {nameof(ForEachList)}, Variable: {Variable}, List Expression: {ListExpression}";
         }

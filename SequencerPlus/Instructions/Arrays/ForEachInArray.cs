@@ -96,7 +96,8 @@ namespace NINA.Plugin.SequencerPlus {
 
             ETokens = new string[a.Count];
             int i = 0;
-            foreach (var kvp in a) ETokens[i++] = kvp.Key + "," + kvp.Value;
+            foreach (var kvp in a) ETokens[i++] = Convert.ToString(kvp.Key, System.Globalization.CultureInfo.InvariantCulture) + ","
+                                                  + Convert.ToString(kvp.Value, System.Globalization.CultureInfo.InvariantCulture);
 
             if (Conditions.Count > 0 && Conditions[0] is LoopCondition lp) {
                 lp.Iterations = ETokens.Length;
