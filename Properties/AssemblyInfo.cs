@@ -17,7 +17,7 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyProduct("SequencerPlus")] 
 [assembly: AssemblyCopyright("Copyright © 2026 Elveteek Sàrl - Carl Björk")]
 
-[assembly: AssemblyMetadata("MinimumApplicationVersion", "3.3.0.0")]
+[assembly: AssemblyMetadata("MinimumApplicationVersion", "3.3.0.1069")]
 
 [assembly: AssemblyMetadata("License", "MPL-2.0")]
 [assembly: AssemblyMetadata("LicenseURL", "https://www.mozilla.org/en-US/MPL/2.0/")]
