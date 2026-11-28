@@ -88,7 +88,6 @@ namespace NINA.Plugin.SequencerPlus {
 
         public override async Task Execute(ISequenceContainer context, IProgress<ApplicationStatus> progress, CancellationToken token) {
             InFlight = true;
-            TriggerRunner.AttachNewParent(context);
 
             try {
                 SequenceTrigger trigger = (SequenceTrigger)TriggerRunner.Triggers.FirstOrDefault();
@@ -98,14 +97,14 @@ namespace NINA.Plugin.SequencerPlus {
                 //await TriggerRunner.Run(progress, token);
             } finally {
                 InFlight = false;
-                TriggerRunner.Parent?.Remove(TriggerRunner);
-                TriggerRunner.AttachNewParent(Parent);
+                MirrorParentStatus(safetyMediator.GetInfo().IsSafe);
             }
         }
 
         public override bool ShouldTrigger(ISequenceItem previousItem, ISequenceItem nextItem) {
             if (InFlight) return false;
             SafetyMonitorInfo info = safetyMediator.GetInfo();
+            MirrorParentStatus(info.IsSafe);
             if (!info.IsSafe) return false;
             if (TriggerRunner.Triggers.FirstOrDefault() == null) return false;
             return TriggerRunner.Triggers.FirstOrDefault().ShouldTrigger(previousItem, nextItem);
@@ -114,9 +113,45 @@ namespace NINA.Plugin.SequencerPlus {
         public override bool ShouldTriggerAfter(ISequenceItem previousItem, ISequenceItem nextItem) {
             if (InFlight) return false;
             SafetyMonitorInfo info = safetyMediator.GetInfo();
+            MirrorParentStatus(info.IsSafe);
             if (!info.IsSafe) return false;
             if (TriggerRunner.Triggers.FirstOrDefault() == null) return false;
             return TriggerRunner.Triggers.FirstOrDefault().ShouldTriggerAfter(previousItem, nextItem);
+        }
+
+        public override void SequenceBlockInitialize() {
+            MirrorParentStatus(safetyMediator.GetInfo().IsSafe);
+            if (!InFlight && TriggerRunner.Triggers.FirstOrDefault() != null)
+                TriggerRunner.Triggers.FirstOrDefault().SequenceBlockInitialize();
+        }
+
+        public override void SequenceBlockStarted() {
+            MirrorParentStatus(safetyMediator.GetInfo().IsSafe);
+            TriggerRunner.Triggers.FirstOrDefault()?.SequenceBlockStarted();
+        }
+
+        public override void SequenceBlockFinished() {
+            TriggerRunner.Triggers.FirstOrDefault()?.SequenceBlockFinished();
+        }
+
+        public override void SequenceBlockTeardown() {
+            TriggerRunner.Triggers.FirstOrDefault()?.SequenceBlockTeardown();
+            TriggerRunner.Status = SequenceEntityStatus.CREATED;
+        }
+
+        public override void Initialize() {
+            TriggerRunner.Triggers.FirstOrDefault()?.Initialize();
+        }
+
+        public override void Teardown() {
+            TriggerRunner.Triggers.FirstOrDefault()?.Teardown();
+        }
+
+        // The wrapped trigger's parent is the runner. As in NINA's Custom Trigger it reports RUNNING while this
+        // trigger's instruction set runs, and here only while the safety monitor reports safe.
+        private void MirrorParentStatus(bool active) {
+            TriggerRunner.Status = active && Parent?.Status == SequenceEntityStatus.RUNNING
+                ? SequenceEntityStatus.RUNNING : SequenceEntityStatus.CREATED;
         }
 
         public override void AfterParentChanged() {

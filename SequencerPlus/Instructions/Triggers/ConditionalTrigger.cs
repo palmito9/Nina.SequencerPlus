@@ -1,4 +1,5 @@
 using Newtonsoft.Json;
+using NINA.Core.Enum;
 using NINA.Core.Model;
 using NINA.Sequencer.Container;
 using NINA.Sequencer.DragDrop;
@@ -77,7 +78,6 @@ namespace NINA.Plugin.SequencerPlus {
 
         public override async Task Execute(ISequenceContainer context, IProgress<ApplicationStatus> progress, CancellationToken token) {
             InFlight = true;
-            TriggerRunner.AttachNewParent(context);
 
             try {
                 if (TriggerRunner.Triggers.Count > 0) {
@@ -86,8 +86,7 @@ namespace NINA.Plugin.SequencerPlus {
                 }
             } finally {
                 InFlight = false;
-                TriggerRunner.Parent?.Remove(TriggerRunner);
-                TriggerRunner.AttachNewParent(Parent);
+                MirrorParentStatus(!SkipTrigger());
             }
         }
 
@@ -101,20 +100,56 @@ namespace NINA.Plugin.SequencerPlus {
         }
 
         public override bool ShouldTrigger(ISequenceItem previousItem, ISequenceItem nextItem) {
-            if (InFlight || SkipTrigger()) return false;
+            if (InFlight) return false;
+            bool skip = SkipTrigger();
+            MirrorParentStatus(!skip);
+            if (skip) return false;
             if (TriggerRunner.Triggers.FirstOrDefault() == null) return false;
             return TriggerRunner.Triggers.FirstOrDefault().ShouldTrigger(previousItem, nextItem);
         }
 
         public override bool ShouldTriggerAfter(ISequenceItem previousItem, ISequenceItem nextItem) {
-            if (InFlight || SkipTrigger()) return false;
+            if (InFlight) return false;
+            bool skip = SkipTrigger();
+            MirrorParentStatus(!skip);
+            if (skip) return false;
             if (TriggerRunner.Triggers.FirstOrDefault() == null) return false;
             return TriggerRunner.Triggers.FirstOrDefault().ShouldTriggerAfter(previousItem, nextItem);
         }
 
         public override void SequenceBlockInitialize() {
+            MirrorParentStatus(!SkipTrigger());
             if (!InFlight && TriggerRunner.Triggers.FirstOrDefault() != null)
                 TriggerRunner.Triggers.FirstOrDefault().SequenceBlockInitialize();
+        }
+
+        public override void SequenceBlockStarted() {
+            MirrorParentStatus(!SkipTrigger());
+            TriggerRunner.Triggers.FirstOrDefault()?.SequenceBlockStarted();
+        }
+
+        public override void SequenceBlockFinished() {
+            TriggerRunner.Triggers.FirstOrDefault()?.SequenceBlockFinished();
+        }
+
+        public override void SequenceBlockTeardown() {
+            TriggerRunner.Triggers.FirstOrDefault()?.SequenceBlockTeardown();
+            TriggerRunner.Status = SequenceEntityStatus.CREATED;
+        }
+
+        public override void Initialize() {
+            TriggerRunner.Triggers.FirstOrDefault()?.Initialize();
+        }
+
+        public override void Teardown() {
+            TriggerRunner.Triggers.FirstOrDefault()?.Teardown();
+        }
+
+        // The wrapped trigger's parent is the runner. As in NINA's Custom Trigger it reports RUNNING while this
+        // trigger's instruction set runs, and here only while the expression lets the wrapped trigger act.
+        private void MirrorParentStatus(bool active) {
+            TriggerRunner.Status = active && Parent?.Status == SequenceEntityStatus.RUNNING
+                ? SequenceEntityStatus.RUNNING : SequenceEntityStatus.CREATED;
         }
 
         public override void AfterParentChanged() {
