@@ -1075,12 +1075,9 @@ namespace NINA.Plugin.SequencerPlus {
                         }
                         break;
                     }
-                    case "SafeTrigger":
-                        if (trigger != null)
-                            ((ISequenceEntity)trigger).Name = ((ISequenceEntity)trigger).Name + " *USE CONDITIONAL TRIGGER WITH IsSafe";
-                        break;
-
                     // Types that survive as-is — no structural migration needed
+                    // (SafeTrigger reacts at once, which a Conditional Trigger with IsSafe does not: no replacement hint.)
+                    case "SafeTrigger":
                     case "DefineFunction":
                     case "ReturnFunction":
                     case "WhenUnsafe":

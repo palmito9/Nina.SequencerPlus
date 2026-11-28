@@ -122,11 +122,12 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         }
 
         // ──────────────────────────────────────────────────────────
-        // SafeTrigger — name gets the rename-suggestion suffix
+        // SafeTrigger — survives as-is: it reacts at once, which a Conditional Trigger
+        // with IsSafe does not, so its name gets no replacement hint
         // ──────────────────────────────────────────────────────────
 
         [Test]
-        public void Stage8_SafeTrigger_AppendsUseConditionalTriggerHint() {
+        public void Stage8_SafeTrigger_KeepsItsName() {
             var safetyMock = new Mock<ISafetyMonitorMediator>();
             safetyMock.Setup(m => m.GetInfo()).Returns(new NINA.Equipment.Equipment.MySafetyMonitor.SafetyMonitorInfo());
 
@@ -135,7 +136,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
 
             Create().Upgrade(ctx, SequenceUpgradeStage.AfterPopulate, trigger);
 
-            ((ISequenceEntity)trigger).Name.Should().EndWith("*USE CONDITIONAL TRIGGER WITH IsSafe");
+            ((ISequenceEntity)trigger).Name.Should().Be("MySafeTrigger");
         }
 
         // ──────────────────────────────────────────────────────────
