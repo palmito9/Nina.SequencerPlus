@@ -362,4 +362,67 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             s.Relaxed.TriggerRunner.Conditions.Should().BeEmpty();
         }
     }
+
+    [TestFixture]
+    public class EditorHistoryWatchedInstructionTests {
+
+        private sealed record WatchSetup(SequenceRootContainer Root, IfCommand Command, HistoryItem Watched, HistoryItem Body);
+
+        private static WatchSetup Build(Type type) {
+            var root = new SequenceRootContainer();
+            var outer = new SequentialContainer();
+            root.Add(outer);
+            var command = (IfCommand)Activator.CreateInstance(type)!;
+            outer.Add(command);
+            var watched = new HistoryItem("Watched");
+            command.Condition.Add(watched);
+            var body = new HistoryItem("Body");
+            command.Add(body);
+            return new WatchSetup(root, command, watched, body);
+        }
+
+        [TestCase(typeof(IfFailed))]
+        [TestCase(typeof(IfTimeout))]
+        public void TheEditHistoryReachesTheWatchedInstruction(Type type) {
+            var s = Build(type);
+
+            var lists = EditorHistory.Lists(s.Root);
+
+            lists.Should().Contain(l => ReferenceEquals(l.Owner, s.Command) && l.Name == nameof(IfCommand.Condition));
+            lists.Should().Contain(l => ReferenceEquals(l.Owner, s.Command.Condition) && l.Name == "Items");
+        }
+
+        // SPT-20 "C1 If Fails Condition": delete the instruction to check, then undo.
+        [TestCase(typeof(IfFailed))]
+        [TestCase(typeof(IfTimeout))]
+        public void WatchedInstructionDeleted_UndoRestoresIt(Type type) {
+            var s = Build(type);
+
+            var edit = EditorHistory.Record(s.Root, () => s.Watched.Detach());
+            s.Command.Condition.Items.Should().BeEmpty();
+
+            EditorHistory.Undo(edit);
+            s.Command.Condition.Items.Should().Equal(s.Watched);
+            s.Watched.Parent.Should().BeSameAs(s.Command.Condition);
+
+            EditorHistory.Redo(edit!);
+            s.Command.Condition.Items.Should().BeEmpty();
+        }
+
+        // The instructions were already visible through IfCommand's own Items; this guards that.
+        [TestCase(typeof(IfFailed))]
+        [TestCase(typeof(IfTimeout))]
+        public void BodyItemDeleted_UndoRestoresIt(Type type) {
+            var s = Build(type);
+
+            var edit = EditorHistory.Record(s.Root, () => s.Body.Detach());
+            s.Command.Items.Should().BeEmpty();
+
+            EditorHistory.Undo(edit);
+            s.Command.Items.Should().Equal(s.Body);
+
+            EditorHistory.Redo(edit!);
+            s.Command.Items.Should().BeEmpty();
+        }
+    }
 }

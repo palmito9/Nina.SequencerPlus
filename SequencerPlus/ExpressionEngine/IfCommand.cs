@@ -3,6 +3,7 @@ using NINA.Core.Utility;
 using NINA.Sequencer.Conditions;
 using NINA.Sequencer.Container;
 using NINA.Sequencer.Container.ExecutionStrategy;
+using NINA.Sequencer.Editing;
 using NINA.Sequencer.SequenceItem;
 using NINA.Sequencer.Trigger;
 using NINA.Sequencer.Validations;
@@ -13,7 +14,7 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace NINA.Plugin.SequencerPlus {
-    public abstract class IfCommand : SequenceItem, ISequenceContainer, IValidatable {
+    public abstract class IfCommand : SequenceItem, ISequenceContainer, IValidatable, ISequenceEditorChildProvider {
 
         [JsonProperty]
         public IfContainer Condition { get; protected set; }
@@ -32,6 +33,12 @@ namespace NINA.Plugin.SequencerPlus {
         }
 
         public IList<ISequenceItem> Items => ((ISequenceContainer)Instructions).Items;
+
+        // NINA's edit history (1058+) reaches the instructions through Items; the watched instruction
+        // ("instruction to check") sits in Condition, outside them, so it is declared here.
+        public IEnumerable<ISequenceEditorChildList> GetEditorChildLists() {
+            yield return new FixedEditorChildList(nameof(Condition), () => Condition);
+        }
 
         public bool IsExpanded { get => ((ISequenceContainer)Instructions).IsExpanded; set => ((ISequenceContainer)Instructions).IsExpanded = value; }
         public int Iterations { get => ((ISequenceContainer)Instructions).Iterations; set => ((ISequenceContainer)Instructions).Iterations = value; }
