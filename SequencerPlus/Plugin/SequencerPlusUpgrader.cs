@@ -862,9 +862,11 @@ namespace NINA.Plugin.SequencerPlus {
                         break;
                     }
                     case "InterruptTrigger": {
-                        object runnerVal = ((object)trigger).GetType().GetProperty("Runner").GetValue(trigger, null);
+                        // InterruptTrigger serializes only Runner (v3 and v4); without an Instructions
+                        // property there is nothing to restructure, as for DIYTrigger above.
+                        object runnerVal = ((object)trigger).GetType().GetProperty("Runner")?.GetValue(trigger, null);
                         ISequenceContainer runner = runnerVal as ISequenceContainer;
-                        object instrVal = ((object)trigger).GetType().GetProperty("Instructions").GetValue(trigger, null);
+                        object instrVal = ((object)trigger).GetType().GetProperty("Instructions")?.GetValue(trigger, null);
                         ISequenceContainer instructions = instrVal as ISequenceContainer;
                         if (runner != null && instructions != null && runner.Items.Count > 0) {
                             instructions.Items.Clear();
