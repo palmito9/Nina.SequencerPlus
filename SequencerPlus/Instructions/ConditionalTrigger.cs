@@ -136,12 +136,14 @@ namespace NINA.Plugin.SequencerPlus {
         }
 
         public override bool ShouldTrigger(ISequenceItem previousItem, ISequenceItem nextItem) {
+            if (TriggerRunner.Triggers.FirstOrDefault()?.Status == NINA.Core.Enum.SequenceEntityStatus.DISABLED) return false;
             if (InFlight || SkipTrigger()) return false;
             if (TriggerRunner.Triggers.FirstOrDefault() == null) return false;
             return TriggerRunner.Triggers.FirstOrDefault().ShouldTrigger(previousItem, nextItem);
         }
 
         public override bool ShouldTriggerAfter(ISequenceItem previousItem, ISequenceItem nextItem) {
+            if (TriggerRunner.Triggers.FirstOrDefault()?.Status == NINA.Core.Enum.SequenceEntityStatus.DISABLED) return false;
             if (InFlight || SkipTrigger()) return false;
             if (TriggerRunner.Triggers.FirstOrDefault() == null) return false;
             return TriggerRunner.Triggers.FirstOrDefault().ShouldTriggerAfter(previousItem, nextItem);

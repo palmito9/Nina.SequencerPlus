@@ -115,17 +115,19 @@ namespace NINA.Plugin.SequencerPlus {
         }
 
         public override bool ShouldTrigger(ISequenceItem previousItem, ISequenceItem nextItem) {
+            if (TriggerRunner.Triggers.FirstOrDefault()?.Status == SequenceEntityStatus.DISABLED) return false;
             if (InFlight) return false;
             SafetyMonitorInfo info = safetyMediator.GetInfo();
-            if (!info.IsSafe) return false;
+            if (info?.IsSafe != true) return false;
             if (TriggerRunner.Triggers.FirstOrDefault() == null) return false;
             return TriggerRunner.Triggers.FirstOrDefault().ShouldTrigger(previousItem, nextItem);
         }
 
         public override bool ShouldTriggerAfter(ISequenceItem previousItem, ISequenceItem nextItem) {
+            if (TriggerRunner.Triggers.FirstOrDefault()?.Status == SequenceEntityStatus.DISABLED) return false;
             if (InFlight) return false;
             SafetyMonitorInfo info = safetyMediator.GetInfo();
-            if (!info.IsSafe) return false;
+            if (info?.IsSafe != true) return false;
             if (TriggerRunner.Triggers.FirstOrDefault() == null) return false;
             return TriggerRunner.Triggers.FirstOrDefault().ShouldTriggerAfter(previousItem, nextItem);
         }
