@@ -124,5 +124,56 @@ namespace NINA.Plugin.SequencerPlus.Tests {
 
             sut.ShouldTrigger(null, null).Should().BeFalse("a reset between loop iterations must not re-arm a one-shot trigger");
         }
+
+        private static (DIYTrigger diy, DIYTriggerForwardingTests.CountingInstruction instruction) WrapInDiy(ISequenceTrigger trigger) {
+            var root = new SequenceRootContainer();
+            var scope = new SequentialContainer();
+            scope.AttachNewParent(root);
+            scope.Status = SequenceEntityStatus.RUNNING;
+            var instruction = new DIYTriggerForwardingTests.CountingInstruction();
+            var diy = new DIYTrigger();
+            diy.TriggerRunner.Triggers.Add(trigger);
+            trigger.AttachNewParent(diy.TriggerRunner);
+            diy.TriggerRunner.Add(instruction);
+            diy.AttachNewParent(scope);
+            return (diy, instruction);
+        }
+
+        private static async Task RunWithin(DIYTrigger diy, TimeSpan limit) {
+            var run = Task.Run(() => diy.Run(diy.Parent, null, CancellationToken.None));
+            (await Task.WhenAny(run, Task.Delay(limit))).Should().BeSameAs(run, "the wrapped trigger's own instructions must not run inside DIY");
+            await run;
+        }
+
+        [Test]
+        public async Task DIY_FiringOnAWrappedInterruptTrigger_SpendsItWithoutRunningItsInstructions() {
+            var sut = new InterruptTrigger();
+            var own = new DIYTriggerForwardingTests.CountingInstruction();
+            sut.Runner.Add(own);
+            var (diy, instruction) = WrapInDiy(sut);
+
+            diy.ShouldTrigger(null, instruction).Should().BeTrue();
+            await RunWithin(diy, TimeSpan.FromSeconds(10));
+
+            instruction.Runs.Should().Be(1);
+            own.Runs.Should().Be(0, "only the DIY instructions run when DIY fires");
+            sut.InFlight.Should().BeTrue();
+            diy.ShouldTrigger(null, instruction).Should().BeFalse("a spent one-shot trigger must not fire the DIY Trigger again");
+        }
+
+        [Test]
+        public async Task DIY_FiringOnAWrappedAutofocusTrigger_SpendsItWithoutItsAutofocus() {
+            var sut = CreateAutofocusTrigger();
+            var (diy, instruction) = WrapInDiy(sut);
+
+            diy.ShouldTrigger(null, instruction).Should().BeTrue();
+            await RunWithin(diy, TimeSpan.FromSeconds(10));
+
+            instruction.Runs.Should().Be(1);
+            sut.InFlight.Should().BeTrue();
+            sut.TriggerRunner.Items.Should().NotBeEmpty();
+            sut.TriggerRunner.Items.Should().OnlyContain(i => i.Status == SequenceEntityStatus.CREATED, "the trigger's own Run Autofocus must not run");
+            diy.ShouldTrigger(null, instruction).Should().BeFalse("a spent one-shot trigger must not fire the DIY Trigger again");
+        }
     }
 }

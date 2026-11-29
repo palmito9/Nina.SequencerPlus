@@ -90,6 +90,7 @@ namespace NINA.Plugin.SequencerPlus {
         /// <returns></returns>
         public override async Task Execute(ISequenceContainer context, IProgress<ApplicationStatus> progress, CancellationToken token) {
             InFlight = true;
+            SpendOneShotTrigger(TriggerRunner.Triggers.FirstOrDefault());
             // The instructions run in the firing instruction set's context, as before. The runner does not report
             // RUNNING while it moves, so the wrapped trigger does not re-initialise (Center After Drift, Trigger On Unsafe).
             TriggerRunner.Status = SequenceEntityStatus.CREATED;
@@ -166,9 +167,9 @@ namespace NINA.Plugin.SequencerPlus {
 
         // Runs the instructions without resetting or cleaning up the wrapped trigger: it shares the runner's instruction
         // list but holds no trigger, so NINA does not initialize, start, finish or tear down the wrapped trigger as part
-        // of this run. Between the instructions the runner's trigger is still checked, as before: that is how a one-shot
-        // wrapped trigger (S+ Autofocus or Interrupt Trigger) spends itself. Attaching it notifies nobody, as with NINA's
-        // own trigger-runner context container.
+        // of this run. Between the instructions the runner's trigger is still checked, as before; a wrapped S+ Autofocus or
+        // Interrupt Trigger is already spent then (SpendOneShotTrigger), so it does not fire there. Attaching it notifies
+        // nobody, as with NINA's own trigger-runner context container.
         private sealed class InstructionRun : SequentialContainer, ITriggerable {
             private readonly SequentialContainer runner;
 
@@ -186,6 +187,14 @@ namespace NINA.Plugin.SequencerPlus {
 
             Task ITriggerable.RunTriggersAfter(ISequenceItem previousItem, ISequenceItem nextItem, IProgress<ApplicationStatus> progress, CancellationToken token) =>
                 runner.RunTriggersAfter(previousItem, nextItem, progress, token);
+        }
+
+        private static void SpendOneShotTrigger(ISequenceTrigger trigger) {
+            if (trigger is AutofocusTrigger autofocusTrigger) {
+                autofocusTrigger.InFlight = true;
+            } else if (trigger is InterruptTrigger interruptTrigger) {
+                interruptTrigger.InFlight = true;
+            }
         }
 
         public override void AfterParentChanged() {
