@@ -121,6 +121,7 @@ namespace NINA.Plugin.SequencerPlus {
                 "Formats a numeric value using standard .NET format strings",
                 "format(3.14159, 'F2') returns '3.14'",
                 FormatImpl, 2, 2, false));
+            RegisterV3Functions(SymbolProvider);
 
             Conversion = new ConversionViewModel(profileService);
 
@@ -407,6 +408,78 @@ namespace NINA.Plugin.SequencerPlus {
             } catch (Exception ex) {
                 return "ERROR: " + ex.Message;
             }
+        }
+
+        internal static void RegisterV3Functions(ISymbolProvider provider) {
+            provider.RegisterFunction(new SymbolFunction(
+                "CtoF", SymbolProviderName,
+                "Converts a temperature from Celsius to Fahrenheit",
+                "CtoF(20)",
+                CtoFImpl, 1, 1, false));
+            provider.RegisterFunction(new SymbolFunction(
+                "MStoMPH", SymbolProviderName,
+                "Converts a speed from metres per second to miles per hour",
+                "MStoMPH(10)",
+                MStoMPHImpl, 1, 1, false));
+            provider.RegisterFunction(new SymbolFunction(
+                "KPHtoMPH", SymbolProviderName,
+                "Converts a speed from kilometres per hour to miles per hour",
+                "KPHtoMPH(30)",
+                KPHtoMPHImpl, 1, 1, false));
+            provider.RegisterFunction(new SymbolFunction(
+                "altitude", SymbolProviderName,
+                "Returns the current altitude in degrees of an object at RA (hours) and Dec (degrees), seen from the site in NINA's settings",
+                "altitude(5.59, -5.39)",
+                AltitudeImpl, 2, 2, true));
+            provider.RegisterFunction(new SymbolFunction(
+                "length", SymbolProviderName,
+                "Returns the length of an Array, or -1 if the Array does not exist",
+                "length('MyArray')",
+                ArrayLengthImpl, 1, 1, false));
+            provider.RegisterFunction(new SymbolFunction(
+                "sumOfValues", SymbolProviderName,
+                "Returns the sum of the values in an Array, or -1 if the Array does not exist",
+                "sumOfValues('MyArray')",
+                ArraySumImpl, 1, 1, false));
+            provider.RegisterFunction(new SymbolFunction(
+                "averageOfValues", SymbolProviderName,
+                "Returns the average of the values in an Array, or -1 if the Array does not exist",
+                "averageOfValues('MyArray')",
+                ArrayAverageImpl, 1, 1, false));
+            provider.RegisterFunction(new SymbolFunction(
+                "dateTime", SymbolProviderName,
+                "Returns 0, as in Sequencer+ 3",
+                "dateTime()",
+                DateTimeImpl, 0, int.MaxValue, false));
+        }
+
+        internal static Func<DateTime, double, double> LocalSiderealTime =
+            (date, longitude) => NINA.Astrometry.AstroUtil.GetLocalSiderealTime(date, longitude);
+
+        private static double NumberArgument(ISymbolFunctionArguments args, int index) {
+            return Convert.ToDouble(args.Evaluate(index), CultureInfo.InvariantCulture);
+        }
+
+        private static object CtoFImpl(ISymbolFunctionArguments args) {
+            return 32 + (NumberArgument(args, 0) * 9 / 5);
+        }
+
+        private static object MStoMPHImpl(ISymbolFunctionArguments args) {
+            return NumberArgument(args, 0) * 2.237;
+        }
+
+        private static object KPHtoMPHImpl(ISymbolFunctionArguments args) {
+            return NumberArgument(args, 0) * .621;
+        }
+
+        private static object AltitudeImpl(ISymbolFunctionArguments args) {
+            double siderealTime = LocalSiderealTime(DateTime.Now, GetLongitude());
+            double hourAngle = NINA.Astrometry.AstroUtil.GetHourAngle(siderealTime, NumberArgument(args, 0));
+            return NINA.Astrometry.AstroUtil.GetAltitude(NINA.Astrometry.AstroUtil.HoursToDegrees(hourAngle), GetLatitude(), NumberArgument(args, 1));
+        }
+
+        private static object DateTimeImpl(ISymbolFunctionArguments args) {
+            return 0;
         }
 
         // ── Properties ────────────────────────────────────────────────────────
