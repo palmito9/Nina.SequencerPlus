@@ -86,9 +86,6 @@ namespace NINA.Plugin.SequencerPlus {
                 case "NINA.Plugin.SequencerPlus.TemplateContainer, NINA.Plugin.SequencerPlus":
                     json["$type"] = "NINA.Plugin.SequencerPlus.IfContainer, NINA.Plugin.SequencerPlus";
                     return json;
-                case "NINA.Plugin.SequencerPlus.WaitUntilSafe, NINA.Plugin.SequencerPlus":
-                    json["$type"] = "NINA.Sequencer.SequenceItem.SafetyMonitor.WaitUntilSafe, NINA.Sequencer";
-                    return json;
 
                 // ─── Variable family (SetVariable / SetConstant / SetGlobalVariable)
                 // → NINA.Sequencer.SequenceItem.Expressions.Variable / GlobalVariable

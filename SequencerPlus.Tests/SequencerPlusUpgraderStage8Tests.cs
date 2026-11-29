@@ -193,6 +193,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         [TestCase("CallFunction")]
         [TestCase("LogThis")]
         [TestCase("ExternalScript")]
+        [TestCase("WaitUntilSafe")]
         [TestCase("Break")]
         [TestCase("WaitIndefinitely")]
         [TestCase("EndInstructionSet")]
@@ -206,6 +207,8 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             object item = className switch {
                 "CallFunction"   => new CallFunction(new Mock<ISequenceMediator>().Object),
                 "DefineFunction" => new DefineFunction(new Mock<ISequenceMediator>().Object),
+                "WaitUntilSafe"  => new WaitUntilSafe(new Mock<ISafetyMonitorMediator>().Object, new Mock<ISequenceMediator>().Object,
+                                        new Mock<NINA.Profile.Interfaces.IProfileService>().Object),
                 _                => Activator.CreateInstance(t)!
             };
             string originalName = ((ISequenceEntity)item).Name ?? className;

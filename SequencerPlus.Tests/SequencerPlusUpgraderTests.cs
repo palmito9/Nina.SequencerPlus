@@ -112,13 +112,13 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         }
 
         [Test]
-        public void Stage1_WaitUntilSafe_RedirectsToNinaNative() {
+        public void Stage1_WaitUntilSafe_KeepsItsSequencerPlusType() {
             var ctx = BuildContext("NINA.Plugin.SequencerPlus.WaitUntilSafe, NINA.Plugin.SequencerPlus");
 
             Create().Upgrade(ctx, SequenceUpgradeStage.BeforeCreate, current: null!);
 
             ctx.Json["$type"]!.ToString().Should().Be(
-                "NINA.Sequencer.SequenceItem.SafetyMonitor.WaitUntilSafe, NINA.Sequencer");
+                "NINA.Plugin.SequencerPlus.WaitUntilSafe, NINA.Plugin.SequencerPlus");
         }
 
         [Test]
