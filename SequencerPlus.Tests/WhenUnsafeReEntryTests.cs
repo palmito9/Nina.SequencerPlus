@@ -113,11 +113,11 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         }
 
         [Test]
-        public void CheckSafe_ReturnsFalse_WhenDisconnected() {
-            // Disconnected → not safe (connected==false short-circuits)
-            SetSafety(connected: false, isSafe: true);
+        public void CheckSafe_ReturnsTrue_WhenDisconnectedAndSafeUndefined() {
+            // Disconnected and SAFE undefined → safe (documentation 6.3)
+            SetSafety(connected: false, isSafe: false);
             var wbu = Create();
-            WhenUnsafe.CheckSafe(wbu, _safetyMock.Object).Should().BeFalse();
+            WhenUnsafe.CheckSafe(wbu, _safetyMock.Object).Should().BeTrue();
         }
 
         [Test]
@@ -173,9 +173,9 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         }
 
         [Test]
-        public void Check_ReturnsFalse_WhenDisconnected() {
-            SetSafety(false, true);
-            Create().Check().Should().BeFalse();
+        public void Check_ReturnsTrue_WhenDisconnectedAndSafeUndefined() {
+            SetSafety(false, false);
+            Create().Check().Should().BeTrue();
         }
     }
 

@@ -117,5 +117,42 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             WhenUnsafe.CheckSafe(wbu, _safetyMock.Object).Should().BeFalse(
                 "a SAFE value that cannot be evaluated must not override an unsafe monitor");
         }
+
+        [Test]
+        public void NoMonitorAndNoSafe_IsSafe() {
+            SetMonitor(connected: false, isSafe: false);
+            var wbu = CreateInScope(out _);
+
+            WhenUnsafe.CheckSafe(wbu, _safetyMock.Object).Should().BeTrue();
+        }
+
+        [Test]
+        public void NoMonitor_UnexecutedSafeVariable_IsSafe() {
+            SetMonitor(connected: false, isSafe: false);
+            var wbu = CreateInScope(out var scope);
+            var safe = new Variable("SAFE", "0", scope);
+            safe.ResetProgress();
+
+            WhenUnsafe.CheckSafe(wbu, _safetyMock.Object).Should().BeTrue(
+                "an instruction set must be able to define SAFE before When Becomes Unsafe fires");
+        }
+
+        [Test]
+        public void NoMonitor_ExecutedSafeZero_IsUnsafe() {
+            SetMonitor(connected: false, isSafe: false);
+            var wbu = CreateInScope(out var scope);
+            _ = new Variable("SAFE", "0", scope);
+
+            WhenUnsafe.CheckSafe(wbu, _safetyMock.Object).Should().BeFalse();
+        }
+
+        [Test]
+        public void NoMonitor_ExecutedSafeOne_IsSafe() {
+            SetMonitor(connected: false, isSafe: false);
+            var wbu = CreateInScope(out var scope);
+            _ = new Variable("SAFE", "1", scope);
+
+            WhenUnsafe.CheckSafe(wbu, _safetyMock.Object).Should().BeTrue();
+        }
     }
 }
