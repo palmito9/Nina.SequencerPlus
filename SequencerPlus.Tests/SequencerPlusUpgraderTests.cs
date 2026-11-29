@@ -311,8 +311,8 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             // default Create(objectType, jObject) handle construction via
             // Factory.GetItem<T>().  This is true for ALL original $type strings:
             // Stage 2 only pre-constructs for the rewritten NINA-native $type
-            // when Factory is available.  ExternalScript is now redirected in
-            // Stage 1 to NINA's ExternalScript; Stage 2 still returns null for it.
+            // when Factory is available.  ExternalScript keeps its S+ type in
+            // Stage 1; Stage 2 still returns null for it.
             const string typeName = "NINA.Plugin.SequencerPlus.ExternalScript, NINA.Plugin.SequencerPlus";
             var json = new JObject { ["$type"] = typeName };
             // Factory is static; ensure it's null for this test

@@ -1,0 +1,162 @@
+using FluentAssertions;
+using NINA.Core.Model;
+using NINA.Sequencer.Container;
+using NINA.Sequencer.Logic;
+using NINA.Sequencer.SequenceItem;
+using NINA.Sequencer.SequenceItem.Expressions;
+using NUnit.Framework;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace NINA.Plugin.SequencerPlus.Tests {
+
+    [TestFixture]
+    public class ExternalScriptTests {
+
+        private readonly Dictionary<string, string?> userVariables = new Dictionary<string, string?>();
+        private readonly List<int> published = new List<int>();
+        private readonly List<(FieldInfo field, object? value)> replaced = new List<(FieldInfo field, object? value)>();
+        private readonly List<string?> processArguments = new List<string?>();
+        private string scriptFile = string.Empty;
+        private int exitCode;
+        private string? ninaesrcSetByScript;
+
+        private void Replace(Type type, string name, object value) {
+            var field = type.GetField(name, BindingFlags.Static | BindingFlags.NonPublic);
+            field.Should().NotBeNull($"{type.Name}.{name} is the seam this fixture replaces");
+            replaced.Add((field!, field!.GetValue(null)));
+            field.SetValue(null, value);
+        }
+
+        [SetUp]
+        public void SetUp() {
+            UserSymbol.SymbolCache.Clear();
+            UserSymbol.ClearUserSymbols();
+            scriptFile = Path.Combine(Path.GetTempPath(), "sp-external-script-" + Guid.NewGuid().ToString("N") + ".bat");
+            File.WriteAllText(scriptFile, "exit /b 0");
+            Replace(typeof(ExternalCommandExecutor), "ReadUserVariable",
+                (Func<string, string?>)(name => userVariables.TryGetValue(name, out var value) ? value : null));
+            Replace(typeof(ExternalCommandExecutor), "WriteUserVariable",
+                (Action<string, string>)((name, value) => userVariables[name] = value));
+            Replace(typeof(ExternalCommandExecutor), "RunProcessOverride",
+                (Func<string, string, CancellationToken, Task<int>>)((executable, args, token) => {
+                    processArguments.Add(args);
+                    if (ninaesrcSetByScript != null) userVariables["NINAESRC"] = ninaesrcSetByScript;
+                    return Task.FromResult(exitCode);
+                }));
+            Replace(typeof(ExternalScript), "PublishExitCode", (Action<int>)(code => published.Add(code)));
+        }
+
+        [TearDown]
+        public void TearDown() {
+            for (int i = replaced.Count - 1; i >= 0; i--) {
+                replaced[i].field.SetValue(null, replaced[i].value);
+            }
+            replaced.Clear();
+            userVariables.Clear();
+            published.Clear();
+            processArguments.Clear();
+            exitCode = 0;
+            ninaesrcSetByScript = null;
+            if (File.Exists(scriptFile)) File.Delete(scriptFile);
+            UserSymbol.SymbolCache.Clear();
+            UserSymbol.ClearUserSymbols();
+        }
+
+        private string Quoted => "\"" + scriptFile + "\"";
+
+        private static async Task ExecutedVariable(string name, string definition, ISequenceContainer scope) {
+            var variable = new Variable(name, definition, scope);
+            variable.OriginalDefinition = definition;
+            await variable.Execute(null!, CancellationToken.None);
+        }
+
+        [Test]
+        public async Task NonZeroExitCode_IsStoredAndDoesNotFail() {
+            exitCode = 3;
+            var sut = new ExternalScript { Script = Quoted };
+
+            await sut.Execute(null!, CancellationToken.None);
+
+            published.Should().Equal(3);
+            userVariables["NINAESRC"].Should().Be(int.MinValue.ToString(), "NINAESRC is reset before the script runs");
+        }
+
+        [Test]
+        public async Task Ninaesrc_OverridesTheExitCode() {
+            exitCode = 0;
+            ninaesrcSetByScript = "-42";
+            var sut = new ExternalScript { Script = Quoted };
+
+            await sut.Execute(null!, CancellationToken.None);
+
+            published.Should().Equal(-42);
+        }
+
+        [Test]
+        public async Task NonNumericNinaesrc_FailsTheInstruction() {
+            ninaesrcSetByScript = "not a number";
+            var sut = new ExternalScript { Script = Quoted };
+
+            await FluentActions.Awaiting(() => sut.Execute(null!, CancellationToken.None))
+                .Should().ThrowAsync<SequenceEntityFailedException>();
+            published.Should().BeEmpty();
+        }
+
+        [Test]
+        public async Task MissingCommand_FailsTheInstructionAndIsAnIssue() {
+            var sut = new ExternalScript { Script = "\"" + scriptFile + ".missing.bat\"" };
+
+            sut.Validate().Should().BeFalse();
+            sut.Issues.Should().ContainSingle();
+            await FluentActions.Awaiting(() => sut.Execute(null!, CancellationToken.None))
+                .Should().ThrowAsync<SequenceEntityFailedException>();
+            published.Should().BeEmpty();
+            processArguments.Should().BeEmpty("a missing command never runs");
+        }
+
+        [Test]
+        public async Task Placeholders_AreReplacedByTheirValues_InBothForms() {
+            var root = new SequenceRootContainer();
+            await ExecutedVariable("hfr", "2.5", root);
+            await ExecutedVariable("target", "'M31'", root);
+            var sut = new ExternalScript();
+            root.Add(sut);
+            sut.Script = Quoted + " \"HFR: {hfr} on {target}\" {hfr} {hfr * 2}";
+
+            sut.ProcessedScript.Should().Be(Quoted + " \"HFR: 2.5 on M31\" 2.5 5");
+            sut.ProcessedScriptError.Should().BeNull();
+
+            await sut.Execute(null!, CancellationToken.None);
+
+            processArguments.Should().Equal("\"HFR: 2.5 on M31\" 2.5 5");
+        }
+
+        [Test]
+        public void PlaceholderError_TurnsTheScriptIntoAnError() {
+            var root = new SequenceRootContainer();
+            var sut = new ExternalScript();
+            root.Add(sut);
+            sut.Script = Quoted + " {notDefinedAnywhere}";
+
+            sut.ProcessedScript.Should().Be("Error");
+            sut.ProcessedScriptError.Should().NotBeNull();
+            sut.Validate().Should().BeFalse();
+            sut.Issues.Should().Contain(sut.ProcessedScriptError!);
+        }
+
+        [Test]
+        public void Clone_KeepsTheScript() {
+            var sut = new ExternalScript { Script = Quoted + " 1 2" };
+
+            var clone = (ExternalScript)sut.Clone();
+
+            clone.Script.Should().Be(sut.Script);
+            clone.Should().NotBeSameAs(sut);
+        }
+    }
+}

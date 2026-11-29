@@ -101,7 +101,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             // Build a v3 plugin item whose type name doesn't match any
             // switch case — LogThis is in the "survives as-is" list,
             // but Break is too.  Use a type that hits the default branch.
-            // ExternalScript, RelaxedLoop, and IfConstant are now redirected in Stage 1
+            // RelaxedLoop and IfConstant are now redirected in Stage 1
             // (BeforeCreate) → they never reach Stage 8.  We need a v3 type name NOT in
             // any list.  Use the literal name of a class not in any case.
             //
@@ -192,6 +192,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         [TestCase("DefineFunction")]
         [TestCase("CallFunction")]
         [TestCase("LogThis")]
+        [TestCase("ExternalScript")]
         [TestCase("Break")]
         [TestCase("WaitIndefinitely")]
         [TestCase("EndInstructionSet")]

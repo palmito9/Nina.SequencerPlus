@@ -680,6 +680,19 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             result.Should().BeNull();
         }
 
+        [Test]
+        public void Stage1_ExternalScript_KeepsItsType_AndUpgradesItsPlaceholders() {
+            const string type = "NINA.Plugin.SequencerPlus.ExternalScript, NINA.Plugin.SequencerPlus";
+            var v3Json = new JObject {
+                ["$type"]  = type,
+                ["Script"] = "\"C:\\scripts\\log.bat\" {SensorTemp} \"code {EXITCODE}\""
+            };
+            JObject result = SequencerPlusUpgrader.Stage1TypeRedirect(type, v3Json);
+            result.Should().NotBeNull();
+            result["$type"]!.ToString().Should().Be(type, "External Script + is an S+ instruction again");
+            result["Script"]!.ToString().Should().Be("\"C:\\scripts\\log.bat\" {Camera_Temperature} \"code {LastExternalScriptExitCode}\"");
+        }
+
         // ──────────────────────────────────────────────────────────
         // ReshapeV3Expr helper coverage — handles the corner cases
         // (missing key, string-typed Expr, object-typed Expr).

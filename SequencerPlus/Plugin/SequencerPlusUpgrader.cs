@@ -244,10 +244,8 @@ namespace NINA.Plugin.SequencerPlus {
                     json["$type"] = "NINA.Plugin.SequencerPlus.LoopTrigger, NINA.Plugin.SequencerPlus";
                     return json;
                 case "NINA.Plugin.SequencerPlus.ExternalScript, NINA.Plugin.SequencerPlus": {
-                    // Plugin "External Script +" → NINA native ExternalScript.
-                    // Both carry [JsonProperty] Script (string); upgrade symbol names
-                    // in any {expression} placeholders before handing off to NINA.
-                    json["$type"] = "NINA.Sequencer.SequenceItem.Utility.ExternalScript, NINA.Sequencer";
+                    // Plugin "External Script +" stays an S+ External Script +; upgrade
+                    // symbol names in any {expression} placeholders of its Script.
                     JToken scriptTok = json["Script"];
                     if (scriptTok != null && scriptTok.Type == JTokenType.String) {
                         string scriptVal = scriptTok.ToString();
@@ -888,7 +886,7 @@ namespace NINA.Plugin.SequencerPlus {
                     //   SlewDomeAzimuth, WaitForTimeSpan, LoopWhile, WaitUntil, SmartExposure,
                     //   TrainedDarkFlatExposure, TrainedFlatExposure, TakeManyExposures, TakeExposure,
                     //   SetConstant, SetGlobalVariable, SetVariable, ResetVariable, ResetVariableToDate,
-                    //   Log, ExternalScript, RelaxedLoop, IfConstant
+                    //   Log, RelaxedLoop, IfConstant
                     // are gone — Stage 1 (BeforeCreate) now rewrites those v3 JSON shapes to
                     // NINA-native v4 shape and NINA's standard Create + Populate produces the
                     // v4 instance directly.  The namespace early-out at the top of this method
@@ -1094,6 +1092,7 @@ namespace NINA.Plugin.SequencerPlus {
                     case "SequentialContainer":
                     case "PassMeridian":
                     case "CallFunction":
+                    case "ExternalScript":
                     case "WaitUntilSafe":
                     case "TemplateContainer":
                     case "EndInstructionSet":
