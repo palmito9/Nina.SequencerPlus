@@ -43,17 +43,18 @@ namespace NINA.Plugin.SequencerPlus {
             }
         }
 
-        [OnSerializing]
-        public void OnSerializing(StreamingContext context) {
-            Conditions.Clear();
+        // The LoopCondition is the loop's own counter, built from the list: the file gets an empty list in its
+        // place, and saving leaves the live condition in the loop.
+        [JsonIgnore]
+        public new IList<ISequenceCondition> Conditions {
+            get => base.Conditions;
+            protected set => base.Conditions = value;
         }
 
-        [OnSerialized]
-        public void OnSerialized(StreamingContext context) {
-            OnDeserialized(context);
-            if (Conditions.Count == 0) {
-                Add(new LoopCondition());
-            }
+        [JsonProperty(nameof(Conditions))]
+        private IList<ISequenceCondition> SavedConditions {
+            get => new ObservableCollection<ISequenceCondition>();
+            set { }
         }
 
         [OnDeserialized]

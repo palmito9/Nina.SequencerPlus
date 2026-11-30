@@ -31,7 +31,6 @@ namespace NINA.Plugin.SequencerPlus {
         protected static ISequenceNavigationVM sequenceNavigationVM;
         protected static TemplateController ninaTemplateController;
 
-        private System.Collections.Generic.IList<ISequenceItem> savedItems;
         private string iTemplateName;
         private TemplatedSequenceContainer selectedTemplate;
         private bool recursionLogged;
@@ -108,16 +107,18 @@ namespace NINA.Plugin.SequencerPlus {
             }
         }
 
-        [OnSerializing]
-        public void OnSerializing(StreamingContext context) {
-            savedItems = new ObservableCollection<ISequenceItem>(Items.Select(i => (ISequenceItem)((ICloneable)i).Clone()));
-            Items.Clear();
+        // The content is built from the template: the file gets an empty list in its place, and saving
+        // leaves the live content attached.
+        [JsonIgnore]
+        public new System.Collections.Generic.IList<ISequenceItem> Items {
+            get => base.Items;
+            protected set => base.Items = value;
         }
 
-        [OnSerialized]
-        public void OnSerialized(StreamingContext context) {
-            Items = (ObservableCollection<ISequenceItem>)savedItems;
-            RaisePropertyChanged(nameof(Items));
+        [JsonProperty(nameof(Items))]
+        private System.Collections.Generic.IList<ISequenceItem> SavedItems {
+            get => new ObservableCollection<ISequenceItem>();
+            set { }
         }
 
         protected void CopyFromBase(TemplateReferencingContainer copyMe) {

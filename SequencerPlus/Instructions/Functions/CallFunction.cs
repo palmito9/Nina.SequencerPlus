@@ -41,7 +41,6 @@ namespace NINA.Plugin.SequencerPlus {
         internal static TemplateController NinaTemplateController { get; private set; }
 
         private TemplatedSequenceContainer selectedTemplate;
-        private System.Collections.Generic.IList<ISequenceItem> savedItems;
         private readonly List<Variable> argumentVariables = new List<Variable>();
         private readonly Dictionary<string, NINA.Sequencer.Logic.UserSymbol> boundReferences = new Dictionary<string, NINA.Sequencer.Logic.UserSymbol>(StringComparer.Ordinal);
 
@@ -188,16 +187,18 @@ namespace NINA.Plugin.SequencerPlus {
             }
         }
 
-        [OnSerializing]
-        public void OnSerializing(StreamingContext context) {
-            savedItems = new ObservableCollection<ISequenceItem>(Items.Select(i => (ISequenceItem)((ICloneable)i).Clone()));
-            Items.Clear();
+        // The body is a copy of the function made for a run: the file gets an empty list in its place, and
+        // saving leaves the live body in place.
+        [JsonIgnore]
+        public new System.Collections.Generic.IList<ISequenceItem> Items {
+            get => base.Items;
+            protected set => base.Items = value;
         }
 
-        [OnSerialized]
-        public void OnSerialized(StreamingContext context) {
-            Items = (ObservableCollection<ISequenceItem>)savedItems;
-            RaisePropertyChanged(nameof(Items));
+        [JsonProperty(nameof(Items))]
+        private System.Collections.Generic.IList<ISequenceItem> SavedItems {
+            get => new ObservableCollection<ISequenceItem>();
+            set { }
         }
 
         public override object Clone() => new CallFunction(this);
