@@ -169,22 +169,30 @@ namespace NINA.Plugin.SequencerPlus {
             }
         }
 
+        // For Each in Array's items are the Array's elements and indices, not expressions written in a list.
+        protected virtual bool ItemsAreValues => false;
+
         // Like NINA's Set Variable: the group's expression is evaluated and its value assigned to the
         // Variable of that name in scope; without one, a Variable is created in this instruction's scope.
+        // An Array element or index that is not a valid expression is assigned as its text.
         private void AssignLoopVariable(string name, string definition) {
             var expr = new NINA.Sequencer.Logic.Expression(definition, this) {
                 SymbolBroker = SymbolBroker ?? SequencerPlusPlugin.SymbolBroker
             };
             expr.Evaluate();
             string value = definition;
+            bool asText = false;
             if (expr.Error == null && expr.StringValue != null) {
-                value = "'" + expr.StringValue + "'";
+                value = ReturnFunction.EncodeNCalcString(expr.StringValue);
             } else if (expr.Error == null && !double.IsNaN(expr.Value)) {
                 value = expr.Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            } else if (expr.Error != null && ItemsAreValues && !NINA.Sequencer.Logic.Expression.JustWarnings(expr.Error)) {
+                value = ReturnFunction.EncodeNCalcString(definition);
+                asText = true;
             }
             NINA.Sequencer.Logic.UserSymbol sym = NINA.Sequencer.Logic.UserSymbol.FindSymbol(name, this);
             if (sym is NINA.Sequencer.SequenceItem.Expressions.Variable existing) {
-                if (expr.StringValue != null) existing.Expr.Error = null;
+                if (expr.StringValue != null || asText) existing.Expr.Error = null;
                 existing.Expr.Definition = value;
                 NINA.Sequencer.Logic.UserSymbol.SymbolDirty(existing);
             } else if (sym == null) {

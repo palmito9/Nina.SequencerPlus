@@ -20,6 +20,10 @@ namespace NINA.Plugin.SequencerPlus {
 
         public static Dictionary<string, Array> Arrays { get; } = new Dictionary<string, Array>();
 
+        // An index is a number, truncated toward zero, or a string used as written (documentation §10, as v3).
+        internal static string ArrayKey(double index, string text) =>
+            double.IsNegativeInfinity(index) && text != null ? text : ((int)index).ToString();
+
         // ─────────────────────────────────────────────────────────────
         // Exit code of the last External Script + run.
         // ─────────────────────────────────────────────────────────────

@@ -80,9 +80,11 @@ namespace NINA.Plugin.SequencerPlus {
             if (!PluginGlobals.Arrays.TryGetValue(resolved, out PluginGlobals.Array arr))
                 throw new SequenceEntityFailedException("The Array named '" + resolved + "' has not been initialized");
 
-            string key = ((int)Index).ToString();
+            string key = PluginGlobals.ArrayKey(Index, IndexExpression.StringValue);
+            double number = Value;
+            object element = double.IsNegativeInfinity(number) && ValueExpression.StringValue != null ? ValueExpression.StringValue : number;
             try {
-                arr[key] = Value;
+                arr[key] = element;
             } catch (Exception ex) {
                 throw new SequenceEntityFailedException(ex.Message);
             }

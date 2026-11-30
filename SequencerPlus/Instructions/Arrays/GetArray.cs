@@ -92,9 +92,9 @@ namespace NINA.Plugin.SequencerPlus {
             if (!PluginGlobals.Arrays.TryGetValue(resolved, out PluginGlobals.Array arr))
                 throw new SequenceEntityFailedException("The Array named '" + resolved + "' has not been initialized");
 
-            string key = ((int)Index).ToString();
+            string key = PluginGlobals.ArrayKey(Index, IndexExpression.StringValue);
             if (!arr.TryGetValue(key, out object value)) {
-                Logger.Warning("There is no value at index " + (int)Index + " in Array " + resolved + "; returning -1");
+                Logger.Warning("There is no value at index " + key + " in Array " + resolved + "; returning -1");
                 value = -1;
             }
 
@@ -105,7 +105,7 @@ namespace NINA.Plugin.SequencerPlus {
             if (sym is NINA.Sequencer.SequenceItem.Expressions.Constant)
                 throw new SequenceEntityFailedException(ConstantResultIssue(ResultVariable));
             if (sym is NINA.Sequencer.SequenceItem.Expressions.Variable && sym.Expr != null) {
-                if (value is string vs) value = "'" + vs + "'";
+                if (value is string vs) value = ReturnFunction.EncodeNCalcString(vs);
                 sym.Expr.Definition = Convert.ToString(value, CultureInfo.InvariantCulture);
                 Logger.Info("Setting Variable " + sym.Identifier + " to " + sym.Expr.Definition);
             } else {

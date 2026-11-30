@@ -73,6 +73,8 @@ namespace NINA.Plugin.SequencerPlus {
             return ic;
         }
 
+        protected override bool ItemsAreValues => true;
+
         public new string ValidateArguments() {
             if (string.IsNullOrEmpty(IndexVariable)) return "There must be an index variable specified";
             if (string.IsNullOrEmpty(ValueVariable)) return "There must be a value variable specified";
