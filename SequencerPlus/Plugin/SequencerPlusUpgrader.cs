@@ -287,6 +287,8 @@ namespace NINA.Plugin.SequencerPlus {
                     json["$type"] = "NINA.Sequencer.SequenceItem.Imaging.SmartExposure, NINA.Sequencer";
                     CarryV3SmartExposureSettings(json);
                     return json;
+                case "NINA.Plugin.SequencerPlus.SmartSubframeExposure, NINA.Plugin.SequencerPlus":
+                    return RewriteV3SmartSubframeExposure(json);
                 case "NINA.Plugin.SequencerPlus.TrainedFlatExposure, NINA.Plugin.SequencerPlus":
                     json["$type"] = "NINA.Sequencer.SequenceItem.FlatDevice.TrainedFlatExposure, NINA.Sequencer";
                     CarryV3TrainedFlatSettings(json);
@@ -488,6 +490,56 @@ namespace NINA.Plugin.SequencerPlus {
                 }
             }
             CarryV3Filter(json, 0);
+        }
+
+        // ──────────────────────────────────────────────────────────────────
+        // v3 Smart Subframe Exposure + is Smart Exposure + whose Take Exposure + took the subframe set on the
+        // container: none, a centred ROI % (RExpr) or pixel dimensions (XExpr, YExpr, WExpr, HExpr).  Without a
+        // region it took full frames, so it becomes NINA's Smart Exposure.  With one it becomes an instruction set
+        // with the same Switch Filter, NINA's Take Subframe Exposure (which computes the region as v3 did), the
+        // loop count and the dither: NINA's Smart Exposure can only hold a Take Exposure.
+        // ──────────────────────────────────────────────────────────────────
+        public static JObject RewriteV3SmartSubframeExposure(JObject json) {
+            string option = json["ROIOption"]?.ToString();
+            bool dimensions = option == "Dimensions";
+            if (option != "ROI" && !dimensions) {
+                json["$type"] = "NINA.Sequencer.SequenceItem.Imaging.SmartExposure, NINA.Sequencer";
+                CarryV3SmartExposureSettings(json);
+                return json;
+            }
+
+            json["$type"] = "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer";
+            string iterations = V3ExprDefinition(json["IterExpr"]);
+            CarryV3SmartExposureSettings(json);
+            json.Remove("IterationsExpression");
+            if (!string.IsNullOrEmpty(iterations) && ItemAt(json, "Conditions", 0) is JObject loop
+                    && (loop["$type"]?.ToString() ?? string.Empty).StartsWith("NINA.Sequencer.Conditions.LoopCondition,", StringComparison.Ordinal)) {
+                loop["IterationsExpression"] = NinaExpressionJson(iterations);
+                loop.Remove("Iterations");
+            }
+            if (ItemAt(json, "Items", 1) is JObject exposure
+                    && exposure["$type"]?.ToString() == "NINA.Plugin.SequencerPlus.TakeExposure, NINA.Plugin.SequencerPlus") {
+                exposure["$type"] = "NINA.Sequencer.SequenceItem.Imaging.TakeSubframeExposure, NINA.Sequencer";
+                ReshapeV3Expr(exposure, "EExpr", "ExposureTimeExpression");
+                ReshapeV3Expr(exposure, "GExpr", "GainExpression");
+                ReshapeV3Expr(exposure, "OExpr", "OffsetExpression");
+                // v3 kept a percentage in ROI; NINA reads ROI as a fraction.  The region comes from the container.
+                exposure.Remove("ROI");
+                exposure["ROIOption"] = dimensions ? 1 : 0;
+                CarryV3Region(json, "RExpr", exposure, "ROIPctExpression");
+                CarryV3Region(json, "XExpr", exposure, "LeftExpression");
+                CarryV3Region(json, "YExpr", exposure, "TopExpression");
+                CarryV3Region(json, "WExpr", exposure, "WidthExpression");
+                CarryV3Region(json, "HExpr", exposure, "HeightExpression");
+            }
+            return json;
+        }
+
+        private static void CarryV3Region(JObject container, string v3Key, JObject exposure, string v4Key) {
+            string definition = V3ExprDefinition(container[v3Key]);
+            if (string.IsNullOrEmpty(definition)) return;
+            exposure[v4Key] = NinaExpressionJson(definition);
+            RemoveKeyIgnoreCase(exposure, v4Key.Substring(0, v4Key.Length - "Expression".Length));
         }
 
         public static void CarryV3TrainedFlatSettings(JObject json) {
