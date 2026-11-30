@@ -1,0 +1,4244 @@
+{
+  "generator": "SPTestHarness",
+  "suites": [
+    {
+      "id": "LG",
+      "file": "SPT-01 Logic and expressions (no equipment).json",
+      "title": "Logic and expressions",
+      "equipment": "none",
+      "runnable": true,
+      "expectDone": true,
+      "description": "If/Then/Else, If Fails, If Timed Out, Repeat Until All Succeed, End Instruction Set, Breakpoint, Wait Indefinitely, Constant/Variable Container, arrays, For Each, the S+ expression functions, NINA core variables/constants, C4, A2/A3 observations.",
+      "runNotes": "Runs unattended in about 1.5 minutes on NINA 1045 (about 2.5 minutes on 1066+ because of loop pacing). Starts no equipment. Breakpoint shows a 'Breakpoint: SPTEST LG-B01' toast and If Timed Out a 'Timed out!' toast; both close by themselves. LG-R01 runs the trivial script _tools\\sptest_exit.cmd (a console window may flash). Reload the file before re-running it.",
+      "cases": [
+        {
+          "id": "LG-C01",
+          "title": "If/Then/Else: a true predicate runs Then only",
+          "area": "canary",
+          "kind": "auto",
+          "passes": 1,
+          "canary": true,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.IfThenElse"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-C02",
+          "title": "If/Then/Else: a false predicate runs Else only",
+          "area": "canary",
+          "kind": "auto",
+          "passes": 1,
+          "canary": true,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.IfThenElse"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-C03",
+          "title": "If/Then/Else truthiness: 0 is false, 2 is true",
+          "area": "canary",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.IfThenElse"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-C04",
+          "title": "Nested If/Then/Else",
+          "area": "canary",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.IfThenElse"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-C05",
+          "title": "Then runs all its items in order, Else untouched (variable predicate)",
+          "area": "canary",
+          "kind": "auto",
+          "passes": 1,
+          "canary": true,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.IfThenElse"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-C06",
+          "title": "Else runs all its items in order, Then untouched (variable predicate)",
+          "area": "canary",
+          "kind": "auto",
+          "passes": 1,
+          "canary": true,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.IfThenElse"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-C07",
+          "title": "If/Then/Else is re-evaluated on every loop iteration",
+          "area": "canary",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.IfThenElse"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-C08",
+          "title": "An erroring predicate runs neither branch",
+          "area": "canary",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [
+            "error in PredicateExpression: Not Evaluated: lgC08late"
+          ],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.IfThenElse"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": "lgC08late is defined after the If/Then/Else, so the predicate is 'Not Evaluated' at run time (an error) but only a warning at validation.",
+          "minBuild": null
+        },
+        {
+          "id": "LG-V01",
+          "title": "Define Scoped Variable and Set Variable",
+          "area": "variables",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-V02",
+          "title": "Define Variable (global) is visible from a sibling instruction set",
+          "area": "variables",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Sequencer.SequenceItem.Expressions.GlobalVariable"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.GlobalVariable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-V03",
+          "title": "Define Constant is usable before its position",
+          "area": "variables",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Sequencer.SequenceItem.Expressions.GlobalConstant"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.GlobalConstant",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-V04",
+          "title": "String variables and string_concat",
+          "area": "variables",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-V05",
+          "title": "Set Variable to Date/Time with a fixed time (12:00:00 today)",
+          "area": "variables",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariableToDate"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariableToDate",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-V06",
+          "title": "Wait Until (NINA) waits until its predicate turns true",
+          "area": "variables",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Sequencer.SequenceItem.Utility.WaitUntil"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Conditions.TimeSpanCondition",
+            "NINA.Sequencer.Container.ParallelContainer",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan",
+            "NINA.Sequencer.SequenceItem.Utility.WaitUntil"
+          ],
+          "expect": null,
+          "notes": "Wait Until polls every 5 s, so this takes about 5 s. The 30 s bound turns a hang into a FAIL.",
+          "minBuild": null
+        },
+        {
+          "id": "LG-V07",
+          "title": "Loop While (NINA) repeats its instruction set while true",
+          "area": "variables",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Sequencer.Conditions.LoopWhile"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Conditions.LoopWhile",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-F01",
+          "title": "string_concat joins strings and numbers (under NINA's invariant culture)",
+          "area": "functions",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-F02",
+          "title": "string_concat accepts 10 arguments",
+          "area": "functions",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-F03",
+          "title": "format with an integer literal: format(5, 'D3') == '005'",
+          "area": "functions",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-F04",
+          "title": "format with a double: format(3.14159, 'F2') == '3.14'",
+          "area": "functions",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-F05",
+          "title": "format N1 under NINA's invariant culture: format(1234.5, 'N1') == '1,234.5'",
+          "area": "functions",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-F06",
+          "title": "format with an invalid format string returns an 'ERROR...' text, no exception",
+          "area": "functions",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-F07",
+          "title": "array_length/array_sum/array_average (unqualified) return -1 for a missing array",
+          "area": "functions",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": "Uses the unqualified names on purpose. With Sequencer Powerups loaded (NINA >= 1058) they are ambiguous: see README prerequisites.",
+          "minBuild": null
+        },
+        {
+          "id": "LG-Q01",
+          "title": "Qualified function name SequencerPlus_array_length works (A3, all builds)",
+          "area": "A3",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.InitializeArray",
+            "NINA.Plugin.SequencerPlus.PutArray",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-A01",
+          "title": "Initialize Array creates an empty array",
+          "area": "arrays",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.InitializeArray"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.InitializeArray",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-A02",
+          "title": "Put into Array, then array length/sum/average",
+          "area": "arrays",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.PutArray"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.InitializeArray",
+            "NINA.Plugin.SequencerPlus.PutArray",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-A03",
+          "title": "Get from Array writes into an existing variable",
+          "area": "arrays",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.GetArray"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.GetArray",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.InitializeArray",
+            "NINA.Plugin.SequencerPlus.PutArray",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-A04",
+          "title": "Get from Array with a missing index returns -1",
+          "area": "arrays",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [
+            "There is no value at index 7"
+          ],
+          "xerrRequire": [
+            "There is no value at index 7 in Array sptArrD"
+          ],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.GetArray"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.GetArray",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.InitializeArray",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-A05",
+          "title": "Put into Array overwrites; the index is truncated toward zero (positive and negative)",
+          "area": "arrays",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [
+            "There is no value at index"
+          ],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.PutArray"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.GetArray",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.InitializeArray",
+            "NINA.Plugin.SequencerPlus.PutArray",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-A06",
+          "title": "Negative indices are allowed",
+          "area": "arrays",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.PutArray"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.InitializeArray",
+            "NINA.Plugin.SequencerPlus.PutArray",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-A07",
+          "title": "Initialize Array again clears the array",
+          "area": "arrays",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.InitializeArray"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.InitializeArray",
+            "NINA.Plugin.SequencerPlus.PutArray",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-A08",
+          "title": "For Each in Array runs its body once per element",
+          "area": "foreach",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.ForEachInArray"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.ForEachInArray",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.InitializeArray",
+            "NINA.Plugin.SequencerPlus.PutArray",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-A09",
+          "title": "For Each in Array sets its index and value variables",
+          "area": "foreach",
+          "kind": "match",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [
+            "^i=0 v=7$",
+            "^i=1 v=8$"
+          ],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": {
+            "text": "S+ ForEachInArray only sets LoopCondition.Iterations; IndexVariable/ValueVariable are never created or assigned",
+            "minBuild": null,
+            "maxBuild": null,
+            "detailRegex": null
+          },
+          "focus": [
+            "NINA.Plugin.SequencerPlus.ForEachInArray"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ForEachInArray",
+            "NINA.Plugin.SequencerPlus.InitializeArray",
+            "NINA.Plugin.SequencerPlus.PutArray",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": "Checked by the log checker, not in-sequence: referencing the loop variables in an If predicate would put 'Undefined' issues in NINA's pre-run checklist. 'Error' means the variables were never set.",
+          "minBuild": null
+        },
+        {
+          "id": "LG-A10",
+          "title": "For Each (list) runs its body once per ';' group",
+          "area": "foreach",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.ForEachList"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.ForEachList",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-A11",
+          "title": "For Each (list) assigns its variables per group",
+          "area": "foreach",
+          "kind": "match",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [
+            "^a=1 b=2$",
+            "^a=3 b=4$"
+          ],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": {
+            "text": "S+ ForEachList has no Execute; its Variable names are never created or assigned",
+            "minBuild": null,
+            "maxBuild": null,
+            "detailRegex": null
+          },
+          "focus": [
+            "NINA.Plugin.SequencerPlus.ForEachList"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ForEachList",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": "Checked by the log checker (see LG-A09). 'Error' means the variables were never assigned.",
+          "minBuild": null
+        },
+        {
+          "id": "LG-P01",
+          "title": "C4: a For Each over 100 items is not slowed down by loop pacing",
+          "area": "C4",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": {
+            "text": "C4 (NINA >= 1066): SequentialStrategy pads each fast repeat to 250 ms after 10 fast iterations",
+            "minBuild": 1066,
+            "maxBuild": null,
+            "detailRegex": null
+          },
+          "focus": [
+            "NINA.Plugin.SequencerPlus.ForEachList"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.ForEachList",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": "NINA 1045: PASS in about 1 s. NINA 1066+ (SequentialStrategy pacing, a4a5e9922): about 22 s, so FAIL until S+ avoids the pacing.",
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-P02",
+          "title": "C4: a For Each in Array over 100 elements is not slowed down by loop pacing",
+          "area": "C4",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": {
+            "text": "C4 (NINA >= 1066): SequentialStrategy pads each fast repeat to 250 ms after 10 fast iterations",
+            "minBuild": 1066,
+            "maxBuild": null,
+            "detailRegex": null
+          },
+          "focus": [
+            "NINA.Plugin.SequencerPlus.ForEachInArray"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.ForEachInArray",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.InitializeArray",
+            "NINA.Plugin.SequencerPlus.PutArray",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-P03",
+          "title": "C4: a Relaxed Loop running 100 times is not slowed down by loop pacing",
+          "area": "C4",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": {
+            "text": "C4 (NINA >= 1066): SequentialStrategy pads each fast repeat to 250 ms after 10 fast iterations",
+            "minBuild": 1066,
+            "maxBuild": null,
+            "detailRegex": null
+          },
+          "focus": [
+            "NINA.Plugin.SequencerPlus.LoopTrigger"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.LoopTrigger",
+            "NINA.Sequencer.Conditions.LoopWhile",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-IF01",
+          "title": "If Fails runs its body when the watched instruction fails",
+          "area": "flow",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [
+            "Conditional Instruction Set requires an expression"
+          ],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.IfFailed"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfFailed",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.ConditionalContainer",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": "The watched instruction is a NINA Conditional Instruction Set with an empty expression, which always FAILS at run time.",
+          "minBuild": null
+        },
+        {
+          "id": "LG-IF02",
+          "title": "If Fails does not run its body when the watched instruction succeeds",
+          "area": "flow",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.IfFailed"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfFailed",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-IF03",
+          "title": "If Fails does not run its body when the watched instruction is skipped",
+          "area": "flow",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [
+            "Skipped .*Predicate: 1 == 2"
+          ],
+          "xerrRequire": [
+            "Skipped .*Predicate: 1 == 2"
+          ],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.IfFailed"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfFailed",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.ConditionalContainer",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-IT01",
+          "title": "If Timed Out runs its body when the watched instruction overruns",
+          "area": "flow",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.IfTimeout"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.IfTimeout",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+          ],
+          "expect": "Times out after 5-10 s (5 s watchdog granularity); a 'Timed out!' toast appears.",
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-IT02",
+          "title": "If Timed Out does not run its body when the watched instruction finishes in time",
+          "area": "flow",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.IfTimeout"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.IfTimeout",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-R01",
+          "title": "Repeat Until All Succeed retries until the failing instruction succeeds",
+          "area": "flow",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [
+            "External command was unable to run successfully"
+          ],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.RepeatUntilAllSucceed",
+            "NINA.Sequencer.SequenceItem.Utility.ExternalScript"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.RepeatUntilAllSucceed",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Conditions.TimeSpanCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.ExternalScript"
+          ],
+          "expect": null,
+          "notes": "The script exits 1 on passes 1-2 and 0 on pass 3. The 40 s Loop for Time Span bound turns an endless retry into a FAIL.",
+          "minBuild": null
+        },
+        {
+          "id": "LG-R01B",
+          "title": "Repeat Until All Succeed reports the right attempt count",
+          "area": "flow",
+          "kind": "log",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [
+            "RetryUntilAllSucceed finished after 3 attempts"
+          ],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": {
+            "text": "RepeatUntilAllSucceed counts each failed pass twice ('finished after 5 attempts' for 3 passes)",
+            "minBuild": null,
+            "maxBuild": null,
+            "detailRegex": "finished after 3 attempts"
+          },
+          "focus": [
+            "NINA.Plugin.SequencerPlus.RepeatUntilAllSucceed"
+          ],
+          "uses": [
+            "NINA.Sequencer.Container.SequentialContainer"
+          ],
+          "expect": null,
+          "notes": "Judged from the log line written by LG-R01's Repeat Until All Succeed.",
+          "minBuild": null
+        },
+        {
+          "id": "LG-R02",
+          "title": "Repeat Until All Succeed runs once when everything succeeds",
+          "area": "flow",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.RepeatUntilAllSucceed"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.RepeatUntilAllSucceed",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-E01",
+          "title": "End Instruction Set ends the named instruction set; its parent continues",
+          "area": "flow",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.EndInstructionSet"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.EndInstructionSet",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-E02",
+          "title": "End Instruction Set ends a loop, including remaining iterations",
+          "area": "flow",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.EndInstructionSet"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.EndInstructionSet",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-E03",
+          "title": "End Instruction Set targeting 'Else' stops the Else branch",
+          "area": "flow",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.EndInstructionSet"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.EndInstructionSet",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-E04",
+          "title": "End Instruction Set in Else targeting the If/Then/Else stops the Else branch",
+          "area": "flow",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": {
+            "text": "IfThenElse.Interrupt never reaches ElseInstructions once the Then phase was skipped",
+            "minBuild": null,
+            "maxBuild": null,
+            "detailRegex": null
+          },
+          "focus": [
+            "NINA.Plugin.SequencerPlus.EndInstructionSet"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.EndInstructionSet",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-E05",
+          "title": "End Instruction Set in Then targeting the If/Then/Else stops the Then branch (and Else stays untouched)",
+          "area": "flow",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.EndInstructionSet"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.EndInstructionSet",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-B01",
+          "title": "Breakpoint keeps waiting (a 60 s pause, not a loop break)",
+          "area": "flow",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.Break"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.Break",
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.IfTimeout",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": "If Timed Out (5 s) interrupts the Breakpoint, which would otherwise wait 60 s; toasts 'Breakpoint: SPTEST LG-B01' and 'Timed out!' appear.",
+          "minBuild": null
+        },
+        {
+          "id": "LG-W01",
+          "title": "Wait Indefinitely is ended by a Loop for Time Span on its instruction set",
+          "area": "flow",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.WaitIndefinitely"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.WaitIndefinitely",
+            "NINA.Sequencer.Conditions.TimeSpanCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-W02",
+          "title": "Wait Indefinitely is ended by End Instruction Set in a parallel branch",
+          "area": "flow",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.WaitIndefinitely",
+            "NINA.Plugin.SequencerPlus.EndInstructionSet"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.EndInstructionSet",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.WaitIndefinitely",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Conditions.TimeSpanCondition",
+            "NINA.Sequencer.Container.ParallelContainer",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-CV01",
+          "title": "Constant/Variable Container: its variables are visible to siblings",
+          "area": "containers",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.CVContainer"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.CVContainer",
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-CV02",
+          "title": "Constant/Variable Container: a sibling Set Variable updates its variable",
+          "area": "containers",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.CVContainer"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.CVContainer",
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-OB1",
+          "title": "A2: device symbols as seen now (observation)",
+          "area": "A2",
+          "kind": "obs",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [],
+          "uses": [
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": "Run with all devices DISCONNECTED. Annotation prints null as 0, so the 'len' line tells null (0), false (5) and absent (Error) apart.",
+          "minBuild": null
+        },
+        {
+          "id": "LG-OB2",
+          "title": "A2: Defined() on device symbols (observation)",
+          "area": "A2",
+          "kind": "obs",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [],
+          "uses": [
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-OB3",
+          "title": "A3: bare versus qualified names (observation)",
+          "area": "A3",
+          "kind": "obs",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [],
+          "uses": [
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "LG-OB4",
+          "title": "A2: which branch an S+ If/Then/Else takes on 'Safety_IsSafe == 0' (observation)",
+          "area": "A2",
+          "kind": "obs",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfFailed",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": "The If sits in If Fails' watched slot, which NINA's pre-run checklist does not inspect, so an Undefined symbol cannot block the start.",
+          "minBuild": null
+        }
+      ]
+    },
+    {
+      "id": "FT",
+      "file": "SPT-02 Functions and templates (no equipment).json",
+      "title": "Functions and templates",
+      "equipment": "none",
+      "runnable": true,
+      "expectDone": true,
+      "description": "Define Function / Call Function / Return, Template by Reference, the 'argument already defined' issue, nested calls, C6.",
+      "runNotes": "Needs the SPTEST_* templates in <Templates>\\SequencerPlus Tests\\. Load the sequence and wait about 10 s (template expansion) before starting; the Start area also waits 10 s. Runs unattended in about 25 s. A toast 'The Constant/Variable a is already defined' during FT-03 is the defect under test. RELOAD the file before every run: a Call Function instance that already ran fails its next run (the FT-03 defect), so a second run in the same load gives artefact FAILs (FT-RELOAD catches it).",
+      "cases": [
+        {
+          "id": "FT-K01",
+          "title": "Canary: If/Then/Else selects Then for a true and Else for a false variable predicate",
+          "area": "canary",
+          "kind": "auto",
+          "passes": 1,
+          "canary": true,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.IfThenElse"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "FT-RELOAD",
+          "title": "Reload canary: the file was freshly loaded (one-shot triggers armed)",
+          "area": "canary",
+          "kind": "auto",
+          "passes": 1,
+          "canary": true,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.InterruptTrigger"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.InterruptTrigger",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.GlobalVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "FT-01",
+          "title": "Call Function with numeric arguments returns a + b",
+          "area": "functions",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.CallFunction",
+            "NINA.Plugin.SequencerPlus.DefineFunction",
+            "NINA.Plugin.SequencerPlus.ReturnFunction"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.CallFunction",
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "FT-02",
+          "title": "Two Call Function instances in a row",
+          "area": "functions",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.CallFunction"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.CallFunction",
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "FT-03",
+          "title": "The same Call Function runs twice in a loop (arguments 'already defined')",
+          "area": "functions",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [
+            "Undefined: ",
+            "already defined",
+            "Instruction (Return|Call Function|Define Function) failed after",
+            "Failed validation: .*(ReturnFunction|CallFunction)"
+          ],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": {
+            "text": "S+ CallFunction: arguments undefined on every second run of the same instance (UserSymbol cache collision)",
+            "minBuild": null,
+            "maxBuild": null,
+            "detailRegex": null
+          },
+          "focus": [
+            "NINA.Plugin.SequencerPlus.CallFunction"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.CallFunction",
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "FT-03B",
+          "title": "The same Call Function runs three times in a loop",
+          "area": "functions",
+          "kind": "match",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [
+            "^r=5$",
+            "^r=5$",
+            "^r=5$"
+          ],
+          "expectLog": [],
+          "xerrAllow": [
+            "Undefined: ",
+            "already defined",
+            "Instruction (Return|Call Function|Define Function) failed after",
+            "Failed validation: .*(ReturnFunction|CallFunction)"
+          ],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": {
+            "text": "S+ CallFunction: arguments undefined on every second run of the same instance (UserSymbol cache collision)",
+            "minBuild": null,
+            "maxBuild": null,
+            "detailRegex": null
+          },
+          "focus": [
+            "NINA.Plugin.SequencerPlus.CallFunction"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.CallFunction",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": "Shows which executions lose their arguments (every second one, or all after the first).",
+          "minBuild": null
+        },
+        {
+          "id": "FT-04",
+          "title": "Return ends the function body early",
+          "area": "functions",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.ReturnFunction"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.CallFunction",
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "FT-05",
+          "title": "String argument in, string result out",
+          "area": "functions",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.CallFunction",
+            "NINA.Plugin.SequencerPlus.ReturnFunction"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.CallFunction",
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "FT-06",
+          "title": "A nested Call Function passes its arguments",
+          "area": "functions",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [
+            "Undefined: ",
+            "already defined",
+            "Instruction (Return|Call Function|Define Function) failed after",
+            "Failed validation: .*(ReturnFunction|CallFunction)"
+          ],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": {
+            "text": "S+ CallFunction.Clone drops argument expressions, so calls inside a function body pass '{0}'",
+            "minBuild": null,
+            "maxBuild": null,
+            "detailRegex": null
+          },
+          "focus": [
+            "NINA.Plugin.SequencerPlus.CallFunction"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.CallFunction",
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "FT-07",
+          "title": "A function body sees the caller's variables",
+          "area": "functions",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.CallFunction"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.CallFunction",
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "FT-08",
+          "title": "Result '_name' auto-creates the result variable, also for a second Call Function in the same instruction set",
+          "area": "functions",
+          "kind": "match",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [
+            "^r1=3$",
+            "^r2=4$"
+          ],
+          "expectLog": [],
+          "xerrAllow": [
+            "Undefined: ",
+            "already defined",
+            "Instruction (Return|Call Function|Define Function) failed after",
+            "Failed validation: .*(ReturnFunction|CallFunction)",
+            "Result Variable '.*' is not defined"
+          ],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": {
+            "text": "S+ CallFunction: a second Call Function with the same '_name' Result in the same instruction set cannot return its value (ReturnFunction: 'Result Variable ... is not defined'; CallFunction.Execute creates the '_name' Variable again on every execution)",
+            "minBuild": null,
+            "maxBuild": null,
+            "detailRegex": null
+          },
+          "focus": [
+            "NINA.Plugin.SequencerPlus.CallFunction",
+            "NINA.Plugin.SequencerPlus.ReturnFunction"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.CallFunction",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": "Judged by the log checker: ftAuto8 does not exist before the first call, so an If predicate on it would put an 'Undefined' issue in NINA's pre-run checklist.",
+          "minBuild": null
+        },
+        {
+          "id": "FT-T01",
+          "title": "Template by Reference runs the template, its nested reference and sees outer variables",
+          "area": "templates",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.TemplateByReference"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.TemplateByReference",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": "C6: after File > Save in NINA (without reloading) this test FAILs while the defect exists; see README.",
+          "minBuild": null
+        },
+        {
+          "id": "FT-T02",
+          "title": "Template by Reference inside a 3-iteration loop",
+          "area": "templates",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.TemplateByReference"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.TemplateByReference",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        }
+      ]
+    },
+    {
+      "id": "TR",
+      "file": "SPT-03 Triggers (no equipment).json",
+      "title": "Triggers without equipment",
+      "equipment": "none",
+      "runnable": true,
+      "expectDone": true,
+      "description": "When, Conditional Trigger, DIY Trigger, Interrupt Trigger, Autofocus Trigger (custom body), Relaxed Loop. All Whens use Interrupt=false.",
+      "runNotes": "Runs unattended in about 40 s. RELOAD the file before every run: Interrupt and Autofocus triggers fire only once per loaded instance (TR-RELOAD fails and marks the run untrusted otherwise). Each load logs one ERROR from the S+ upgrader for every Interrupt Trigger (known defect, see README).",
+      "cases": [
+        {
+          "id": "TR-K01",
+          "title": "Canary: If/Then/Else selects Then for a true and Else for a false variable predicate",
+          "area": "canary",
+          "kind": "auto",
+          "passes": 1,
+          "canary": true,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.IfThenElse"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "TR-RELOAD",
+          "title": "Reload canary: the file was freshly loaded (one-shot triggers armed)",
+          "area": "canary",
+          "kind": "auto",
+          "passes": 1,
+          "canary": true,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.InterruptTrigger"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.InterruptTrigger",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.GlobalVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "TR-W01",
+          "title": "When fires at the next boundary after its predicate turns true",
+          "area": "when",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": {
+            "text": "S+ upgrader Stage 4 deletes PredicateExpression/PredicateDefinition of When and Conditional Trigger on every load",
+            "minBuild": null,
+            "maxBuild": null,
+            "detailRegex": null
+          },
+          "focus": [
+            "NINA.Plugin.SequencerPlus.WhenSwitch"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.WhenSwitch",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "TR-W02",
+          "title": "When re-fires at every boundary while its predicate stays true",
+          "area": "when",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": {
+            "text": "S+ upgrader Stage 4 deletes PredicateExpression/PredicateDefinition of When and Conditional Trigger on every load",
+            "minBuild": null,
+            "maxBuild": null,
+            "detailRegex": null
+          },
+          "focus": [
+            "NINA.Plugin.SequencerPlus.WhenSwitch"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.WhenSwitch",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "TR-W03",
+          "title": "When with OnceOnly fires once, after its predicate turned true",
+          "area": "when",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": {
+            "text": "S+ upgrader Stage 4 deletes PredicateExpression/PredicateDefinition of When and Conditional Trigger on every load",
+            "minBuild": null,
+            "maxBuild": null,
+            "detailRegex": null
+          },
+          "focus": [
+            "NINA.Plugin.SequencerPlus.WhenSwitch"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.WhenSwitch",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "TR-W04",
+          "title": "When with a false predicate never fires (v4 predicate survives load)",
+          "area": "when",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": {
+            "text": "S+ upgrader Stage 4 deletes PredicateExpression/PredicateDefinition of When and Conditional Trigger on every load",
+            "minBuild": null,
+            "maxBuild": null,
+            "detailRegex": null
+          },
+          "focus": [
+            "NINA.Plugin.SequencerPlus.WhenSwitch"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.WhenSwitch",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "TR-CT01",
+          "title": "Conditional Trigger with a false predicate keeps its inner trigger inactive",
+          "area": "conditional",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": {
+            "text": "ConditionalTrigger.SkipTrigger never true ([IsExpression(Default=0)] renders a false predicate as '{0}'), plus S+ upgrader Stage 4 deletes PredicateExpression/PredicateDefinition of When and Conditional Trigger on every load",
+            "minBuild": null,
+            "maxBuild": null,
+            "detailRegex": null
+          },
+          "focus": [
+            "NINA.Plugin.SequencerPlus.ConditionalTrigger",
+            "NINA.Plugin.SequencerPlus.InterruptTrigger"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ConditionalTrigger",
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.InterruptTrigger",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "TR-CT02",
+          "title": "Conditional Trigger lets its inner trigger fire only once its predicate is true",
+          "area": "conditional",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": {
+            "text": "ConditionalTrigger.SkipTrigger never true ([IsExpression(Default=0)] renders a false predicate as '{0}'), plus S+ upgrader Stage 4 deletes PredicateExpression/PredicateDefinition of When and Conditional Trigger on every load",
+            "minBuild": null,
+            "maxBuild": null,
+            "detailRegex": null
+          },
+          "focus": [
+            "NINA.Plugin.SequencerPlus.ConditionalTrigger",
+            "NINA.Plugin.SequencerPlus.InterruptTrigger"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ConditionalTrigger",
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.InterruptTrigger",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "TR-D01",
+          "title": "DIY Trigger runs its body each time the underlying When turns true",
+          "area": "diy",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": {
+            "text": "S+ upgrader Stage 4 deletes PredicateExpression/PredicateDefinition of When and Conditional Trigger on every load (inner When)",
+            "minBuild": null,
+            "maxBuild": null,
+            "detailRegex": null
+          },
+          "focus": [
+            "NINA.Plugin.SequencerPlus.DIYTrigger",
+            "NINA.Plugin.SequencerPlus.WhenSwitch"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.DIYTrigger",
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.WhenSwitch",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "TR-D02",
+          "title": "DIY Trigger with a one-shot underlying trigger runs its body once",
+          "area": "diy",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.DIYTrigger",
+            "NINA.Plugin.SequencerPlus.InterruptTrigger"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.DIYTrigger",
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.InterruptTrigger",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "TR-IT01",
+          "title": "Interrupt Trigger fires once across 3 loop iterations",
+          "area": "interrupt",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.InterruptTrigger"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.InterruptTrigger",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "TR-AF01",
+          "title": "Autofocus Trigger fires exactly once per loaded instance",
+          "area": "autofocus",
+          "kind": "match",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [
+            "^fired$"
+          ],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.AutofocusTrigger"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.AutofocusTrigger",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": "The default body (Run Autofocus) is replaced by an Annotation so no focuser or camera is needed; the S+ UI does not let users edit this body, and its runner has no parent, so the body deliberately uses no variables. The log checker requires exactly one 'fired' line.",
+          "minBuild": null
+        },
+        {
+          "id": "TR-RL01",
+          "title": "Relaxed Loop with a Loop While condition repeats while true",
+          "area": "relaxed",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.LoopTrigger"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.LoopTrigger",
+            "NINA.Sequencer.Conditions.LoopWhile",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "TR-RL02",
+          "title": "Relaxed Loop with Loop for Time Span (7 s) expires",
+          "area": "relaxed",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": {
+            "text": "LoopTrigger forwards no SequenceBlock hooks, so a Time Span condition inside a Relaxed Loop never starts its clock",
+            "minBuild": null,
+            "maxBuild": null,
+            "detailRegex": null
+          },
+          "focus": [
+            "NINA.Plugin.SequencerPlus.LoopTrigger"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.LoopTrigger",
+            "NINA.Sequencer.Conditions.LoopWhile",
+            "NINA.Sequencer.Conditions.TimeSpanCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "TR-RL03",
+          "title": "Relaxed Loop lets the running instruction finish when its condition turns false (no interrupt)",
+          "area": "relaxed",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.LoopTrigger"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.LoopTrigger",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Conditions.LoopWhile",
+            "NINA.Sequencer.Conditions.TimeSpanCondition",
+            "NINA.Sequencer.Container.ParallelContainer",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+          ],
+          "expect": null,
+          "notes": "The condition turns false 2 s into a 10 s wait. A NINA Loop While would interrupt the wait (5 s watchdog); a Relaxed Loop must let it finish and then stop.",
+          "minBuild": null
+        }
+      ]
+    },
+    {
+      "id": "ES",
+      "file": "SPT-04 End Sequence (no equipment).json",
+      "title": "End Sequence",
+      "equipment": "none",
+      "runnable": true,
+      "expectDone": false,
+      "description": "End Sequence skips the rest of the Target area and the End area still runs. Kept in its own file because it ends every later test.",
+      "runNotes": "Runs in under 5 s. No DONE marker is expected (End Sequence skips it; the checker flags a DONE); the END marker comes from the End area.",
+      "cases": [
+        {
+          "id": "ES-K01",
+          "title": "Canary: If/Then/Else selects Then for a true and Else for a false variable predicate",
+          "area": "canary",
+          "kind": "auto",
+          "passes": 1,
+          "canary": true,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.IfThenElse"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "ES-01",
+          "title": "Instructions before End Sequence run (checked in the End area)",
+          "area": "end",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.EndSequence"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.EndSequence",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "ES-02",
+          "title": "Instructions after End Sequence are skipped (checked in the End area)",
+          "area": "end",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.EndSequence"
+          ],
+          "uses": [
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "ES-03",
+          "title": "The End area runs after End Sequence",
+          "area": "end",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.EndSequence"
+          ],
+          "uses": [
+            "NINA.Sequencer.Container.SequentialContainer"
+          ],
+          "expect": null,
+          "notes": "Its PASS marker is the first instruction of the End area, so a missing End area gives MISSING.",
+          "minBuild": null
+        }
+      ]
+    },
+    {
+      "id": "SF",
+      "file": "SPT-05 Safety logic via SAFE variable (no equipment).json",
+      "title": "Safety logic without a safety monitor",
+      "equipment": "none (works with or without a safety monitor)",
+      "runnable": true,
+      "expectDone": true,
+      "description": "When Becomes Unsafe and Once Safe driven by the S+ 'SAFE' user variable override.",
+      "runNotes": "Runs in about 20 s. Every When Becomes Unsafe / Once Safe sits in an instruction set bounded by a NINA Loop for Time Span (20-30 s), so a broken SAFE lookup becomes a FAIL instead of a hang; the 1 s wait at the start of each body caps a runaway loop at 1 Hz. Leave Interrupt off: with Interrupt on, When Becomes Unsafe cancels and restarts the whole sequence.",
+      "cases": [
+        {
+          "id": "SF-K01",
+          "title": "Canary: If/Then/Else selects Then for a true and Else for a false variable predicate",
+          "area": "canary",
+          "kind": "auto",
+          "passes": 1,
+          "canary": true,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.IfThenElse"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "SF-U01",
+          "title": "When Becomes Unsafe fires once when SAFE turns 0 and stops when its body sets SAFE=1",
+          "area": "safety",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.WhenUnsafe"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.WhenUnsafe",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Conditions.TimeSpanCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "SF-U02",
+          "title": "When Becomes Unsafe re-runs its body until SAFE is restored",
+          "area": "safety",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.WhenUnsafe"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.WhenUnsafe",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Conditions.TimeSpanCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "SF-O01",
+          "title": "Once Safe runs its instructions when SAFE=1",
+          "area": "safety",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": {
+            "text": "Design question: Once Safe's wait honours SAFE, but its body is gated by a real-monitor SafetyMonitorCondition, so with no monitor (or an unsafe one) the body is skipped",
+            "minBuild": null,
+            "maxBuild": null,
+            "detailRegex": null
+          },
+          "focus": [
+            "NINA.Plugin.SequencerPlus.OnceSafe"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.OnceSafe",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Conditions.SafetyMonitorCondition",
+            "NINA.Sequencer.Conditions.TimeSpanCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": "PASSes when a connected safety monitor reports safe; FAILs (body skipped) with no monitor or an unsafe one, although SAFE=1 released the wait.",
+          "minBuild": null
+        },
+        {
+          "id": "SF-O02",
+          "title": "Once Safe waits while SAFE=0 and continues once SAFE=1",
+          "area": "safety",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.OnceSafe"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.OnceSafe",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Conditions.SafetyMonitorCondition",
+            "NINA.Sequencer.Conditions.TimeSpanCondition",
+            "NINA.Sequencer.Container.ParallelContainer",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+          ],
+          "expect": null,
+          "notes": "Once Safe polls every 5 s, so this takes about 5 s.",
+          "minBuild": null
+        }
+      ]
+    },
+    {
+      "id": "DS",
+      "file": "SPT-10 Safety monitor (simulator).json",
+      "title": "Safety monitor (N.I.N.A. Simulator Safety Device)",
+      "equipment": "safety monitor",
+      "runnable": true,
+      "expectDone": true,
+      "description": "Once Safe, Safe Trigger, Wait Until Safe and the Safety_ symbols with a real (simulated) safety monitor.",
+      "runNotes": "PREREQUISITE: connect the safety monitor 'N.I.N.A. Simulator Safety Device' and tick its Safe box BEFORE starting (it starts unsafe; otherwise DS-02 and DS-03 FAIL after 30 s each). DS-06 and DS-07 are interactive: S+ Breakpoint toasts ask you to untick Safe and press Continue, and later to tick Safe again and press Continue. A toast continues by itself after 60 s, so an unattended run FAILs DS-06/DS-07 instead of hanging. RELOAD the file before every run (DS-RELOAD). About 1-3 minutes.",
+      "cases": [
+        {
+          "id": "DS-K01",
+          "title": "Canary: If/Then/Else selects Then for a true and Else for a false variable predicate",
+          "area": "canary",
+          "kind": "auto",
+          "passes": 1,
+          "canary": true,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.IfThenElse"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "DS-RELOAD",
+          "title": "Reload canary: the file was freshly loaded (one-shot triggers armed)",
+          "area": "canary",
+          "kind": "auto",
+          "passes": 1,
+          "canary": true,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.InterruptTrigger"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.InterruptTrigger",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.GlobalVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "DS-01",
+          "title": "Safety_Connected and Safety_IsSafe report a connected, safe monitor",
+          "area": "safety",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "DS-02",
+          "title": "Wait Until Safe (NINA) returns immediately when safe",
+          "area": "safety",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Sequencer.SequenceItem.SafetyMonitor.WaitUntilSafe"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Conditions.TimeSpanCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.SafetyMonitor.WaitUntilSafe",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "DS-03",
+          "title": "Once Safe runs its instructions once the monitor is safe",
+          "area": "safety",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.OnceSafe"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.OnceSafe",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Conditions.SafetyMonitorCondition",
+            "NINA.Sequencer.Conditions.TimeSpanCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "DS-04",
+          "title": "Safe Trigger lets its inner trigger fire while safe",
+          "area": "safety",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.SafeTrigger"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.InterruptTrigger",
+            "NINA.Plugin.SequencerPlus.SafeTrigger",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "DS-05",
+          "title": "When Becomes Unsafe does not fire while the monitor is safe",
+          "area": "safety",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.WhenUnsafe"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.WhenUnsafe",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Conditions.TimeSpanCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "DS-06",
+          "title": "Safe Trigger keeps its inner trigger inactive while unsafe (interactive)",
+          "area": "safety",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.SafeTrigger",
+            "NINA.Plugin.SequencerPlus.Break"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.Break",
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.InterruptTrigger",
+            "NINA.Plugin.SequencerPlus.SafeTrigger",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "DS-07",
+          "title": "When Becomes Unsafe fires while unsafe and stops once safe again (interactive)",
+          "area": "safety",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.WhenUnsafe",
+            "NINA.Plugin.SequencerPlus.Break"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.Break",
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.WhenUnsafe",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Conditions.TimeSpanCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+          ],
+          "expect": null,
+          "notes": "Runs right after DS-06, while Safe is still unticked. The 150 s Loop for Time Span bounds it if Safe is never ticked again.",
+          "minBuild": null
+        }
+      ]
+    },
+    {
+      "id": "DM",
+      "file": "SPT-11 Mount, rotator, dome (simulators).json",
+      "title": "Mount, rotator and dome (ASCOM simulators)",
+      "equipment": "telescope, rotator, dome",
+      "runnable": true,
+      "expectDone": true,
+      "description": "Slew to Alt/Az, Slew to Ra/Dec, the S+ DIY Meridian Flip Trigger (custom body, no flip), Flip Rotator, Rotate Image, Move Rotator, Slew Dome.",
+      "runNotes": "PREREQUISITE: connect ONLY the DEMO simulators (ScopeSim.Telescope, ASCOM.Simulator.Rotator, DomeSim.Dome), mount unparked. Profile settings as in DEMO: rotator range type FULL (with HALF, Flip Rotator's 190 deg target is mapped to 10 deg), dome 'follow telescope' and 'sync dome when mount slews' OFF (otherwise the dome follower moves the dome during DM-06). Never run this with real equipment: it slews the mount, rotates the rotator and the dome. The End area stops tracking. Takes about 2-3 minutes.",
+      "cases": [
+        {
+          "id": "DM-K01",
+          "title": "Canary: If/Then/Else selects Then for a true and Else for a false variable predicate",
+          "area": "canary",
+          "kind": "auto",
+          "passes": 1,
+          "canary": true,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.IfThenElse"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "DM-01",
+          "title": "Slew to Alt/Az (NINA) reaches the requested position",
+          "area": "mount",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Sequencer.SequenceItem.Telescope.SlewScopeToAltAz"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Telescope.SlewScopeToAltAz",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "DM-02",
+          "title": "Slew to Ra/Dec (NINA) to hour angle +0.5 h, Dec 0",
+          "area": "mount",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Sequencer.SequenceItem.Telescope.SlewScopeToRaDec"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Telescope.SetTracking",
+            "NINA.Sequencer.SequenceItem.Telescope.SlewScopeToRaDec",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "DM-03A",
+          "title": "F2: DIY Meridian Flip Trigger does not fire far from the meridian (HA -3 h)",
+          "area": "meridian",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.DIYMeridianFlipTrigger"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.DIYMeridianFlipTrigger",
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Telescope.SlewScopeToRaDec",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "DM-03B",
+          "title": "F2: DIY Meridian Flip Trigger fires past the meridian (HA +0.5 h, Pause 0)",
+          "area": "meridian",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.DIYMeridianFlipTrigger"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.DIYMeridianFlipTrigger",
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Telescope.SlewScopeToRaDec",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+          ],
+          "expect": null,
+          "notes": "Window Min 0 / Max 120 min / Pause 0. With NINA's default 'Use side of pier' ON a body that does not flip may legitimately fire before every instruction (up to 3 here); the 'already flipped' guard that F2 is about is only consulted with that option OFF (manual check DM-03E in README).",
+          "minBuild": null
+        },
+        {
+          "id": "DM-03C",
+          "title": "F2: DIY Meridian Flip Trigger with Pause 5 min (observation)",
+          "area": "meridian",
+          "kind": "obs",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.DIYMeridianFlipTrigger"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.DIYMeridianFlipTrigger",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "DM-04",
+          "title": "Move Rotator (NINA) then Flip Rotator (S+) turns the rotator by 180 degrees",
+          "area": "rotator",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Sequencer.SequenceItem.Rotator.MoveRotatorMechanical",
+            "NINA.Plugin.SequencerPlus.FlipRotator"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.FlipRotator",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Rotator.MoveRotatorMechanical",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "DM-05",
+          "title": "Rotate Image (S+) twice completes without failing",
+          "area": "meridian",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.RotateImage"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfFailed",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.RotateImage",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "DM-06",
+          "title": "Slew Dome Azimuth (NINA) reaches two requested azimuths",
+          "area": "dome",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Sequencer.SequenceItem.Dome.SlewDomeAzimuth"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Dome.SlewDomeAzimuth",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        }
+      ]
+    },
+    {
+      "id": "DC",
+      "file": "SPT-12 Camera, focuser, switch, guider (simulators).json",
+      "title": "Camera, focuser, switch and guider (simulators)",
+      "equipment": "camera, focuser, filter wheel, switch, guider, telescope",
+      "runnable": true,
+      "expectDone": true,
+      "description": "Take Exposure, Take Many Exposures, Smart Exposure, Cool Camera, Move Focuser absolute/relative, Set Switch Value (F3), Dither after Exposures, S+ Add Image Pattern and the S+ Autofocus Trigger with its default Run Autofocus.",
+      "runNotes": "PREREQUISITE: connect ONLY the DEMO simulators (ASCOM.Simulator.Camera, FocusSim.Focuser, FilterWheelSim.FilterWheel, ASCOM.Simulator.Switch, ScopeSim.Telescope, Direct Guider). It saves about 8 tiny SNAPSHOT frames (0.1-0.15 s) under the profile image folder %USERPROFILE%\\Documents\\N.I.N.A\\<date>\\SNAPSHOT\\ (DEMO pattern $$DATEMINUS12$$\\$$IMAGETYPE$$\\...). DC-09 runs a real (simulated) autofocus: with the ASCOM camera simulator it fails for lack of stars (expected, observation only). The End area switches the camera cooler off (Warm Camera).",
+      "cases": [
+        {
+          "id": "DC-K01",
+          "title": "Canary: If/Then/Else selects Then for a true and Else for a false variable predicate",
+          "area": "canary",
+          "kind": "auto",
+          "passes": 1,
+          "canary": true,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.IfThenElse"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "DC-01",
+          "title": "Take Exposure (NINA) sets Image_ExposureTime (0.123 s SNAPSHOT)",
+          "area": "camera",
+          "kind": "match",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [
+            "^exposure=0\\.12\\d*$"
+          ],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Sequencer.SequenceItem.Imaging.TakeExposure"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfFailed",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Imaging.TakeExposure",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+          ],
+          "expect": null,
+          "notes": "Judged on the logged value, not in an If: on NINA 1045 an Image_ symbol in a predicate is 'Undefined' in the pre-run checklist until a first frame exists. The odd exposure time cannot be left over from an earlier frame.",
+          "minBuild": null
+        },
+        {
+          "id": "DC-02",
+          "title": "Take Many Exposures (NINA) x2 (0.131 s)",
+          "area": "camera",
+          "kind": "match",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [
+            "^exposure=0\\.13\\d*$"
+          ],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Sequencer.SequenceItem.Imaging.TakeManyExposures"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfFailed",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Imaging.TakeExposure",
+            "NINA.Sequencer.SequenceItem.Imaging.TakeManyExposures",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "DC-03",
+          "title": "Smart Exposure (NINA) x2 with the current filter (0.142 s)",
+          "area": "camera",
+          "kind": "match",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [
+            "^exposure=0\\.14\\d*$"
+          ],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Sequencer.SequenceItem.Imaging.SmartExposure"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfFailed",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.FilterWheel.SwitchFilter",
+            "NINA.Sequencer.SequenceItem.Guider.Dither",
+            "NINA.Sequencer.SequenceItem.Imaging.SmartExposure",
+            "NINA.Sequencer.SequenceItem.Imaging.TakeExposure",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan",
+            "NINA.Sequencer.Trigger.Guider.DitherAfterExposures"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "DC-04",
+          "title": "Move Focuser absolute then relative (NINA)",
+          "area": "focuser",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Sequencer.SequenceItem.Focuser.MoveFocuserAbsolute",
+            "NINA.Sequencer.SequenceItem.Focuser.MoveFocuserRelative"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Focuser.MoveFocuserAbsolute",
+            "NINA.Sequencer.SequenceItem.Focuser.MoveFocuserRelative",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "DC-05",
+          "title": "Cool Camera (NINA) to -5 C, duration 0 (observation)",
+          "area": "camera",
+          "kind": "obs",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Sequencer.SequenceItem.Camera.CoolCamera"
+          ],
+          "uses": [
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Camera.CoolCamera",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "DC-06",
+          "title": "F3: Set Switch Value (NINA) on switch 0 succeeds with the simulator",
+          "area": "switch",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Sequencer.SequenceItem.Switch.SetSwitchValue"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfFailed",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Switch.SetSwitchValue",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+          ],
+          "expect": null,
+          "notes": "F3: the ASCOM switch simulator answers instantly, so the timeout path cannot be provoked here. With a genuinely slow writable switch, 1045 logs ERROR 'Timeout to set switch value' and FINISHES (failed=0); from 1068 the instruction FAILS (failed=1). See README.",
+          "minBuild": null
+        },
+        {
+          "id": "DC-07",
+          "title": "Dither after Exposures (NINA) with the Direct Guider (observation)",
+          "area": "guider",
+          "kind": "obs",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Sequencer.Trigger.Guider.DitherAfterExposures"
+          ],
+          "uses": [
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Guider.Dither",
+            "NINA.Sequencer.SequenceItem.Imaging.TakeExposure",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.Trigger.Guider.DitherAfterExposures"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "DC-08",
+          "title": "Add Image Pattern (S+) registers $$SPTID$$ (manual file-name check)",
+          "area": "camera",
+          "kind": "obs",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.AddImagePattern"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.AddImagePattern",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Imaging.TakeExposure",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": "Manual: add $$SPTID$$ to Options > Imaging > File pattern (a profile change; revert afterwards) and check the saved file name.",
+          "minBuild": null
+        },
+        {
+          "id": "DC-09",
+          "title": "Autofocus Trigger (S+) with its default Run Autofocus fires once (observation)",
+          "area": "autofocus",
+          "kind": "obs",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.AutofocusTrigger"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.AutofocusTrigger",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Autofocus.RunAutofocus",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        }
+      ]
+    },
+    {
+      "id": "DF",
+      "file": "SPT-13 F1 Center After Drift inside S+ triggers (advanced).json",
+      "title": "F1: Center After Drift inside DIY / Conditional Trigger",
+      "equipment": "telescope, camera, plate solver",
+      "runnable": true,
+      "expectDone": true,
+      "description": "A NINA Center After Drift directly on a target (control) and the same inside an S+ DIY Trigger and an S+ Conditional Trigger. NINA >= 1057 gates Center After Drift on its parent being RUNNING, which an S+ trigger runner never is, so the S+ variants never fire.",
+      "runNotes": "ADVANCED PREREQUISITES: plate solving must work on the frames the camera produces. The DEMO ASCOM camera simulator makes star-less frames, so switch to a camera that yields solvable images (e.g. the N.I.N.A. Simulator camera in Sky Survey mode with internet access, ASTAP installed with a star database) and connect ScopeSim. Run it while M42 (RA 5h35m) is well above the horizon of the profile location (DEMO is latitude 0: local sidereal time about 2-9 h). It slews the simulated mount 0.5 deg off target and takes 2 s LIGHT frames (saved under the profile image folder, LIGHT subfolder). About 3-5 minutes. DF-02/DF-03 are conclusive only when the control DF-01 PASSes.",
+      "cases": [
+        {
+          "id": "DF-K01",
+          "title": "Canary: If/Then/Else selects Then for a true and Else for a false variable predicate",
+          "area": "canary",
+          "kind": "auto",
+          "passes": 1,
+          "canary": true,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.IfThenElse"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "DF-01",
+          "title": "Control: NINA Center After Drift directly on the target centers the mount",
+          "area": "F1",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Sequencer.Trigger.Platesolving.CenterAfterDriftTrigger"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.DeepSkyObjectContainer",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Imaging.TakeExposure",
+            "NINA.Sequencer.SequenceItem.Telescope.SlewScopeToRaDec",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.Trigger.Platesolving.CenterAfterDriftTrigger"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "DF-02",
+          "title": "F1: Center After Drift inside an S+ DIY Trigger fires",
+          "area": "F1",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": {
+            "text": "F1: NINA >= 1057 (fe5ca093d) only lets Center After Drift measure drift while its parent is RUNNING; the S+ trigger runner never is",
+            "minBuild": 1057,
+            "maxBuild": null,
+            "detailRegex": null
+          },
+          "focus": [
+            "NINA.Plugin.SequencerPlus.DIYTrigger"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.DIYTrigger",
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.DeepSkyObjectContainer",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.GlobalVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Imaging.TakeExposure",
+            "NINA.Sequencer.SequenceItem.Telescope.SlewScopeToRaDec",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.Trigger.Platesolving.CenterAfterDriftTrigger"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "DF-03",
+          "title": "F1: Center After Drift inside an S+ Conditional Trigger centers the mount",
+          "area": "F1",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": {
+            "text": "F1: NINA >= 1057 (fe5ca093d) only lets Center After Drift measure drift while its parent is RUNNING; the S+ trigger runner never is",
+            "minBuild": 1057,
+            "maxBuild": null,
+            "detailRegex": null
+          },
+          "focus": [
+            "NINA.Plugin.SequencerPlus.ConditionalTrigger"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ConditionalTrigger",
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.DeepSkyObjectContainer",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Imaging.TakeExposure",
+            "NINA.Sequencer.SequenceItem.Telescope.SlewScopeToRaDec",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.Trigger.Platesolving.CenterAfterDriftTrigger"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        }
+      ]
+    },
+    {
+      "id": "CAT",
+      "file": "SPT-00 Catalogue - every item once (DO NOT RUN).json",
+      "title": "Catalogue of every S+ v4 item and every NINA v3-to-v4 mapping target (DO NOT RUN)",
+      "equipment": "n/a (load/save only)",
+      "runnable": false,
+      "expectDone": true,
+      "description": "Load / save / round-trip and editor checks. Contains hardware instructions; never start it.",
+      "runNotes": "Load it, inspect it, save it under another name and compare. Do NOT start it: it contains slews, exposures, flats and a meridian flip. If it is started by accident, a Message Box asks you to press Cancel (which stops the run) and an End Sequence follows as a second guard.",
+      "cases": []
+    },
+    {
+      "id": "ED",
+      "file": "SPT-20 Editor playground C1 C2 C3 D1 (DO NOT RUN).json",
+      "title": "Editor playground for undo/redo and layout checks (DO NOT RUN)",
+      "equipment": "none",
+      "runnable": false,
+      "expectDone": true,
+      "description": "Manual editor checks; see README sections C1, C2/C3, D1.",
+      "runNotes": "Never start it. Load it fresh for every check, never save over it (use File > Save As into %TEMP%). If it is started by accident, a Message Box asks you to press Cancel and an End Sequence follows as a second guard.",
+      "cases": []
+    },
+    {
+      "id": "D2",
+      "file": "SPT-21 D1 D2 visual checks while running.json",
+      "title": "D1/D2: visual checks while running",
+      "equipment": "none",
+      "runnable": true,
+      "expectDone": true,
+      "description": "Runs a Call Function body, an If/Then/Else and a For Each that each pause at a non-modal S+ Breakpoint, so the Call Function body visibility (D2) and folding in the Imaging-tab mini sequencer (D1) can be checked.",
+      "runNotes": "Manual visual check. Each check pauses at an S+ Breakpoint toast with a Continue button (it continues by itself after 60 s). Open the Imaging tab mini sequencer while it runs; see README D1/D2.",
+      "cases": [
+        {
+          "id": "D2-01",
+          "title": "Call Function body is visible while running (manual)",
+          "area": "D2",
+          "kind": "obs",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.CallFunction"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.CallFunction",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
+          "id": "D2-02",
+          "title": "D1: If/Then/Else and For Each fold in the Imaging tab mini sequencer (manual)",
+          "area": "D1",
+          "kind": "obs",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.IfThenElse"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.Break",
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.ForEachList",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        }
+      ]
+    },
+    {
+      "id": "VP",
+      "file": "SPT-30 Validation probes (shows the pre-run checklist).json",
+      "title": "Validation probes: expected pre-sequence checklist issues",
+      "equipment": "none",
+      "runnable": false,
+      "expectDone": true,
+      "description": "Every probe is DESIGNED to produce a validation issue; starting it shows NINA's pre-sequence checklist. Compare the listed issues with README; then Cancel.",
+      "runNotes": "Do not run it: only press Start to see the checklist, compare, and press Cancel.",
+      "cases": []
+    },
+    {
+      "id": "MSG",
+      "file": "SPT-90 Send via GNS and Ground Station (opt-in).json",
+      "title": "Send via GNS / Ground Station (opt-in)",
+      "equipment": "none (the GNS / Ground Station plugins only for real sends)",
+      "runnable": true,
+      "expectDone": true,
+      "description": "S+ Send via GNS and Send via Ground Station wrapped around a NINA Annotation: nothing is sent. Replace the Annotation by a real GNS/GS instruction ONLY if you want a real message.",
+      "runNotes": "OPT-IN. As shipped it sends nothing. Send via Ground Station with an Annotation child is a negative test (it must fail and the If Fails body runs).",
+      "cases": [
+        {
+          "id": "MSG-01",
+          "title": "Send via GNS expands {expressions} in the wrapped instruction's Text",
+          "area": "messaging",
+          "kind": "match",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [
+            "^text=2$"
+          ],
+          "expectLog": [
+            "^Sending to GNS: SPTEST OBS MSG-01 text=2$"
+          ],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.GNSSend"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.GNSSend",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": "The Annotation would expand {1+1} by itself, so the checker also requires S+'s own 'Sending to GNS: ...' log line with the expanded text.",
+          "minBuild": null
+        },
+        {
+          "id": "MSG-02",
+          "title": "Send via Ground Station rejects an instruction without Message/Payload",
+          "area": "messaging",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [
+            "Not a Ground Station instruction",
+            "Instruction .* failed after"
+          ],
+          "xerrRequire": [
+            "Not a Ground Station instruction"
+          ],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.GSSend"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.GSSend",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfFailed",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        }
+      ]
+    }
+  ],
+  "knownLogErrors": [
+    {
+      "regex": "SequencerPlusUpgrader\\.cs\\|UpgradeInstruction\\|.*NullReferenceException",
+      "note": "S+ upgrader Stage 8 NullReferenceException, one per Interrupt Trigger on every load (known defect, no data change)"
+    },
+    {
+      "regex": "SequencerPlusUpgrader\\.cs\\|UpgradeInstruction\\|",
+      "note": "S+ upgrader Stage 8 error on load (known Interrupt Trigger defect)"
+    },
+    {
+      "regex": "SequenceContainerCreationConverter\\.cs\\|Create\\|Encountered unknown sequence container: NINA\\.Sequencer\\.Container\\.UnknownSequenceContainer,",
+      "note": "a saved target or template that already contains an unknown container (not an SPT file: the SPT files were verified to contain none)"
+    }
+  ],
+  "templates": [
+    {
+      "name": "SPTEST_FnAdd",
+      "file": "SPTEST_FnAdd.template.json",
+      "group": "SequencerPlus Tests",
+      "description": "Function a + b (used by FT-01..FT-03, FT-06 and the catalogue)."
+    },
+    {
+      "name": "SPTEST_FnStr",
+      "file": "SPTEST_FnStr.template.json",
+      "group": "SequencerPlus Tests",
+      "description": "Returns its string argument (FT-05)."
+    },
+    {
+      "name": "SPTEST_FnEarly",
+      "file": "SPTEST_FnEarly.template.json",
+      "group": "SequencerPlus Tests",
+      "description": "Return in the middle of the body (FT-04). Needs caller variables ftEarlyBefore/ftEarlyAfter."
+    },
+    {
+      "name": "SPTEST_FnOuter",
+      "file": "SPTEST_FnOuter.template.json",
+      "group": "SequencerPlus Tests",
+      "description": "Calls SPTEST_FnAdd(n, 1) and returns the result (FT-06, nested call)."
+    },
+    {
+      "name": "SPTEST_FnCaller",
+      "file": "SPTEST_FnCaller.template.json",
+      "group": "SequencerPlus Tests",
+      "description": "Reads the caller's variable ftCaller (FT-07, dynamic scope)."
+    },
+    {
+      "name": "SPTEST_TbrLeaf",
+      "file": "SPTEST_TbrLeaf.template.json",
+      "group": "SequencerPlus Tests",
+      "description": "Increments the caller's ftTbrLeaf (nested Template by Reference)."
+    },
+    {
+      "name": "SPTEST_TbrBasic",
+      "file": "SPTEST_TbrBasic.template.json",
+      "group": "SequencerPlus Tests",
+      "description": "Increments the caller's ftTbr and references SPTEST_TbrLeaf (FT-T01, FT-T02, C6)."
+    },
+    {
+      "name": "SPTEST_FnSlow",
+      "file": "SPTEST_FnSlow.template.json",
+      "group": "SequencerPlus Tests",
+      "description": "Function body that pauses at an S+ Breakpoint (max 60 s) for the D2 visual check."
+    }
+  ]
+}

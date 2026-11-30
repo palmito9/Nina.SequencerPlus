@@ -1,0 +1,51 @@
+{
+  "$id": "1",
+  "$type": "NINA.Plugin.SequencerPlus.DefineFunction, NINA.Plugin.SequencerPlus",
+  "ShowConditionsAndTriggers": false,
+  "FunctionName": "SPTEST_FnCaller",
+  "Arguments": {
+    "$id": "2",
+    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Plugin.SequencerPlus.ArgumentItem, NINA.Plugin.SequencerPlus]], System.ObjectModel",
+    "$values": []
+  },
+  "Strategy": {
+    "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+  },
+  "Name": "SPTEST_FnCaller",
+  "Conditions": {
+    "$id": "3",
+    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+    "$values": []
+  },
+  "IsExpanded": true,
+  "Items": {
+    "$id": "4",
+    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+    "$values": [
+      {
+        "$id": "5",
+        "$type": "NINA.Plugin.SequencerPlus.ReturnFunction, NINA.Plugin.SequencerPlus",
+        "ReturnExpr": {
+          "$id": "6",
+          "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+          "Definition": "ftCaller + 1"
+        },
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1,
+        "ReturnValue": "NaN",
+        "ReturnValueDefinition": "ftCaller + 1"
+      }
+    ]
+  },
+  "Triggers": {
+    "$id": "7",
+    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+    "$values": []
+  },
+  "Parent": null,
+  "ErrorBehavior": 0,
+  "Attempts": 1
+}
