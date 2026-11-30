@@ -14,6 +14,7 @@ using NINA.Core.Utility.Notification;
 using NINA.Sequencer;
 using NINA.Sequencer.Container;
 using NINA.Sequencer.DragDrop;
+using NINA.Sequencer.Editing;
 using NINA.Sequencer.Interfaces.Mediator;
 using NINA.Sequencer.Logic;
 using NINA.Sequencer.SequenceItem;
@@ -25,7 +26,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace NINA.Plugin.SequencerPlus {
 
     [JsonObject(MemberSerialization.OptIn)]
-    public abstract class TemplateReferencingContainer : SequentialContainer, IValidatable {
+    public abstract class TemplateReferencingContainer : SequentialContainer, IValidatable, ISequenceCustomPropertyEditProvider, ISequenceAttachmentStateProvider {
 
         protected static ISequenceMediator sequenceMediator;
         protected static ISequenceNavigationVM sequenceNavigationVM;
@@ -87,6 +88,7 @@ namespace NINA.Plugin.SequencerPlus {
         }
 
         protected TemplateReferencingContainer(ISequenceMediator seqMediator) {
+            DropIntoTemplateCommand = new GalaSoft.MvvmLight.Command.RelayCommand<DropIntoParameters>(DropIntoTemplate);
             sequenceMediator = seqMediator;
             if (sequenceNavigationVM != null && ninaTemplateController != null) return;
             FieldInfo field = seqMediator.GetType().GetField("sequenceNavigation", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -99,6 +101,58 @@ namespace NINA.Plugin.SequencerPlus {
             ((ObservableObject)ninaTemplateController).PropertyChanged += (sender, args) => {
                 if (args.PropertyName == "TemplatesLoading") TemplatesLoadingHandler(sender, EventArgs.Empty);
             };
+        }
+
+        // A template dropped from the template list onto the content area selects it, as in v3.
+        public System.Windows.Input.ICommand DropIntoTemplateCommand { get; }
+
+        private void DropIntoTemplate(DropIntoParameters parameters) {
+            if (parameters?.Source is TemplatedSequenceContainer template) SelectedTemplate = template;
+        }
+
+        // Undo of a template pick restores the template, its name and the content built from it together. Going
+        // back to no template needs this: the setter ignores null, which the view sends whenever the templates reload.
+        public bool TryCapturePropertyState(object source, string propertyName, out ISequenceEditSnapshot snapshot) {
+            snapshot = null;
+            if (!ReferenceEquals(source, this) || propertyName != nameof(SelectedTemplate)) return false;
+            snapshot = new TemplateSelection(this, withContent: true);
+            return true;
+        }
+
+        // A drop changes the content, which the editor's lists record, and the selection, restored from this.
+        public ISequenceEditSnapshot CaptureAttachmentState() => new TemplateSelection(this, withContent: false);
+
+        private sealed class TemplateSelection : ISequenceEditSnapshot {
+            private readonly TemplateReferencingContainer owner;
+            private readonly TemplatedSequenceContainer template;
+            private readonly string name;
+            private readonly ISequenceItem[] content;
+
+            public TemplateSelection(TemplateReferencingContainer owner, bool withContent) {
+                this.owner = owner;
+                template = owner.selectedTemplate;
+                name = owner.TemplateName;
+                content = withContent ? owner.Items.ToArray() : null;
+            }
+
+            public string Description => name;
+
+            public bool IsCurrent => (owner.selectedTemplate == null) == (template == null) && owner.TemplateName == name
+                && (content == null || owner.Items.SequenceEqual(content, System.Collections.Generic.ReferenceEqualityComparer.Instance));
+
+            public void Restore() {
+                owner.selectedTemplate = template;
+                owner.TemplateName = name;
+                if (content != null && !owner.Items.SequenceEqual(content, System.Collections.Generic.ReferenceEqualityComparer.Instance)) {
+                    owner.Items.Clear();
+                    foreach (var item in content) {
+                        owner.Items.Add(item);
+                        item.AttachNewParent(owner);
+                    }
+                    owner.RaisePropertyChanged(nameof(Items));
+                }
+                owner.RaisePropertyChanged(nameof(SelectedTemplate));
+            }
         }
 
         public void TemplatesLoadingHandler(object sender, EventArgs e) {

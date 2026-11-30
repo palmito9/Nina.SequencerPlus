@@ -17,6 +17,7 @@ using NINA.Core.Utility;
 using NINA.Sequencer;
 using NINA.Sequencer.Container;
 using NINA.Sequencer.DragDrop;
+using NINA.Sequencer.Editing;
 using NINA.Sequencer.Interfaces.Mediator;
 using NINA.Sequencer.SequenceItem;
 using NINA.Sequencer.SequenceItem.Expressions;
@@ -34,7 +35,7 @@ namespace NINA.Plugin.SequencerPlus {
     [Export(typeof(ISequenceContainer))]
     [Export(typeof(ISequenceItem))]
     [JsonObject(MemberSerialization.OptIn)]
-    public class CallFunction : SequentialContainer, IValidatable {
+    public class CallFunction : SequentialContainer, IValidatable, ISequenceCustomPropertyEditProvider {
 
         private static ISequenceMediator sequenceMediator;
         private static ISequenceNavigationVM sequenceNavigationVM;
@@ -89,6 +90,57 @@ namespace NINA.Plugin.SequencerPlus {
                 RaisePropertyChanged(nameof(SelectedTemplate));
                 RaisePropertyChanged(nameof(TemplateName));
                 Validate();
+            }
+        }
+
+        // Undo of a function pick restores the function, its name and the arguments with their values together. Going
+        // back to no function needs this, as the setter ignores null, and choosing a function relabels or rebuilds the
+        // arguments.
+        public bool TryCapturePropertyState(object source, string propertyName, out ISequenceEditSnapshot snapshot) {
+            snapshot = null;
+            if (!ReferenceEquals(source, this) || propertyName != nameof(SelectedTemplate)) return false;
+            snapshot = new FunctionSelection(this);
+            return true;
+        }
+
+        private sealed class FunctionSelection : ISequenceEditSnapshot {
+            private readonly CallFunction owner;
+            private readonly TemplatedSequenceContainer template;
+            private readonly string name;
+            private readonly ExpressionArg[] arguments;
+            private readonly string[] labels;
+            private readonly string[] definitions;
+
+            public FunctionSelection(CallFunction owner) {
+                this.owner = owner;
+                template = owner.selectedTemplate;
+                name = owner.TemplateName;
+                arguments = owner.Arguments.ToArray();
+                labels = arguments.Select(a => a.Label).ToArray();
+                definitions = arguments.Select(a => a.Expression?.Definition).ToArray();
+            }
+
+            public string Description => name;
+
+            public bool IsCurrent => (owner.selectedTemplate == null) == (template == null) && owner.TemplateName == name
+                && owner.Arguments.SequenceEqual(arguments, ReferenceEqualityComparer.Instance)
+                && arguments.Select(a => a.Label).SequenceEqual(labels)
+                && arguments.Select(a => a.Expression?.Definition).SequenceEqual(definitions);
+
+            public void Restore() {
+                owner.selectedTemplate = template;
+                owner.TemplateName = name;
+                for (int i = 0; i < arguments.Length; i++) {
+                    arguments[i].Label = labels[i];
+                    if (arguments[i].Expression != null && definitions[i] != null) arguments[i].Expression.Definition = definitions[i];
+                }
+                if (!owner.Arguments.SequenceEqual(arguments, ReferenceEqualityComparer.Instance)) {
+                    owner.Arguments.Clear();
+                    foreach (var argument in arguments) owner.Arguments.Add(argument);
+                }
+                owner.RaisePropertyChanged(nameof(SelectedTemplate));
+                owner.RaisePropertyChanged(nameof(TemplateName));
+                owner.Validate();
             }
         }
 
