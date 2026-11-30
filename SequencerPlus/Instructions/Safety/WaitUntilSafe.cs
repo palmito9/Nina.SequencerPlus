@@ -82,7 +82,7 @@ namespace NINA.Plugin.SequencerPlus {
             if (!info.Connected) {
                 NINA.Sequencer.Logic.UserSymbol sym = NINA.Sequencer.Logic.UserSymbol.FindSymbol("SAFE", Parent);
                 if (sym == null) {
-                    i.Add(Loc.Instance["Safety Monitor not connected and SAFE not defined"]);
+                    i.Add("Safety Monitor not connected and SAFE not defined");
                 }
             }
 

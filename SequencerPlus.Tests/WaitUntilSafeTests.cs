@@ -108,6 +108,16 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         }
 
         [Test]
+        public void Validate_SaysMonitorAndSafeAreMissing_AsWritten() {
+            monitor = _ => NotConnected();
+            var sut = InScope(out _);
+
+            sut.Validate();
+
+            sut.Issues.Should().Equal("Safety Monitor not connected and SAFE not defined");
+        }
+
+        [Test]
         public void Validate_AcceptsMissingMonitor_WhenSafeIsDefined() {
             monitor = _ => NotConnected();
             var sut = InScope(out var scope);
