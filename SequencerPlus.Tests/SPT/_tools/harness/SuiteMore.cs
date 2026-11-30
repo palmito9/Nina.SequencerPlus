@@ -41,8 +41,8 @@ namespace SPTestHarness {
     public static class SuiteSafetyLogic {
         public static void Build() {
             var s = NewSuite("SF", "SPT-05 Safety logic via SAFE variable (no equipment).json", "Safety logic without a safety monitor", "none (works with or without a safety monitor)",
-                "When Becomes Unsafe and Once Safe driven by the S+ 'SAFE' user variable override.");
-            s.RunNotes = "Runs in about 20 s. Every When Becomes Unsafe / Once Safe sits in an instruction set bounded by a NINA Loop for Time Span (20-30 s), " +
+                "When Becomes Unsafe, Once Safe and Wait Until Safe + driven by the S+ 'SAFE' user variable override.");
+            s.RunNotes = "Runs in about 20 s. Every When Becomes Unsafe / Once Safe / Wait Until Safe + sits in an instruction set bounded by a NINA Loop for Time Span (20-30 s), " +
                          "so a broken SAFE lookup becomes a FAIL instead of a hang; the 1 s wait at the start of each body caps a runaway loop at 1 Hz. " +
                          "Leave Interrupt off: with Interrupt on, When Becomes Unsafe cancels and restarts the whole sequence.";
             Canary("SF");
@@ -70,6 +70,19 @@ namespace SPTestHarness {
                               Seq("SF-O02 releaser", WaitS(3), SetVar("sfO2rel", "1"), SetVar("SAFE", "1")))),
                       Assert("SF-O02", "sfO2seen == 1", "value seen when Once Safe released={sfO2seen} (1 = it waited for SAFE=1; 0 = it did not wait; -1 = it never released)"))
                 .Note("Once Safe polls every 5 s, so this takes about 5 s.");
+            Case("SF-W01", "Wait Until Safe + continues at once when SAFE=1", "safety", SP + "WaitUntilSafe")
+                .With(DefVar("SAFE", "1"), DefVar("sfW1t0", "0"), DefVar("sfW1t1", "0"),
+                      SnapNow("sfW1t0"), Bound("SF-W01 bound 20 s", 20, Make(SP + "WaitUntilSafe")), SnapNow("sfW1t1"),
+                      Assert("SF-W01", "sfW1t0 > 0 && sfW1t1 - sfW1t0 < 4", "waited {sfW1t1 - sfW1t0} s (expected < 4 s; 5 s or more = it waited although SAFE=1)"))
+                .Note("Wait Until Safe + checks before its first 5 s wait. With a connected unsafe monitor this shows that SAFE=1 overrides it; without a monitor the state is safe anyway, and SF-W02 shows that SAFE counts.");
+            Case("SF-W02", "Wait Until Safe + waits while SAFE=0 and continues once SAFE=1", "safety", SP + "WaitUntilSafe")
+                .With(DefVar("SAFE", "0"), DefVar("sfW2rel", "0"), DefVar("sfW2seen", "-1"),
+                      Bound("SF-W02 bound 30 s", 30,
+                          Parallel("SF-W02 par",
+                              Seq("SF-W02 waiter", Make(SP + "WaitUntilSafe"), SetVar("sfW2seen", "sfW2rel")),
+                              Seq("SF-W02 releaser", WaitS(3), SetVar("sfW2rel", "1"), SetVar("SAFE", "1")))),
+                      Assert("SF-W02", "sfW2seen == 1", "value seen when Wait Until Safe + released={sfW2seen} (1 = it waited for SAFE=1; 0 = it did not wait; -1 = it never released)"))
+                .Note("Wait Until Safe + checks every 5 s, so this takes about 5 s. Without a monitor the state would be safe: only SAFE=0 keeps it waiting.");
             FinishSuite(s);
         }
     }

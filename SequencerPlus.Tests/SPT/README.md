@@ -6,7 +6,8 @@ working tree (S+ source as of 2026-11-15, retargeted build `s1069`), verified wi
 adversarially (details at the end).
 
 Extended on 2026-11-30 to the two instructions Sequencer+ restored on 29 Nov, External Script + and Wait Until Safe +: both are in the
-catalogue (SPT-00), and SPT-01 tests External Script +'s exit codes (LG-XS01..XS04).
+catalogue (SPT-00), SPT-01 tests External Script +'s exit codes (LG-XS01..XS04), and SPT-05 Wait Until Safe + with `SAFE` (SF-W01,
+SF-W02).
 
 **Scope (as interpreted):** (1) 100 % of the S+ v4 MEF exports (41 sequence-entity types) plus the 5 S+ expression functions; (2) each of the 27
 NINA 3.3 target types of `SequencerPlusUpgrader.cs` at least once, plus any NINA item needed to drive an S+ item; (3) NOT NINA's full catalogue and
@@ -21,7 +22,7 @@ NOT v3-format files for the upgrader (see "Not covered").
 | `SPT-02 Functions and templates (no equipment).json` | none | yes, unattended | ~15 s (incl. a 10 s template wait) | Define/Call Function, Return, Template by Reference, "argument already defined", `_result` auto-variable, nested call, C6 |
 | `SPT-03 Triggers (no equipment).json` | none | yes, unattended | ~25 s | When, Conditional Trigger, DIY Trigger, Interrupt Trigger, Autofocus Trigger (custom body), Relaxed Loop |
 | `SPT-04 End Sequence (no equipment).json` | none | yes, unattended | <5 s | End Sequence (own file: it ends the Target area) |
-| `SPT-05 Safety logic via SAFE variable (no equipment).json` | none | yes, unattended | ~10 s | When Becomes Unsafe / Once Safe driven by the S+ `SAFE` variable |
+| `SPT-05 Safety logic via SAFE variable (no equipment).json` | none | yes, unattended | ~15 s | When Becomes Unsafe / Once Safe / Wait Until Safe + driven by the S+ `SAFE` variable |
 | `SPT-10 Safety monitor (simulator).json` | safety monitor | yes, prerequisites | 1-3 min, DS-06/07 interactive | Once Safe, Safe Trigger, Wait Until Safe, When Becomes Unsafe with the real (simulated) monitor, Safety_ symbols |
 | `SPT-11 Mount, rotator, dome (simulators).json` | mount, rotator, dome | yes, **simulators only** | 2-3 min | Slew Alt/Az & Ra/Dec, DIY Meridian Flip Trigger (F2, custom body, no flip), Flip Rotator, Rotate Image, rotator & dome |
 | `SPT-12 Camera, focuser, switch, guider (simulators).json` | camera, focuser, filter wheel, switch, guider, mount | yes, **simulators only** | 1-2 min | Take (Many/Smart) Exposure, Cool/Warm Camera, focuser, Set Switch Value (F3), Dither, Add Image Pattern, Autofocus Trigger default |
@@ -110,9 +111,10 @@ S+ v4 build output (the closest binaries to your 1045 available offline).
 | MSG GNS / Ground Station | 2 / 0 / 0 / 0 / 0 | 2 / 0 / 0 / 0 / 0 |
 
 Re-measured on 2026-11-30 for the suites that test External Script + and Wait Until Safe + (1069 packages + the S+ tree of
-`review/spt-coverage`, the harness on a private desktop; not run on 1037): **LG 56 / 3 / 0 / 0 / 4**, 0 unexpected ERRORs, checker exit
-code 3. The new LG-XS01..XS04 pass, LG-XS01..XS03 in 46 s each (the NINAESRC reset, see "Safety and side effects"); LG-A09, LG-A11, LG-E04
-and LG-R01B, KNOWN on 16 Nov, pass now; LG-P01..P03 (C4) stay KNOWN.
+`review/spt-coverage`, the harness on a private desktop; not run on 1037): **LG 56 / 3 / 0 / 0 / 4** and **SF 6 / 1 / 0 / 0 / 0**, 0
+unexpected ERRORs, checker exit code 3 for both. The new LG-XS01..XS04 pass, LG-XS01..XS03 in 46 s each (the NINAESRC reset, see "Safety
+and side effects"); LG-A09, LG-A11, LG-E04 and LG-R01B, KNOWN on 16 Nov, pass now; LG-P01..P03 (C4) stay KNOWN. The new SF-W01 and SF-W02
+pass (Wait Until Safe + released 5 s after it started, at its first check after `SAFE` turned 1); SF-O01 stays KNOWN.
 
 Every judged log window was clean (0 unexpected ERRORs), every canary and RELOAD test passed, and the checker ended with exit code 3
 ("only documented known issues") for LG, FT, TR and SF, 0 for the others. Every KNOWN is a real S+ v4 or NINA behaviour, not a test fault:
@@ -228,7 +230,7 @@ Succeed react.
   Cancel") followed by an End Sequence, so an accidental Start runs nothing; `SPT-20` also defines `SAFE = 1` before its When Becomes Unsafe.
 - Every wait that could hang if the item under test broke is bounded by NINA core (Loop for Time Span + Loop 1x on the instruction set):
   LG-V06 30 s, LG-R01 40 s, LG-W02 30 s, LG-XS01..XS03 300 s, LG-XS04 30 s, TR-RL03 40 s, SF-U01/U02 20 s, SF-O01 20 s, SF-O02 30 s,
-  DS-02/03 30 s, DS-05 30 s, DS-07 150 s.
+  SF-W01 20 s, SF-W02 30 s, DS-02/03 30 s, DS-05 30 s, DS-07 150 s.
   A broken item then FAILs instead of hanging. Wait Indefinitely is escaped by a Loop for Time Span (LG-W01) or End Instruction Set (LG-W02),
   When Becomes Unsafe bodies start with a 1 s wait (a runaway loop is capped at 1 Hz), and S+ Breakpoints continue by themselves after 60 s.
 - All When / When Becomes Unsafe triggers use **Interrupt = off** (with Interrupt on they cancel and restart the whole sequence).
@@ -272,6 +274,8 @@ Succeed react.
   It is in the catalogue JSON.
 - **Center, Trained Flat / Trained Dark Exposure, Switch Filter (core)**: catalogue only (need plate solving, trained flat settings, or
   profile filter names). Switch Filter also runs inside Smart Exposure (DC-03) with "(Current)".
+- **Wait Until Safe + with a real (simulated) safety monitor**: SF-W01/W02 drive it with `SAFE`; SPT-10 runs NINA's Wait Until Safe (DS-02),
+  not the S+ one.
 - **S+ profile global variables** (`ProfileGlobalConstants`, registered under the `SequencerPlus` symbol provider): v4 has no UI to create them
   and testing needs a persistent profile change. Other S+ symbols are covered: the 5 functions, the qualified `SequencerPlus_` names (LG-Q01,
   LG-A01..A07) and Call Function string arguments published as `SequencerPlus` broker symbols (FT-05).
@@ -292,8 +296,8 @@ Succeed react.
    the existing S+ build output; S+ upgrader registered as in NINA. All 14 sequences and 8 templates load on both; **0 Unknown items,
    0 "NOT AVAILABLE"**. Re-serialization is byte-identical except: When / Conditional Trigger predicates (deleted on load: the S+ defect
    below), `TemplateContainer` -> `IfContainer`, and harmless runtime fields (Switch Filter `ComboBoxText`, the cached coordinates of the
-   sidereal-time-dependent Ra expressions in SPT-11). SPT-00 and SPT-01, regenerated on 2026-11-30, were verified again on 1069 only, with
-   NINA's native libraries: 0 Unknown items, 0 "NOT AVAILABLE", no new re-serialization difference.
+   sidereal-time-dependent Ra expressions in SPT-11). SPT-00, SPT-01 and SPT-05, regenerated on 2026-11-30, were verified again on 1069
+   only, with NINA's native libraries: 0 Unknown items, 0 "NOT AVAILABLE", no new re-serialization difference.
 3. **NINA pre-sequence checklist** (NINA's exact `Sequencer.Validate` traversal): **0 issues** for every no-equipment suite (SPT-01..05, 21,
    90) on 1069 and 1037, so they start without the modal. Device suites list only "not connected" / image-folder issues (on pre-1050 builds
    also "Undefined: Safety_/Mount_/Focuser_..." while their devices are not connected, which the prerequisites rule out); `SPT-30` lists

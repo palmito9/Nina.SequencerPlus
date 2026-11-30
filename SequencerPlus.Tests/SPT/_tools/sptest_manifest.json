@@ -2931,8 +2931,8 @@
       "equipment": "none (works with or without a safety monitor)",
       "runnable": true,
       "expectDone": true,
-      "description": "When Becomes Unsafe and Once Safe driven by the S+ 'SAFE' user variable override.",
-      "runNotes": "Runs in about 20 s. Every When Becomes Unsafe / Once Safe sits in an instruction set bounded by a NINA Loop for Time Span (20-30 s), so a broken SAFE lookup becomes a FAIL instead of a hang; the 1 s wait at the start of each body caps a runaway loop at 1 Hz. Leave Interrupt off: with Interrupt on, When Becomes Unsafe cancels and restarts the whole sequence.",
+      "description": "When Becomes Unsafe, Once Safe and Wait Until Safe + driven by the S+ 'SAFE' user variable override.",
+      "runNotes": "Runs in about 20 s. Every When Becomes Unsafe / Once Safe / Wait Until Safe + sits in an instruction set bounded by a NINA Loop for Time Span (20-30 s), so a broken SAFE lookup becomes a FAIL instead of a hang; the 1 s wait at the start of each body caps a runaway loop at 1 Hz. Leave Interrupt off: with Interrupt on, When Becomes Unsafe cancels and restarts the whole sequence.",
       "cases": [
         {
           "id": "SF-K01",
@@ -3099,6 +3099,70 @@
           ],
           "expect": null,
           "notes": "Once Safe polls every 5 s, so this takes about 5 s.",
+          "minBuild": null
+        },
+        {
+          "id": "SF-W01",
+          "title": "Wait Until Safe + continues at once when SAFE=1",
+          "area": "safety",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.WaitUntilSafe"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.WaitUntilSafe",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Conditions.TimeSpanCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": "Wait Until Safe + checks before its first 5 s wait. With a connected unsafe monitor this shows that SAFE=1 overrides it; without a monitor the state is safe anyway, and SF-W02 shows that SAFE counts.",
+          "minBuild": null
+        },
+        {
+          "id": "SF-W02",
+          "title": "Wait Until Safe + waits while SAFE=0 and continues once SAFE=1",
+          "area": "safety",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.WaitUntilSafe"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.WaitUntilSafe",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Conditions.TimeSpanCondition",
+            "NINA.Sequencer.Container.ParallelContainer",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation",
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+          ],
+          "expect": null,
+          "notes": "Wait Until Safe + checks every 5 s, so this takes about 5 s. Without a monitor the state would be safe: only SAFE=0 keeps it waiting.",
           "minBuild": null
         }
       ]
