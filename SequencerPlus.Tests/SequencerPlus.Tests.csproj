@@ -28,10 +28,10 @@
     <ProjectReference Include="..\SequencerPlus.csproj" />
   </ItemGroup>
   <!--
-    Test fixtures: real sequences and templates copied from the user's
-    NINA installation.  They are read-only — every test makes its own
-    temp copy before invoking the converter.  Copied to bin\ so tests
-    can locate them via AppContext.BaseDirectory.
+    Test fixtures: v3 sequences and templates generated in NINA 3.2
+    with Sequencer+ 3.29 and Powerups 3.29.0.9.  They are read-only —
+    every test makes its own temp copy before invoking the converter.
+    Copied to bin\ so tests can locate them via AppContext.BaseDirectory.
   -->
   <ItemGroup>
     <None Include="Fixtures\**\*.json" CopyToOutputDirectory="PreserveNewest" />

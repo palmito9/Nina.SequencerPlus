@@ -15,11 +15,13 @@ namespace NINA.Plugin.SequencerPlus.Tests {
     // ══════════════════════════════════════════════════════════════
     // CONVERSION INTEGRATION TESTS
     //
-    // Exercises SequenceConversion against real-world fixtures copied
-    // from the user's NINA installation:
-    //   • 2026-Q2_IMAGING_SEQUENCE.json       (Sequencer+ format)
-    //   • 2026-Q2_IMAGING_SEQUENCE_SP.json    (Powerups format)
-    //   • Templates/**/*.template.json        (65 templates, mixed)
+    // Exercises SequenceConversion against generated v3 fixtures:
+    //   • v3 catalogue (Sequencer+ 3.29).json      (Sequencer+ format)
+    //   • v3 catalogue (Powerups 3.29.0.9).json    (Powerups format)
+    //   • Templates/**/*.template.json             (6 templates, mixed)
+    // The two catalogues are the same sequence (every v3 instruction
+    // once), built in NINA 3.2 with Sequencer+ 3.29 and with Powerups
+    // 3.29.0.9 and written by NINA's own serializer.
     //
     // CONTRACT: fixtures are read-only.  Every test that mutates a
     // file copies the fixture into a temporary working directory
@@ -37,10 +39,10 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             Path.Combine(AppContext.BaseDirectory, "Fixtures", "Conversion");
 
         private static string SequencerPlusFile =>
-            Path.Combine(FixturesDir, "2026-Q2_IMAGING_SEQUENCE.json");
+            Path.Combine(FixturesDir, "v3 catalogue (Sequencer+ 3.29).json");
 
         private static string PowerupsFile =>
-            Path.Combine(FixturesDir, "2026-Q2_IMAGING_SEQUENCE_SP.json");
+            Path.Combine(FixturesDir, "v3 catalogue (Powerups 3.29.0.9).json");
 
         private static string TemplatesDir =>
             Path.Combine(FixturesDir, "Templates");
@@ -115,7 +117,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         }
 
         // ──────────────────────────────────────────────────────────
-        // NeedsConversion — detection on real-world files
+        // NeedsConversion — detection on the v3 catalogues
         // ──────────────────────────────────────────────────────────
 
         [Test]
@@ -275,7 +277,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             var pattern = new Regex(@"NINA\.Plugin\.SequencerPlus\.(\w+),\s*NINA\.Plugin\.SequencerPlus");
             var matches = pattern.Matches(converted);
 
-            matches.Count.Should().BeGreaterThan(100, "fixture should contain 148 type tokens");
+            matches.Count.Should().BeGreaterThan(100, "fixture should contain 233 type tokens");
 
             // Every match's class name must start with a letter (a real C# type)
             foreach (Match m in matches) {

@@ -25,8 +25,9 @@ namespace NINA.Plugin.SequencerPlus.Tests {
     //   Stage 8  AfterPopulate   — full semantic migration of live objects
     //
     // The fixture walk at the bottom replays every $type token from
-    // the real 270 KB v3 Sequencer+ sequence file through the upgrader
-    // to catch silent regressions on real-world content.
+    // the v3 catalogue (every Sequencer+ 3.29 instruction once, as
+    // NINA 3.2 wrote it) through the upgrader to catch silent
+    // regressions on what v3 writes.
     // ══════════════════════════════════════════════════════════════
     [TestFixture]
     public class SequencerPlusUpgraderTests {
@@ -35,7 +36,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         private static string FixturesDir =>
             Path.Combine(AppContext.BaseDirectory, "Fixtures", "Conversion");
         private static string SequencerPlusFile =>
-            Path.Combine(FixturesDir, "2026-Q2_IMAGING_SEQUENCE.json");
+            Path.Combine(FixturesDir, "v3 catalogue (Sequencer+ 3.29).json");
 
         private SequencerPlusUpgrader Create() =>
             new SequencerPlusUpgrader { Name = "test", AssemblyName = "test" };
@@ -476,9 +477,9 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         }
 
         // ──────────────────────────────────────────────────────────
-        // FIXTURE INTEGRATION — walk every $type token in the real
-        // 270 KB Sequencer+ sequence file and verify the upgrader
-        // handles each one without throwing.
+        // FIXTURE INTEGRATION — walk every $type token in the v3
+        // catalogue and verify the upgrader handles each one without
+        // throwing.
         //
         // This is the on-the-fly conversion path that fires when a
         // user opens a v3 sequence in v4 Sequencer+ — it must not
@@ -555,7 +556,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
 
         [Test]
         public void FixtureWalk_RealFile_Stage1AndStage4_AllTokensHandled() {
-            // The strongest integration test: parse the real 270 KB JSON
+            // The strongest integration test: parse the v3 catalogue's JSON
             // tree, walk EVERY object that has a $type, and run it through
             // Stage 1 (type redirect) and Stage 4 (key rename).  Nothing
             // should throw; the tree should remain parseable JSON.
@@ -587,7 +588,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             }
 
             FluentActions.Invoking(() => Walk(root)).Should().NotThrow();
-            objectsProcessed.Should().BeGreaterThan(100, "the fixture has 148 $type tokens — most must be objects we visit");
+            objectsProcessed.Should().BeGreaterThan(100, "the fixture has 628 $type tokens — most must be objects we visit");
 
             // Stage 1 now rewrites EVERY deleted-v3 plugin type to its NINA-native
             // v4 equivalent (SetVariable / SetConstant / SetGlobalVariable →
@@ -598,10 +599,10 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             // dragging a v3 template.
             //
             // The exact count is fixture-dependent (CVContainer is no longer
-            // redirected — it survives as the plugin's own type — so the baseline
-            // is 26 TemplateContainer redirects plus deleted-v3 instructions).
+            // redirected — it survives as the plugin's own type); the v3
+            // catalogue gives 56: TemplateContainer plus every deleted-v3 instruction.
             // The meaningful assertion is that a material number of tokens were
-            // redirected, proving Stage 1 fires on real-world JSON.
+            // redirected, proving Stage 1 fires on what v3 writes.
             stage1Redirects.Should().BeGreaterOrEqualTo(25,
                 "fixture has a baseline of TemplateContainer + deleted-v3 instruction " +
                 "redirects (CVContainer is no longer redirected); the exact count is " +

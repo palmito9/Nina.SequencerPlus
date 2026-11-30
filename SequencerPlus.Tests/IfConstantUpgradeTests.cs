@@ -42,7 +42,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             return new SequenceJsonConverter(factory);
         }
 
-        // A v3 If as v3 wrote it (2026-Q2_IMAGING_SEQUENCE.json): no top-level Items, the instructions in
+        // A v3 If as v3 wrote it (v3 catalogue (Sequencer+ 3.29).json): no top-level Items, the instructions in
         // Instructions.Items, each pointing at the Instructions container.
         private static JObject V3If(string parentRef) {
             return new JObject {
@@ -101,7 +101,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         }
 
         private static string RealV3File =>
-            Path.Combine(AppContext.BaseDirectory, "Fixtures", "Conversion", "2026-Q2_IMAGING_SEQUENCE.json");
+            Path.Combine(AppContext.BaseDirectory, "Fixtures", "Conversion", "v3 catalogue (Sequencer+ 3.29).json");
 
         // Every container reachable from the root: instructions, trigger runners and the containers that
         // S+ instructions hold in properties (If Fails, Send via Ground Station, ...).
@@ -134,7 +134,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             var children = conditionals.SelectMany(c => c.GetItemsSnapshot().Select(i => (c, i)))
                 .Where(x => !(x.i is UnknownSequenceItem)).ToList();
 
-            children.Should().NotBeEmpty("2026-Q2_IMAGING_SEQUENCE.json has v3 Ifs with instructions");
+            children.Should().NotBeEmpty("the v3 catalogue has v3 Ifs with instructions");
             children.Where(x => x.i.Parent == null).Select(x => x.i.GetType().Name + " in " + x.c)
                 .Should().BeEmpty("every instruction of a Conditional Instruction Set must have it as its Parent");
         }

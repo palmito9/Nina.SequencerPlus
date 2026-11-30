@@ -1,0 +1,256 @@
+{
+  "$id": "1",
+  "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
+  "Strategy": {
+    "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+  },
+  "Name": "Loop While x3",
+  "Conditions": {
+    "$id": "2",
+    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+    "$values": []
+  },
+  "IsExpanded": true,
+  "Items": {
+    "$id": "3",
+    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+    "$values": [
+      {
+        "$id": "4",
+        "$type": "NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus",
+        "OriginalDefinition": "0",
+        "Variable": null,
+        "OValueExpr": null,
+        "Identifier": "fxA",
+        "Definition": "",
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1
+      },
+      {
+        "$id": "5",
+        "$type": "NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus",
+        "OriginalDefinition": "0",
+        "Variable": null,
+        "OValueExpr": null,
+        "Identifier": "fxB",
+        "Definition": "",
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1
+      },
+      {
+        "$id": "6",
+        "$type": "NINA.Plugin.SequencerPlus.SetVariable, NINA.Plugin.SequencerPlus",
+        "OriginalDefinition": "0",
+        "Variable": null,
+        "OValueExpr": null,
+        "Identifier": "fxC",
+        "Definition": "",
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1
+      },
+      {
+        "$id": "7",
+        "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
+        "Strategy": {
+          "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+        },
+        "Name": "Loop A",
+        "Conditions": {
+          "$id": "8",
+          "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+          "$values": [
+            {
+              "$id": "9",
+              "$type": "NINA.Plugin.SequencerPlus.LoopWhile, NINA.Plugin.SequencerPlus",
+              "Predicate": null,
+              "PredicateExpr": {
+                "$id": "10",
+                "$type": "NINA.Plugin.SequencerPlus.Expr, NINA.Plugin.SequencerPlus",
+                "Expression": "fxA < 2",
+                "Type": "Any"
+              },
+              "Parent": {
+                "$ref": "7"
+              }
+            }
+          ]
+        },
+        "IsExpanded": true,
+        "Items": {
+          "$id": "11",
+          "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+          "$values": [
+            {
+              "$id": "12",
+              "$type": "NINA.Plugin.SequencerPlus.ResetVariable, NINA.Plugin.SequencerPlus",
+              "Expr": {
+                "$id": "13",
+                "$type": "NINA.Plugin.SequencerPlus.Expr, NINA.Plugin.SequencerPlus",
+                "Expression": "fxA + 1",
+                "Type": "Any"
+              },
+              "Variable": "fxA",
+              "CValueExpr": null,
+              "Parent": {
+                "$ref": "7"
+              },
+              "ErrorBehavior": 0,
+              "Attempts": 1
+            }
+          ]
+        },
+        "Triggers": {
+          "$id": "14",
+          "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+          "$values": []
+        },
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1
+      },
+      {
+        "$id": "15",
+        "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
+        "Strategy": {
+          "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+        },
+        "Name": "Loop B",
+        "Conditions": {
+          "$id": "16",
+          "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+          "$values": [
+            {
+              "$id": "17",
+              "$type": "NINA.Plugin.SequencerPlus.LoopWhile, NINA.Plugin.SequencerPlus",
+              "Predicate": null,
+              "PredicateExpr": {
+                "$id": "18",
+                "$type": "NINA.Plugin.SequencerPlus.Expr, NINA.Plugin.SequencerPlus",
+                "Expression": "fxB < 2",
+                "Type": "Any"
+              },
+              "Parent": {
+                "$ref": "15"
+              }
+            }
+          ]
+        },
+        "IsExpanded": true,
+        "Items": {
+          "$id": "19",
+          "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+          "$values": [
+            {
+              "$id": "20",
+              "$type": "NINA.Plugin.SequencerPlus.ResetVariable, NINA.Plugin.SequencerPlus",
+              "Expr": {
+                "$id": "21",
+                "$type": "NINA.Plugin.SequencerPlus.Expr, NINA.Plugin.SequencerPlus",
+                "Expression": "fxB + 1",
+                "Type": "Any"
+              },
+              "Variable": "fxB",
+              "CValueExpr": null,
+              "Parent": {
+                "$ref": "15"
+              },
+              "ErrorBehavior": 0,
+              "Attempts": 1
+            }
+          ]
+        },
+        "Triggers": {
+          "$id": "22",
+          "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+          "$values": []
+        },
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1
+      },
+      {
+        "$id": "23",
+        "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
+        "Strategy": {
+          "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+        },
+        "Name": "Loop C",
+        "Conditions": {
+          "$id": "24",
+          "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+          "$values": [
+            {
+              "$id": "25",
+              "$type": "NINA.Plugin.SequencerPlus.LoopWhile, NINA.Plugin.SequencerPlus",
+              "Predicate": null,
+              "PredicateExpr": {
+                "$id": "26",
+                "$type": "NINA.Plugin.SequencerPlus.Expr, NINA.Plugin.SequencerPlus",
+                "Expression": "fxC < 2",
+                "Type": "Any"
+              },
+              "Parent": {
+                "$ref": "23"
+              }
+            }
+          ]
+        },
+        "IsExpanded": true,
+        "Items": {
+          "$id": "27",
+          "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+          "$values": [
+            {
+              "$id": "28",
+              "$type": "NINA.Plugin.SequencerPlus.ResetVariable, NINA.Plugin.SequencerPlus",
+              "Expr": {
+                "$id": "29",
+                "$type": "NINA.Plugin.SequencerPlus.Expr, NINA.Plugin.SequencerPlus",
+                "Expression": "fxC + 1",
+                "Type": "Any"
+              },
+              "Variable": "fxC",
+              "CValueExpr": null,
+              "Parent": {
+                "$ref": "23"
+              },
+              "ErrorBehavior": 0,
+              "Attempts": 1
+            }
+          ]
+        },
+        "Triggers": {
+          "$id": "30",
+          "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+          "$values": []
+        },
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1
+      }
+    ]
+  },
+  "Triggers": {
+    "$id": "31",
+    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+    "$values": []
+  },
+  "Parent": null,
+  "ErrorBehavior": 0,
+  "Attempts": 1
+}

@@ -898,24 +898,25 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         }
 
         // ══════════════════════════════════════════════════════════════
-        // Strongest test: walk the REAL "WAIT FOR TIME" template, run
+        // Strongest test: walk the "Loop While x3" template (three Loop
+        // While conditions and three Variables, as v3 wrote them), run
         // Stage 1 on every plugin $type node (recursively, as NINA does),
         // and assert that no redirected node carries a value that would
         // crash NINA's Populate — specifically, no NINA LoopWhile retains
         // a "Predicate" key, and the whole tree stays valid JSON.
         // ══════════════════════════════════════════════════════════════
 
-        private static string WaitForTimeFixture =>
+        private static string LoopWhileTemplateFixture =>
             System.IO.Path.Combine(
                 System.AppContext.BaseDirectory,
-                "Fixtures", "Conversion", "Templates", "WAIT", "WAIT FOR TIME.template.json");
+                "Fixtures", "Conversion", "Templates", "Loop While x3.template.json");
 
         [Test]
-        public void FixtureWalk_WaitForTime_NoRedirectedNodeKeepsNullScalar() {
-            System.IO.File.Exists(WaitForTimeFixture).Should().BeTrue(
-                "the WAIT FOR TIME fixture must be copied to the test output");
+        public void FixtureWalk_LoopWhileTemplate_NoRedirectedNodeKeepsNullScalar() {
+            System.IO.File.Exists(LoopWhileTemplateFixture).Should().BeTrue(
+                "the Loop While x3 fixture must be copied to the test output");
 
-            JObject root = JObject.Parse(System.IO.File.ReadAllText(WaitForTimeFixture));
+            JObject root = JObject.Parse(System.IO.File.ReadAllText(LoopWhileTemplateFixture));
 
             int loopWhileRedirects = 0;
             int variableRedirects  = 0;
@@ -947,8 +948,8 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             }
 
             FluentActions.Invoking(() => Walk(root)).Should().NotThrow();
-            loopWhileRedirects.Should().Be(3, "WAIT FOR TIME has 3 LoopWhile conditions");
-            variableRedirects.Should().Be(3, "WAIT FOR TIME has 3 SetVariable items");
+            loopWhileRedirects.Should().Be(3, "Loop While x3 has 3 LoopWhile conditions");
+            variableRedirects.Should().Be(3, "Loop While x3 has 3 SetVariable items");
         }
     }
 }
