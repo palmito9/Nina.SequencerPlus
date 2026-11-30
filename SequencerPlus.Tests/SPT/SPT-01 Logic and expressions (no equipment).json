@@ -14387,6 +14387,1421 @@
                   },
                   {
                     "$id": "1831",
+                    "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
+                    "Strategy": {
+                      "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+                    },
+                    "Name": "LG-XS01 External Script + stores a non-zero exit code in LastExternalScriptExitCode and does not fail",
+                    "Conditions": {
+                      "$id": "1832",
+                      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                      "$values": []
+                    },
+                    "IsExpanded": true,
+                    "Items": {
+                      "$id": "1833",
+                      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                      "$values": [
+                        {
+                          "$id": "1834",
+                          "$type": "NINA.Sequencer.SequenceItem.Expressions.Variable, NINA.Sequencer",
+                          "OriginalDefinition": "0",
+                          "Expr": {
+                            "$id": "1835",
+                            "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                            "Definition": ""
+                          },
+                          "Identifier": "lgXS01f",
+                          "Parent": {
+                            "$ref": "1831"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "1836",
+                          "$type": "NINA.Sequencer.SequenceItem.Expressions.Variable, NINA.Sequencer",
+                          "OriginalDefinition": "0",
+                          "Expr": {
+                            "$id": "1837",
+                            "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                            "Definition": ""
+                          },
+                          "Identifier": "lgXS01t0",
+                          "Parent": {
+                            "$ref": "1831"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "1838",
+                          "$type": "NINA.Sequencer.SequenceItem.Expressions.Variable, NINA.Sequencer",
+                          "OriginalDefinition": "0",
+                          "Expr": {
+                            "$id": "1839",
+                            "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                            "Definition": ""
+                          },
+                          "Identifier": "lgXS01t1",
+                          "Parent": {
+                            "$ref": "1831"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "1840",
+                          "$type": "NINA.Sequencer.SequenceItem.Expressions.ResetVariable, NINA.Sequencer",
+                          "Expr": {
+                            "$id": "1841",
+                            "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                            "Definition": "Now()"
+                          },
+                          "Variable": "lgXS01t0",
+                          "Parent": {
+                            "$ref": "1831"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "1842",
+                          "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
+                          "Strategy": {
+                            "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+                          },
+                          "Name": "LG-XS01 bound 300 s",
+                          "Conditions": {
+                            "$id": "1843",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                            "$values": [
+                              {
+                                "$id": "1844",
+                                "$type": "NINA.Sequencer.Conditions.LoopCondition, NINA.Sequencer",
+                                "CompletedIterations": 0,
+                                "IterationsExpression": {
+                                  "$id": "1845",
+                                  "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                                  "Definition": "1"
+                                },
+                                "Parent": {
+                                  "$ref": "1842"
+                                },
+                                "Iterations": 1,
+                                "IterationsDefinition": "1"
+                              },
+                              {
+                                "$id": "1846",
+                                "$type": "NINA.Sequencer.Conditions.TimeSpanCondition, NINA.Sequencer",
+                                "Hours": 0,
+                                "Minutes": 0,
+                                "Seconds": 300,
+                                "Parent": {
+                                  "$ref": "1842"
+                                }
+                              }
+                            ]
+                          },
+                          "IsExpanded": true,
+                          "Items": {
+                            "$id": "1847",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                            "$values": [
+                              {
+                                "$id": "1848",
+                                "$type": "NINA.Plugin.SequencerPlus.IfFailed, NINA.Plugin.SequencerPlus",
+                                "Condition": {
+                                  "$id": "1849",
+                                  "$type": "NINA.Plugin.SequencerPlus.IfContainer, NINA.Plugin.SequencerPlus",
+                                  "Strategy": {
+                                    "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+                                  },
+                                  "Name": "If Fails",
+                                  "Conditions": {
+                                    "$id": "1850",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": []
+                                  },
+                                  "IsExpanded": true,
+                                  "Items": {
+                                    "$id": "1851",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": [
+                                      {
+                                        "$id": "1852",
+                                        "$type": "NINA.Plugin.SequencerPlus.ExternalScript, NINA.Plugin.SequencerPlus",
+                                        "Script": "\"%USERPROFILE%\\Documents\\N.I.N.A\\SequencerPlus Tests\\_tools\\sptest_exit.cmd\" 3",
+                                        "Parent": {
+                                          "$ref": "1849"
+                                        },
+                                        "ErrorBehavior": 0,
+                                        "Attempts": 1
+                                      }
+                                    ]
+                                  },
+                                  "Triggers": {
+                                    "$id": "1853",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": []
+                                  },
+                                  "Parent": {
+                                    "$ref": "1842"
+                                  },
+                                  "ErrorBehavior": 0,
+                                  "Attempts": 1
+                                },
+                                "Instructions": {
+                                  "$id": "1854",
+                                  "$type": "NINA.Plugin.SequencerPlus.IfContainer, NINA.Plugin.SequencerPlus",
+                                  "Strategy": {
+                                    "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+                                  },
+                                  "Name": "If Fails",
+                                  "Conditions": {
+                                    "$id": "1855",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": []
+                                  },
+                                  "IsExpanded": true,
+                                  "Items": {
+                                    "$id": "1856",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": [
+                                      {
+                                        "$id": "1857",
+                                        "$type": "NINA.Sequencer.SequenceItem.Expressions.ResetVariable, NINA.Sequencer",
+                                        "Expr": {
+                                          "$id": "1858",
+                                          "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                                          "Definition": "lgXS01f + 1"
+                                        },
+                                        "Variable": "lgXS01f",
+                                        "Parent": {
+                                          "$ref": "1854"
+                                        },
+                                        "ErrorBehavior": 0,
+                                        "Attempts": 1
+                                      }
+                                    ]
+                                  },
+                                  "Triggers": {
+                                    "$id": "1859",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": []
+                                  },
+                                  "Parent": {
+                                    "$ref": "1842"
+                                  },
+                                  "ErrorBehavior": 0,
+                                  "Attempts": 1
+                                },
+                                "Parent": {
+                                  "$ref": "1842"
+                                },
+                                "ErrorBehavior": 0,
+                                "Attempts": 1
+                              }
+                            ]
+                          },
+                          "Triggers": {
+                            "$id": "1860",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                            "$values": []
+                          },
+                          "Parent": {
+                            "$ref": "1831"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "1861",
+                          "$type": "NINA.Sequencer.SequenceItem.Expressions.ResetVariable, NINA.Sequencer",
+                          "Expr": {
+                            "$id": "1862",
+                            "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                            "Definition": "Now()"
+                          },
+                          "Variable": "lgXS01t1",
+                          "Parent": {
+                            "$ref": "1831"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "1863",
+                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
+                          "Text": "SPTEST OBS LG-XS01 External Script + took {lgXS01t1 - lgXS01t0} s",
+                          "Parent": {
+                            "$ref": "1831"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "1864",
+                          "$type": "NINA.Plugin.SequencerPlus.IfThenElse, NINA.Plugin.SequencerPlus",
+                          "ElseInstructions": {
+                            "$id": "1865",
+                            "$type": "NINA.Plugin.SequencerPlus.ElseContainer, NINA.Plugin.SequencerPlus",
+                            "Strategy": {
+                              "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+                            },
+                            "Name": "Else",
+                            "Conditions": {
+                              "$id": "1866",
+                              "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                              "$values": []
+                            },
+                            "IsExpanded": true,
+                            "Items": {
+                              "$id": "1867",
+                              "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                              "$values": [
+                                {
+                                  "$id": "1868",
+                                  "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
+                                  "Text": "SPTEST FAIL LG-XS01 failed={lgXS01f} exit code={LastExternalScriptExitCode} (expected 0 and 3; failed=1 = the exit code failed the instruction, as it fails NINA's External Script)",
+                                  "Parent": {
+                                    "$ref": "1865"
+                                  },
+                                  "ErrorBehavior": 0,
+                                  "Attempts": 1
+                                }
+                              ]
+                            },
+                            "Triggers": {
+                              "$id": "1869",
+                              "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                              "$values": []
+                            },
+                            "Parent": {
+                              "$ref": "1864"
+                            },
+                            "ErrorBehavior": 0,
+                            "Attempts": 1
+                          },
+                          "PredicateExpression": {
+                            "$id": "1870",
+                            "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                            "Definition": "lgXS01f == 0 && LastExternalScriptExitCode == 3"
+                          },
+                          "Strategy": {
+                            "$type": "NINA.Sequencer.Container.ExecutionStrategy.ConditionalStrategy, NINA.Sequencer"
+                          },
+                          "Name": "assert LG-XS01",
+                          "Conditions": {
+                            "$id": "1871",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                            "$values": []
+                          },
+                          "IsExpanded": true,
+                          "Items": {
+                            "$id": "1872",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                            "$values": [
+                              {
+                                "$id": "1873",
+                                "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
+                                "Text": "SPTEST PASS LG-XS01",
+                                "Parent": {
+                                  "$ref": "1864"
+                                },
+                                "ErrorBehavior": 0,
+                                "Attempts": 1
+                              }
+                            ]
+                          },
+                          "Triggers": {
+                            "$id": "1874",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                            "$values": []
+                          },
+                          "Parent": {
+                            "$ref": "1831"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1,
+                          "Predicate": "NaN",
+                          "PredicateDefinition": "lgXS01f == 0 && LastExternalScriptExitCode == 3"
+                        }
+                      ]
+                    },
+                    "Triggers": {
+                      "$id": "1875",
+                      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                      "$values": []
+                    },
+                    "Parent": {
+                      "$ref": "12"
+                    },
+                    "ErrorBehavior": 0,
+                    "Attempts": 1
+                  },
+                  {
+                    "$id": "1876",
+                    "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
+                    "Strategy": {
+                      "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+                    },
+                    "Name": "LG-XS02 External Script + returns the NINAESRC value its script sets instead of the exit code",
+                    "Conditions": {
+                      "$id": "1877",
+                      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                      "$values": []
+                    },
+                    "IsExpanded": true,
+                    "Items": {
+                      "$id": "1878",
+                      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                      "$values": [
+                        {
+                          "$id": "1879",
+                          "$type": "NINA.Sequencer.SequenceItem.Expressions.Variable, NINA.Sequencer",
+                          "OriginalDefinition": "0",
+                          "Expr": {
+                            "$id": "1880",
+                            "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                            "Definition": ""
+                          },
+                          "Identifier": "lgXS02f",
+                          "Parent": {
+                            "$ref": "1876"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "1881",
+                          "$type": "NINA.Sequencer.SequenceItem.Expressions.Variable, NINA.Sequencer",
+                          "OriginalDefinition": "0",
+                          "Expr": {
+                            "$id": "1882",
+                            "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                            "Definition": ""
+                          },
+                          "Identifier": "lgXS02t0",
+                          "Parent": {
+                            "$ref": "1876"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "1883",
+                          "$type": "NINA.Sequencer.SequenceItem.Expressions.Variable, NINA.Sequencer",
+                          "OriginalDefinition": "0",
+                          "Expr": {
+                            "$id": "1884",
+                            "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                            "Definition": ""
+                          },
+                          "Identifier": "lgXS02t1",
+                          "Parent": {
+                            "$ref": "1876"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "1885",
+                          "$type": "NINA.Sequencer.SequenceItem.Expressions.ResetVariable, NINA.Sequencer",
+                          "Expr": {
+                            "$id": "1886",
+                            "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                            "Definition": "Now()"
+                          },
+                          "Variable": "lgXS02t0",
+                          "Parent": {
+                            "$ref": "1876"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "1887",
+                          "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
+                          "Strategy": {
+                            "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+                          },
+                          "Name": "LG-XS02 bound 300 s",
+                          "Conditions": {
+                            "$id": "1888",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                            "$values": [
+                              {
+                                "$id": "1889",
+                                "$type": "NINA.Sequencer.Conditions.LoopCondition, NINA.Sequencer",
+                                "CompletedIterations": 0,
+                                "IterationsExpression": {
+                                  "$id": "1890",
+                                  "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                                  "Definition": "1"
+                                },
+                                "Parent": {
+                                  "$ref": "1887"
+                                },
+                                "Iterations": 1,
+                                "IterationsDefinition": "1"
+                              },
+                              {
+                                "$id": "1891",
+                                "$type": "NINA.Sequencer.Conditions.TimeSpanCondition, NINA.Sequencer",
+                                "Hours": 0,
+                                "Minutes": 0,
+                                "Seconds": 300,
+                                "Parent": {
+                                  "$ref": "1887"
+                                }
+                              }
+                            ]
+                          },
+                          "IsExpanded": true,
+                          "Items": {
+                            "$id": "1892",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                            "$values": [
+                              {
+                                "$id": "1893",
+                                "$type": "NINA.Plugin.SequencerPlus.IfFailed, NINA.Plugin.SequencerPlus",
+                                "Condition": {
+                                  "$id": "1894",
+                                  "$type": "NINA.Plugin.SequencerPlus.IfContainer, NINA.Plugin.SequencerPlus",
+                                  "Strategy": {
+                                    "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+                                  },
+                                  "Name": "If Fails",
+                                  "Conditions": {
+                                    "$id": "1895",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": []
+                                  },
+                                  "IsExpanded": true,
+                                  "Items": {
+                                    "$id": "1896",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": [
+                                      {
+                                        "$id": "1897",
+                                        "$type": "NINA.Plugin.SequencerPlus.ExternalScript, NINA.Plugin.SequencerPlus",
+                                        "Script": "\"%USERPROFILE%\\Documents\\N.I.N.A\\SequencerPlus Tests\\_tools\\sptest_exit.cmd\" 1 42",
+                                        "Parent": {
+                                          "$ref": "1894"
+                                        },
+                                        "ErrorBehavior": 0,
+                                        "Attempts": 1
+                                      }
+                                    ]
+                                  },
+                                  "Triggers": {
+                                    "$id": "1898",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": []
+                                  },
+                                  "Parent": {
+                                    "$ref": "1887"
+                                  },
+                                  "ErrorBehavior": 0,
+                                  "Attempts": 1
+                                },
+                                "Instructions": {
+                                  "$id": "1899",
+                                  "$type": "NINA.Plugin.SequencerPlus.IfContainer, NINA.Plugin.SequencerPlus",
+                                  "Strategy": {
+                                    "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+                                  },
+                                  "Name": "If Fails",
+                                  "Conditions": {
+                                    "$id": "1900",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": []
+                                  },
+                                  "IsExpanded": true,
+                                  "Items": {
+                                    "$id": "1901",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": [
+                                      {
+                                        "$id": "1902",
+                                        "$type": "NINA.Sequencer.SequenceItem.Expressions.ResetVariable, NINA.Sequencer",
+                                        "Expr": {
+                                          "$id": "1903",
+                                          "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                                          "Definition": "lgXS02f + 1"
+                                        },
+                                        "Variable": "lgXS02f",
+                                        "Parent": {
+                                          "$ref": "1899"
+                                        },
+                                        "ErrorBehavior": 0,
+                                        "Attempts": 1
+                                      }
+                                    ]
+                                  },
+                                  "Triggers": {
+                                    "$id": "1904",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": []
+                                  },
+                                  "Parent": {
+                                    "$ref": "1887"
+                                  },
+                                  "ErrorBehavior": 0,
+                                  "Attempts": 1
+                                },
+                                "Parent": {
+                                  "$ref": "1887"
+                                },
+                                "ErrorBehavior": 0,
+                                "Attempts": 1
+                              }
+                            ]
+                          },
+                          "Triggers": {
+                            "$id": "1905",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                            "$values": []
+                          },
+                          "Parent": {
+                            "$ref": "1876"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "1906",
+                          "$type": "NINA.Sequencer.SequenceItem.Expressions.ResetVariable, NINA.Sequencer",
+                          "Expr": {
+                            "$id": "1907",
+                            "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                            "Definition": "Now()"
+                          },
+                          "Variable": "lgXS02t1",
+                          "Parent": {
+                            "$ref": "1876"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "1908",
+                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
+                          "Text": "SPTEST OBS LG-XS02 External Script + took {lgXS02t1 - lgXS02t0} s",
+                          "Parent": {
+                            "$ref": "1876"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "1909",
+                          "$type": "NINA.Plugin.SequencerPlus.IfThenElse, NINA.Plugin.SequencerPlus",
+                          "ElseInstructions": {
+                            "$id": "1910",
+                            "$type": "NINA.Plugin.SequencerPlus.ElseContainer, NINA.Plugin.SequencerPlus",
+                            "Strategy": {
+                              "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+                            },
+                            "Name": "Else",
+                            "Conditions": {
+                              "$id": "1911",
+                              "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                              "$values": []
+                            },
+                            "IsExpanded": true,
+                            "Items": {
+                              "$id": "1912",
+                              "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                              "$values": [
+                                {
+                                  "$id": "1913",
+                                  "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
+                                  "Text": "SPTEST FAIL LG-XS02 failed={lgXS02f} exit code={LastExternalScriptExitCode} (expected 0 and 42; 1 = the exit code won: NINAESRC was ignored, or the _tools\\sptest_exit.cmd that ran is an older copy without the NINAESRC argument)",
+                                  "Parent": {
+                                    "$ref": "1910"
+                                  },
+                                  "ErrorBehavior": 0,
+                                  "Attempts": 1
+                                }
+                              ]
+                            },
+                            "Triggers": {
+                              "$id": "1914",
+                              "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                              "$values": []
+                            },
+                            "Parent": {
+                              "$ref": "1909"
+                            },
+                            "ErrorBehavior": 0,
+                            "Attempts": 1
+                          },
+                          "PredicateExpression": {
+                            "$id": "1915",
+                            "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                            "Definition": "lgXS02f == 0 && LastExternalScriptExitCode == 42"
+                          },
+                          "Strategy": {
+                            "$type": "NINA.Sequencer.Container.ExecutionStrategy.ConditionalStrategy, NINA.Sequencer"
+                          },
+                          "Name": "assert LG-XS02",
+                          "Conditions": {
+                            "$id": "1916",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                            "$values": []
+                          },
+                          "IsExpanded": true,
+                          "Items": {
+                            "$id": "1917",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                            "$values": [
+                              {
+                                "$id": "1918",
+                                "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
+                                "Text": "SPTEST PASS LG-XS02",
+                                "Parent": {
+                                  "$ref": "1909"
+                                },
+                                "ErrorBehavior": 0,
+                                "Attempts": 1
+                              }
+                            ]
+                          },
+                          "Triggers": {
+                            "$id": "1919",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                            "$values": []
+                          },
+                          "Parent": {
+                            "$ref": "1876"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1,
+                          "Predicate": "NaN",
+                          "PredicateDefinition": "lgXS02f == 0 && LastExternalScriptExitCode == 42"
+                        }
+                      ]
+                    },
+                    "Triggers": {
+                      "$id": "1920",
+                      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                      "$values": []
+                    },
+                    "Parent": {
+                      "$ref": "12"
+                    },
+                    "ErrorBehavior": 0,
+                    "Attempts": 1
+                  },
+                  {
+                    "$id": "1921",
+                    "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
+                    "Strategy": {
+                      "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+                    },
+                    "Name": "LG-XS03 External Script + replaces {expressions} in the command line by their values",
+                    "Conditions": {
+                      "$id": "1922",
+                      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                      "$values": []
+                    },
+                    "IsExpanded": true,
+                    "Items": {
+                      "$id": "1923",
+                      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                      "$values": [
+                        {
+                          "$id": "1924",
+                          "$type": "NINA.Sequencer.SequenceItem.Expressions.Variable, NINA.Sequencer",
+                          "OriginalDefinition": "0",
+                          "Expr": {
+                            "$id": "1925",
+                            "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                            "Definition": ""
+                          },
+                          "Identifier": "lgXS03f",
+                          "Parent": {
+                            "$ref": "1921"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "1926",
+                          "$type": "NINA.Sequencer.SequenceItem.Expressions.Variable, NINA.Sequencer",
+                          "OriginalDefinition": "3",
+                          "Expr": {
+                            "$id": "1927",
+                            "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                            "Definition": ""
+                          },
+                          "Identifier": "lgXS03n",
+                          "Parent": {
+                            "$ref": "1921"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "1928",
+                          "$type": "NINA.Sequencer.SequenceItem.Expressions.Variable, NINA.Sequencer",
+                          "OriginalDefinition": "0",
+                          "Expr": {
+                            "$id": "1929",
+                            "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                            "Definition": ""
+                          },
+                          "Identifier": "lgXS03t0",
+                          "Parent": {
+                            "$ref": "1921"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "1930",
+                          "$type": "NINA.Sequencer.SequenceItem.Expressions.Variable, NINA.Sequencer",
+                          "OriginalDefinition": "0",
+                          "Expr": {
+                            "$id": "1931",
+                            "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                            "Definition": ""
+                          },
+                          "Identifier": "lgXS03t1",
+                          "Parent": {
+                            "$ref": "1921"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "1932",
+                          "$type": "NINA.Sequencer.SequenceItem.Expressions.ResetVariable, NINA.Sequencer",
+                          "Expr": {
+                            "$id": "1933",
+                            "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                            "Definition": "Now()"
+                          },
+                          "Variable": "lgXS03t0",
+                          "Parent": {
+                            "$ref": "1921"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "1934",
+                          "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
+                          "Strategy": {
+                            "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+                          },
+                          "Name": "LG-XS03 bound 300 s",
+                          "Conditions": {
+                            "$id": "1935",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                            "$values": [
+                              {
+                                "$id": "1936",
+                                "$type": "NINA.Sequencer.Conditions.LoopCondition, NINA.Sequencer",
+                                "CompletedIterations": 0,
+                                "IterationsExpression": {
+                                  "$id": "1937",
+                                  "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                                  "Definition": "1"
+                                },
+                                "Parent": {
+                                  "$ref": "1934"
+                                },
+                                "Iterations": 1,
+                                "IterationsDefinition": "1"
+                              },
+                              {
+                                "$id": "1938",
+                                "$type": "NINA.Sequencer.Conditions.TimeSpanCondition, NINA.Sequencer",
+                                "Hours": 0,
+                                "Minutes": 0,
+                                "Seconds": 300,
+                                "Parent": {
+                                  "$ref": "1934"
+                                }
+                              }
+                            ]
+                          },
+                          "IsExpanded": true,
+                          "Items": {
+                            "$id": "1939",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                            "$values": [
+                              {
+                                "$id": "1940",
+                                "$type": "NINA.Plugin.SequencerPlus.IfFailed, NINA.Plugin.SequencerPlus",
+                                "Condition": {
+                                  "$id": "1941",
+                                  "$type": "NINA.Plugin.SequencerPlus.IfContainer, NINA.Plugin.SequencerPlus",
+                                  "Strategy": {
+                                    "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+                                  },
+                                  "Name": "If Fails",
+                                  "Conditions": {
+                                    "$id": "1942",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": []
+                                  },
+                                  "IsExpanded": true,
+                                  "Items": {
+                                    "$id": "1943",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": [
+                                      {
+                                        "$id": "1944",
+                                        "$type": "NINA.Plugin.SequencerPlus.ExternalScript, NINA.Plugin.SequencerPlus",
+                                        "Script": "\"%USERPROFILE%\\Documents\\N.I.N.A\\SequencerPlus Tests\\_tools\\sptest_exit.cmd\" {lgXS03n * 2 + 1}",
+                                        "Parent": {
+                                          "$ref": "1941"
+                                        },
+                                        "ErrorBehavior": 0,
+                                        "Attempts": 1
+                                      }
+                                    ]
+                                  },
+                                  "Triggers": {
+                                    "$id": "1945",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": []
+                                  },
+                                  "Parent": {
+                                    "$ref": "1934"
+                                  },
+                                  "ErrorBehavior": 0,
+                                  "Attempts": 1
+                                },
+                                "Instructions": {
+                                  "$id": "1946",
+                                  "$type": "NINA.Plugin.SequencerPlus.IfContainer, NINA.Plugin.SequencerPlus",
+                                  "Strategy": {
+                                    "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+                                  },
+                                  "Name": "If Fails",
+                                  "Conditions": {
+                                    "$id": "1947",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": []
+                                  },
+                                  "IsExpanded": true,
+                                  "Items": {
+                                    "$id": "1948",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": [
+                                      {
+                                        "$id": "1949",
+                                        "$type": "NINA.Sequencer.SequenceItem.Expressions.ResetVariable, NINA.Sequencer",
+                                        "Expr": {
+                                          "$id": "1950",
+                                          "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                                          "Definition": "lgXS03f + 1"
+                                        },
+                                        "Variable": "lgXS03f",
+                                        "Parent": {
+                                          "$ref": "1946"
+                                        },
+                                        "ErrorBehavior": 0,
+                                        "Attempts": 1
+                                      }
+                                    ]
+                                  },
+                                  "Triggers": {
+                                    "$id": "1951",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": []
+                                  },
+                                  "Parent": {
+                                    "$ref": "1934"
+                                  },
+                                  "ErrorBehavior": 0,
+                                  "Attempts": 1
+                                },
+                                "Parent": {
+                                  "$ref": "1934"
+                                },
+                                "ErrorBehavior": 0,
+                                "Attempts": 1
+                              }
+                            ]
+                          },
+                          "Triggers": {
+                            "$id": "1952",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                            "$values": []
+                          },
+                          "Parent": {
+                            "$ref": "1921"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "1953",
+                          "$type": "NINA.Sequencer.SequenceItem.Expressions.ResetVariable, NINA.Sequencer",
+                          "Expr": {
+                            "$id": "1954",
+                            "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                            "Definition": "Now()"
+                          },
+                          "Variable": "lgXS03t1",
+                          "Parent": {
+                            "$ref": "1921"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "1955",
+                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
+                          "Text": "SPTEST OBS LG-XS03 External Script + took {lgXS03t1 - lgXS03t0} s",
+                          "Parent": {
+                            "$ref": "1921"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "1956",
+                          "$type": "NINA.Plugin.SequencerPlus.IfThenElse, NINA.Plugin.SequencerPlus",
+                          "ElseInstructions": {
+                            "$id": "1957",
+                            "$type": "NINA.Plugin.SequencerPlus.ElseContainer, NINA.Plugin.SequencerPlus",
+                            "Strategy": {
+                              "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+                            },
+                            "Name": "Else",
+                            "Conditions": {
+                              "$id": "1958",
+                              "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                              "$values": []
+                            },
+                            "IsExpanded": true,
+                            "Items": {
+                              "$id": "1959",
+                              "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                              "$values": [
+                                {
+                                  "$id": "1960",
+                                  "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
+                                  "Text": "SPTEST FAIL LG-XS03 failed={lgXS03f} exit code={LastExternalScriptExitCode} (expected 0 and 7 = 3 * 2 + 1; failed=1 = the placeholder made the command line an error)",
+                                  "Parent": {
+                                    "$ref": "1957"
+                                  },
+                                  "ErrorBehavior": 0,
+                                  "Attempts": 1
+                                }
+                              ]
+                            },
+                            "Triggers": {
+                              "$id": "1961",
+                              "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                              "$values": []
+                            },
+                            "Parent": {
+                              "$ref": "1956"
+                            },
+                            "ErrorBehavior": 0,
+                            "Attempts": 1
+                          },
+                          "PredicateExpression": {
+                            "$id": "1962",
+                            "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                            "Definition": "lgXS03f == 0 && LastExternalScriptExitCode == 7"
+                          },
+                          "Strategy": {
+                            "$type": "NINA.Sequencer.Container.ExecutionStrategy.ConditionalStrategy, NINA.Sequencer"
+                          },
+                          "Name": "assert LG-XS03",
+                          "Conditions": {
+                            "$id": "1963",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                            "$values": []
+                          },
+                          "IsExpanded": true,
+                          "Items": {
+                            "$id": "1964",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                            "$values": [
+                              {
+                                "$id": "1965",
+                                "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
+                                "Text": "SPTEST PASS LG-XS03",
+                                "Parent": {
+                                  "$ref": "1956"
+                                },
+                                "ErrorBehavior": 0,
+                                "Attempts": 1
+                              }
+                            ]
+                          },
+                          "Triggers": {
+                            "$id": "1966",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                            "$values": []
+                          },
+                          "Parent": {
+                            "$ref": "1921"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1,
+                          "Predicate": "NaN",
+                          "PredicateDefinition": "lgXS03f == 0 && LastExternalScriptExitCode == 7"
+                        }
+                      ]
+                    },
+                    "Triggers": {
+                      "$id": "1967",
+                      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                      "$values": []
+                    },
+                    "Parent": {
+                      "$ref": "12"
+                    },
+                    "ErrorBehavior": 0,
+                    "Attempts": 1
+                  },
+                  {
+                    "$id": "1968",
+                    "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
+                    "Strategy": {
+                      "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+                    },
+                    "Name": "LG-XS04 External Script + fails when its command is missing and leaves LastExternalScriptExitCode alone",
+                    "Conditions": {
+                      "$id": "1969",
+                      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                      "$values": []
+                    },
+                    "IsExpanded": true,
+                    "Items": {
+                      "$id": "1970",
+                      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                      "$values": [
+                        {
+                          "$id": "1971",
+                          "$type": "NINA.Sequencer.SequenceItem.Expressions.Variable, NINA.Sequencer",
+                          "OriginalDefinition": "-1",
+                          "Expr": {
+                            "$id": "1972",
+                            "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                            "Definition": ""
+                          },
+                          "Identifier": "lgXS04a",
+                          "Parent": {
+                            "$ref": "1968"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "1973",
+                          "$type": "NINA.Sequencer.SequenceItem.Expressions.Variable, NINA.Sequencer",
+                          "OriginalDefinition": "0",
+                          "Expr": {
+                            "$id": "1974",
+                            "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                            "Definition": ""
+                          },
+                          "Identifier": "lgXS04f",
+                          "Parent": {
+                            "$ref": "1968"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "1975",
+                          "$type": "NINA.Sequencer.SequenceItem.Expressions.ResetVariable, NINA.Sequencer",
+                          "Expr": {
+                            "$id": "1976",
+                            "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                            "Definition": "LastExternalScriptExitCode"
+                          },
+                          "Variable": "lgXS04a",
+                          "Parent": {
+                            "$ref": "1968"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "1977",
+                          "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
+                          "Strategy": {
+                            "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+                          },
+                          "Name": "LG-XS04 bound 30 s",
+                          "Conditions": {
+                            "$id": "1978",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                            "$values": [
+                              {
+                                "$id": "1979",
+                                "$type": "NINA.Sequencer.Conditions.LoopCondition, NINA.Sequencer",
+                                "CompletedIterations": 0,
+                                "IterationsExpression": {
+                                  "$id": "1980",
+                                  "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                                  "Definition": "1"
+                                },
+                                "Parent": {
+                                  "$ref": "1977"
+                                },
+                                "Iterations": 1,
+                                "IterationsDefinition": "1"
+                              },
+                              {
+                                "$id": "1981",
+                                "$type": "NINA.Sequencer.Conditions.TimeSpanCondition, NINA.Sequencer",
+                                "Hours": 0,
+                                "Minutes": 0,
+                                "Seconds": 30,
+                                "Parent": {
+                                  "$ref": "1977"
+                                }
+                              }
+                            ]
+                          },
+                          "IsExpanded": true,
+                          "Items": {
+                            "$id": "1982",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                            "$values": [
+                              {
+                                "$id": "1983",
+                                "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
+                                "Text": "SPTEST XERR BEGIN LG-XS04",
+                                "Parent": {
+                                  "$ref": "1977"
+                                },
+                                "ErrorBehavior": 0,
+                                "Attempts": 1
+                              },
+                              {
+                                "$id": "1984",
+                                "$type": "NINA.Plugin.SequencerPlus.IfFailed, NINA.Plugin.SequencerPlus",
+                                "Condition": {
+                                  "$id": "1985",
+                                  "$type": "NINA.Plugin.SequencerPlus.IfContainer, NINA.Plugin.SequencerPlus",
+                                  "Strategy": {
+                                    "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+                                  },
+                                  "Name": "If Fails",
+                                  "Conditions": {
+                                    "$id": "1986",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": []
+                                  },
+                                  "IsExpanded": true,
+                                  "Items": {
+                                    "$id": "1987",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": [
+                                      {
+                                        "$id": "1988",
+                                        "$type": "NINA.Plugin.SequencerPlus.ExternalScript, NINA.Plugin.SequencerPlus",
+                                        "Script": "\"%USERPROFILE%\\Documents\\N.I.N.A\\SequencerPlus Tests\\_tools\\sptest_no_such_script.cmd\" 6",
+                                        "Parent": {
+                                          "$ref": "1985"
+                                        },
+                                        "ErrorBehavior": 0,
+                                        "Attempts": 1
+                                      }
+                                    ]
+                                  },
+                                  "Triggers": {
+                                    "$id": "1989",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": []
+                                  },
+                                  "Parent": {
+                                    "$ref": "1977"
+                                  },
+                                  "ErrorBehavior": 0,
+                                  "Attempts": 1
+                                },
+                                "Instructions": {
+                                  "$id": "1990",
+                                  "$type": "NINA.Plugin.SequencerPlus.IfContainer, NINA.Plugin.SequencerPlus",
+                                  "Strategy": {
+                                    "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+                                  },
+                                  "Name": "If Fails",
+                                  "Conditions": {
+                                    "$id": "1991",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": []
+                                  },
+                                  "IsExpanded": true,
+                                  "Items": {
+                                    "$id": "1992",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": [
+                                      {
+                                        "$id": "1993",
+                                        "$type": "NINA.Sequencer.SequenceItem.Expressions.ResetVariable, NINA.Sequencer",
+                                        "Expr": {
+                                          "$id": "1994",
+                                          "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                                          "Definition": "1"
+                                        },
+                                        "Variable": "lgXS04f",
+                                        "Parent": {
+                                          "$ref": "1990"
+                                        },
+                                        "ErrorBehavior": 0,
+                                        "Attempts": 1
+                                      }
+                                    ]
+                                  },
+                                  "Triggers": {
+                                    "$id": "1995",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": []
+                                  },
+                                  "Parent": {
+                                    "$ref": "1977"
+                                  },
+                                  "ErrorBehavior": 0,
+                                  "Attempts": 1
+                                },
+                                "Parent": {
+                                  "$ref": "1977"
+                                },
+                                "ErrorBehavior": 0,
+                                "Attempts": 1
+                              },
+                              {
+                                "$id": "1996",
+                                "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
+                                "Text": "SPTEST XERR END LG-XS04",
+                                "Parent": {
+                                  "$ref": "1977"
+                                },
+                                "ErrorBehavior": 0,
+                                "Attempts": 1
+                              }
+                            ]
+                          },
+                          "Triggers": {
+                            "$id": "1997",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                            "$values": []
+                          },
+                          "Parent": {
+                            "$ref": "1968"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "1998",
+                          "$type": "NINA.Plugin.SequencerPlus.IfThenElse, NINA.Plugin.SequencerPlus",
+                          "ElseInstructions": {
+                            "$id": "1999",
+                            "$type": "NINA.Plugin.SequencerPlus.ElseContainer, NINA.Plugin.SequencerPlus",
+                            "Strategy": {
+                              "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+                            },
+                            "Name": "Else",
+                            "Conditions": {
+                              "$id": "2000",
+                              "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                              "$values": []
+                            },
+                            "IsExpanded": true,
+                            "Items": {
+                              "$id": "2001",
+                              "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                              "$values": [
+                                {
+                                  "$id": "2002",
+                                  "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
+                                  "Text": "SPTEST FAIL LG-XS04 If Fails body ran={lgXS04f}, exit code {lgXS04a} before and {LastExternalScriptExitCode} after (expected 1, and no change)",
+                                  "Parent": {
+                                    "$ref": "1999"
+                                  },
+                                  "ErrorBehavior": 0,
+                                  "Attempts": 1
+                                }
+                              ]
+                            },
+                            "Triggers": {
+                              "$id": "2003",
+                              "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                              "$values": []
+                            },
+                            "Parent": {
+                              "$ref": "1998"
+                            },
+                            "ErrorBehavior": 0,
+                            "Attempts": 1
+                          },
+                          "PredicateExpression": {
+                            "$id": "2004",
+                            "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                            "Definition": "lgXS04f == 1 && LastExternalScriptExitCode == lgXS04a"
+                          },
+                          "Strategy": {
+                            "$type": "NINA.Sequencer.Container.ExecutionStrategy.ConditionalStrategy, NINA.Sequencer"
+                          },
+                          "Name": "assert LG-XS04",
+                          "Conditions": {
+                            "$id": "2005",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                            "$values": []
+                          },
+                          "IsExpanded": true,
+                          "Items": {
+                            "$id": "2006",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                            "$values": [
+                              {
+                                "$id": "2007",
+                                "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
+                                "Text": "SPTEST PASS LG-XS04",
+                                "Parent": {
+                                  "$ref": "1998"
+                                },
+                                "ErrorBehavior": 0,
+                                "Attempts": 1
+                              }
+                            ]
+                          },
+                          "Triggers": {
+                            "$id": "2008",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                            "$values": []
+                          },
+                          "Parent": {
+                            "$ref": "1968"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1,
+                          "Predicate": "NaN",
+                          "PredicateDefinition": "lgXS04f == 1 && LastExternalScriptExitCode == lgXS04a"
+                        }
+                      ]
+                    },
+                    "Triggers": {
+                      "$id": "2009",
+                      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                      "$values": []
+                    },
+                    "Parent": {
+                      "$ref": "12"
+                    },
+                    "ErrorBehavior": 0,
+                    "Attempts": 1
+                  },
+                  {
+                    "$id": "2010",
                     "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
                     "Text": "SPTEST DONE LG",
                     "Parent": {
@@ -14398,7 +15813,7 @@
                 ]
               },
               "Triggers": {
-                "$id": "1832",
+                "$id": "2011",
                 "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                 "$values": []
               },
@@ -14411,7 +15826,7 @@
           ]
         },
         "Triggers": {
-          "$id": "1833",
+          "$id": "2012",
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
           "$values": []
         },
@@ -14422,28 +15837,28 @@
         "Attempts": 1
       },
       {
-        "$id": "1834",
+        "$id": "2013",
         "$type": "NINA.Sequencer.Container.EndAreaContainer, NINA.Sequencer",
         "Strategy": {
           "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
         },
         "Name": "End",
         "Conditions": {
-          "$id": "1835",
+          "$id": "2014",
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
           "$values": []
         },
         "IsExpanded": true,
         "Items": {
-          "$id": "1836",
+          "$id": "2015",
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
           "$values": [
             {
-              "$id": "1837",
+              "$id": "2016",
               "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
               "Text": "SPTEST END LG",
               "Parent": {
-                "$ref": "1834"
+                "$ref": "2013"
               },
               "ErrorBehavior": 0,
               "Attempts": 1
@@ -14451,7 +15866,7 @@
           ]
         },
         "Triggers": {
-          "$id": "1838",
+          "$id": "2017",
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
           "$values": []
         },
@@ -14464,7 +15879,7 @@
     ]
   },
   "Triggers": {
-    "$id": "1839",
+    "$id": "2018",
     "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
     "$values": []
   },

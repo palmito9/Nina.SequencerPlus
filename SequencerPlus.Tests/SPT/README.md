@@ -6,7 +6,7 @@ working tree (S+ source as of 2026-11-15, retargeted build `s1069`), verified wi
 adversarially (details at the end).
 
 Extended on 2026-11-30 to the two instructions Sequencer+ restored on 29 Nov, External Script + and Wait Until Safe +: both are in the
-catalogue (SPT-00).
+catalogue (SPT-00), and SPT-01 tests External Script +'s exit codes (LG-XS01..XS04).
 
 **Scope (as interpreted):** (1) 100 % of the S+ v4 MEF exports (41 sequence-entity types) plus the 5 S+ expression functions; (2) each of the 27
 NINA 3.3 target types of `SequencerPlusUpgrader.cs` at least once, plus any NINA item needed to drive an S+ item; (3) NOT NINA's full catalogue and
@@ -17,7 +17,7 @@ NOT v3-format files for the upgrader (see "Not covered").
 | File (in this folder) | Equipment | Run? | Duration | What |
 |---|---|---|---|---|
 | `SPT-00 Catalogue - every item once (DO NOT RUN).json` | n/a | **never** | - | Every S+ type once and every NINA mapping target once. Load / inspect / save-as / compare. |
-| `SPT-01 Logic and expressions (no equipment).json` | none | yes, unattended | ~30 s (before 1066), ~1.7 min (1066+: loop pacing) | If/Then/Else, If Fails, If Timed Out, Repeat Until All Succeed, End Instruction Set, Breakpoint, Wait Indefinitely, CV container, arrays, For Each, S+ functions, NINA variables, C4, A2/A3 observations |
+| `SPT-01 Logic and expressions (no equipment).json` | none | yes, unattended | ~30 s (before 1066), ~1.7 min (1066+: loop pacing), plus LG-XS01..XS03 (3 x 46 s on the development PC) | If/Then/Else, If Fails, If Timed Out, Repeat Until All Succeed, End Instruction Set, Breakpoint, Wait Indefinitely, CV container, arrays, For Each, S+ functions, NINA variables, C4, A2/A3 observations, External Script + exit codes |
 | `SPT-02 Functions and templates (no equipment).json` | none | yes, unattended | ~15 s (incl. a 10 s template wait) | Define/Call Function, Return, Template by Reference, "argument already defined", `_result` auto-variable, nested call, C6 |
 | `SPT-03 Triggers (no equipment).json` | none | yes, unattended | ~25 s | When, Conditional Trigger, DIY Trigger, Interrupt Trigger, Autofocus Trigger (custom body), Relaxed Loop |
 | `SPT-04 End Sequence (no equipment).json` | none | yes, unattended | <5 s | End Sequence (own file: it ends the Target area) |
@@ -32,7 +32,7 @@ NOT v3-format files for the upgrader (see "Not covered").
 | `SPT-90 Send via GNS and Ground Station (opt-in).json` | none | opt-in | <5 s | Send via GNS / Ground Station wrapped around an Annotation: **sends nothing** as shipped |
 | `_tools\check_sptest_log.py` | | | | Log checker (Python 2.7 or 3) |
 | `_tools\sptest_manifest.json` | | | | Expected test IDs, kinds and known issues per suite (read by the checker) |
-| `_tools\sptest_exit.cmd` | | | | Trivial helper: exits with its first argument (LG-R01) |
+| `_tools\sptest_exit.cmd` | | | | Trivial helper: exits with its first argument; a second one goes to the user environment variable NINAESRC first (LG-R01, LG-XS01..XS03) |
 | `_tools\harness\` | | | | Generator / verifier source (C#) and scripts to regenerate and re-verify everything |
 | `COVERAGE.md` | | | | Item-by-item coverage with test IDs |
 
@@ -108,6 +108,11 @@ S+ v4 build output (the closest binaries to your 1045 available offline).
 | SF Safety logic (SAFE) | 4 / 1 / 0 / 0 / 0 | 4 / 1 / 0 / 0 / 0 |
 | D2 Visual checks | 0 / 0 / 0 / 0 / 2 | 0 / 0 / 0 / 0 / 2 |
 | MSG GNS / Ground Station | 2 / 0 / 0 / 0 / 0 | 2 / 0 / 0 / 0 / 0 |
+
+Re-measured on 2026-11-30 for the suites that test External Script + and Wait Until Safe + (1069 packages + the S+ tree of
+`review/spt-coverage`, the harness on a private desktop; not run on 1037): **LG 56 / 3 / 0 / 0 / 4**, 0 unexpected ERRORs, checker exit
+code 3. The new LG-XS01..XS04 pass, LG-XS01..XS03 in 46 s each (the NINAESRC reset, see "Safety and side effects"); LG-A09, LG-A11, LG-E04
+and LG-R01B, KNOWN on 16 Nov, pass now; LG-P01..P03 (C4) stay KNOWN.
 
 Every judged log window was clean (0 unexpected ERRORs), every canary and RELOAD test passed, and the checker ended with exit code 3
 ("only documented known issues") for LG, FT, TR and SF, 0 for the others. Every KNOWN is a real S+ v4 or NINA behaviour, not a test fault:
@@ -222,7 +227,8 @@ Succeed react.
 - No suite auto-runs, connects equipment or uses `-r`. `SPT-00` and `SPT-20` start with a NINA Message Box ("this file must NOT be run, press
   Cancel") followed by an End Sequence, so an accidental Start runs nothing; `SPT-20` also defines `SAFE = 1` before its When Becomes Unsafe.
 - Every wait that could hang if the item under test broke is bounded by NINA core (Loop for Time Span + Loop 1x on the instruction set):
-  LG-V06 30 s, LG-R01 40 s, LG-W02 30 s, TR-RL03 40 s, SF-U01/U02 20 s, SF-O01 20 s, SF-O02 30 s, DS-02/03 30 s, DS-05 30 s, DS-07 150 s.
+  LG-V06 30 s, LG-R01 40 s, LG-W02 30 s, LG-XS01..XS03 300 s, LG-XS04 30 s, TR-RL03 40 s, SF-U01/U02 20 s, SF-O01 20 s, SF-O02 30 s,
+  DS-02/03 30 s, DS-05 30 s, DS-07 150 s.
   A broken item then FAILs instead of hanging. Wait Indefinitely is escaped by a Loop for Time Span (LG-W01) or End Instruction Set (LG-W02),
   When Becomes Unsafe bodies start with a 1 s wait (a runaway loop is capped at 1 Hz), and S+ Breakpoints continue by themselves after 60 s.
 - All When / When Becomes Unsafe triggers use **Interrupt = off** (with Interrupt on they cancel and restart the whole sequence).
@@ -234,11 +240,22 @@ Succeed react.
   run the device suites in a cloned profile whose image path points to a scratch folder.
 - Add Image Pattern registers its tokens (`$$SPTID$$`, `$$SPTCAT$$`) in NINA's image-pattern list when the file is loaded (validation) and
   shows a toast; they stay until NINA restarts.
-- LG-R01 runs `_tools\sptest_exit.cmd` through NINA's External Script (a console window may flash). Nothing else is executed. NINA needs
-  the script's absolute path and expands no environment variables in it, so the shipped SPT-01 (and the catalogue) name the conventional
-  location `%USERPROFILE%\Documents\N.I.N.A\SequencerPlus Tests\_tools\sptest_exit.cmd` literally. Until that instruction names the real path,
-  NINA's pre-run checklist reports the missing command, and starting anyway makes LG-R01 retry until its 40 s bound ends it (FAIL).
-  Regenerate with `--exit-script` (see "Regenerating"), or edit that External Script instruction.
+- LG-R01 runs `_tools\sptest_exit.cmd` through NINA's External Script, and LG-XS01..XS03 through S+'s External Script + (a console window
+  may flash each time); LG-XS04 names a script next to it that does not exist. Nothing else is executed. NINA needs the script's absolute
+  path and expands no environment variables in it, so the shipped SPT-01 (and the catalogue) name the conventional location
+  `%USERPROFILE%\Documents\N.I.N.A\SequencerPlus Tests\_tools\sptest_exit.cmd` literally. Until those instructions name the real path, NINA's
+  pre-run checklist reports LG-R01's missing command, and starting anyway makes LG-R01 retry until its 40 s bound ends it (FAIL) and
+  LG-XS01..XS03 FAIL. (The External Script + instructions sit in If Fails' watched slot, which the checklist does not inspect, so they add no
+  checklist issue. LG-XS03's would add one even with the real path: External Script + evaluates its `{lgXS03n * 2 + 1}` placeholder when it
+  validates and reports "Not Evaluated: lgXS03n", because that Variable has not run yet.) Regenerate with `--exit-script` (see
+  "Regenerating"), or edit those instructions. LG-XS02 needs the `sptest_exit.cmd` of 30 Nov or later: an older copy ignores the NINAESRC
+  argument.
+- External Script + resets the user environment variable `NINAESRC` (`HKCU\Environment`) to -2147483648 before every run, as Sequencer+
+  always does, and reads it back afterwards. LG-XS02's script sets it to 42 (`reg add`), and LG-XS03's run resets it, so a complete run of
+  SPT-01 leaves -2147483648 there. The variable stays defined until it is deleted. The reset goes through .NET's
+  `Environment.SetEnvironmentVariable(..., User)`, which broadcasts WM_SETTINGCHANGE and waits up to 1 s for every window that does not
+  answer at once. On the development PC that call alone took about 46 s on 30 Nov (47-126 s from a private desktop), so each of
+  LG-XS01..XS03 can take minutes; their OBS lines record how long.
 - SPT-90 sends nothing as shipped (the wrapped instruction is an Annotation). Only if you replace it by a real GNS / Ground Station
   instruction will a real message be sent. The installed Ground Station / Discord Alert plugins react to failures only through their own
   triggers, which no file contains; plugins that act on every sequence or saved frame (Night Summary, Subframes.io, Web Session History,
@@ -275,8 +292,8 @@ Succeed react.
    the existing S+ build output; S+ upgrader registered as in NINA. All 14 sequences and 8 templates load on both; **0 Unknown items,
    0 "NOT AVAILABLE"**. Re-serialization is byte-identical except: When / Conditional Trigger predicates (deleted on load: the S+ defect
    below), `TemplateContainer` -> `IfContainer`, and harmless runtime fields (Switch Filter `ComboBoxText`, the cached coordinates of the
-   sidereal-time-dependent Ra expressions in SPT-11). SPT-00, regenerated on 2026-11-30, was verified again on 1069 only, with NINA's
-   native libraries: 0 Unknown items, 0 "NOT AVAILABLE", no new re-serialization difference.
+   sidereal-time-dependent Ra expressions in SPT-11). SPT-00 and SPT-01, regenerated on 2026-11-30, were verified again on 1069 only, with
+   NINA's native libraries: 0 Unknown items, 0 "NOT AVAILABLE", no new re-serialization difference.
 3. **NINA pre-sequence checklist** (NINA's exact `Sequencer.Validate` traversal): **0 issues** for every no-equipment suite (SPT-01..05, 21,
    90) on 1069 and 1037, so they start without the modal. Device suites list only "not connected" / image-folder issues (on pre-1050 builds
    also "Undefined: Safety_/Mount_/Focuser_..." while their devices are not connected, which the prerequisites rule out); `SPT-30` lists

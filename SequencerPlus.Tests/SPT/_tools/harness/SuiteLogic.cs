@@ -10,15 +10,20 @@ namespace SPTestHarness {
         const string IFT = SP + "IfTimeout";
         const string RUASX = SP + "RepeatUntilAllSucceed";
         const string EISX = SP + "EndInstructionSet";
+        const string XS = SP + "ExternalScript";
         const string C4 = "C4 (NINA >= 1066): SequentialStrategy pads each fast repeat to 250 ms after 10 fast iterations";
 
         public static void Build() {
             var s = NewSuite("LG", "SPT-01 Logic and expressions (no equipment).json", "Logic and expressions", "none",
                 "If/Then/Else, If Fails, If Timed Out, Repeat Until All Succeed, End Instruction Set, Breakpoint, Wait Indefinitely, " +
-                "Constant/Variable Container, arrays, For Each, the S+ expression functions, NINA core variables/constants, C4, A2/A3 observations.");
+                "Constant/Variable Container, arrays, For Each, the S+ expression functions, NINA core variables/constants, C4, A2/A3 observations, " +
+                "External Script + exit codes.");
             s.RunNotes = "Runs unattended in about 1.5 minutes on NINA 1045 (about 2.5 minutes on 1066+ because of loop pacing). Starts no equipment. " +
                          "Breakpoint shows a 'Breakpoint: SPTEST LG-B01' toast and If Timed Out a 'Timed out!' toast; both close by themselves. " +
-                         "LG-R01 runs the trivial script _tools\\sptest_exit.cmd (a console window may flash). Reload the file before re-running it.";
+                         "LG-R01 and LG-XS01..XS03 run the trivial script _tools\\sptest_exit.cmd (a console window may flash). External Script + resets the " +
+                         "user environment variable NINAESRC before every run; LG-XS02's script sets it, and LG-XS03's run resets it again. On some PCs that " +
+                         "reset takes a minute or more per External Script + run (see LG-XS01), which adds up to a few minutes. " +
+                         "Reload the file before re-running it.";
 
             Canaries();
             Variables();
@@ -28,6 +33,7 @@ namespace SPTestHarness {
             Flow();
             Containers();
             Observations();
+            ExternalScripts();
             FinishSuite(s);
         }
 
@@ -339,6 +345,51 @@ namespace SPTestHarness {
                       XErr("LG-OB4", IfFailed(G.ITE("Safety_IsSafe == 0", new object[] { SetVar("lgOB4", "1") }, new object[] { SetVar("lgOB4", "2") }, "LG-OB4 If"), SetVar("lgOB4", "3"))),
                       Obs("LG-OB4", "branch={lgOB4} (1 = Then, 2 = Else, 3 = predicate error)"))
                 .Note("The If sits in If Fails' watched slot, which NINA's pre-run checklist does not inspect, so an Undefined symbol cannot block the start.");
+        }
+
+        static void ExternalScripts() {
+            const string Slow = "External Script + resets NINAESRC with Environment.SetEnvironmentVariable(User) before it starts the script, and that call " +
+                                "broadcasts WM_SETTINGCHANGE, waiting up to 1 s for every window that does not answer: on some PCs that takes a minute or more, " +
+                                "hence the 300 s bound. The OBS line records how long the run took.";
+            Case("LG-XS01", "External Script + stores a non-zero exit code in LastExternalScriptExitCode and does not fail", "external", XS)
+                .With(DefVar("lgXS01f", "0"), DefVar("lgXS01t0", "0"), DefVar("lgXS01t1", "0"),
+                      SnapNow("lgXS01t0"),
+                      Bound("LG-XS01 bound 300 s", 300, IfFailed(ExitScriptPlus("3"), Inc("lgXS01f"))),
+                      SnapNow("lgXS01t1"),
+                      Obs("LG-XS01", "External Script + took {lgXS01t1 - lgXS01t0} s"),
+                      Assert("LG-XS01", "lgXS01f == 0 && LastExternalScriptExitCode == 3",
+                          "failed={lgXS01f} exit code={LastExternalScriptExitCode} (expected 0 and 3; failed=1 = the exit code failed the instruction, as it fails NINA's External Script)"))
+                .Note("NINA's External Script fails on a non-zero exit code; External Script + stores the code in NINA's LastExternalScriptExitCode and succeeds. " +
+                      "Every External Script + here sits in If Fails' watched slot, which NINA's pre-run checklist does not inspect, so the placeholder script path adds no checklist issue. " + Slow);
+            Case("LG-XS02", "External Script + returns the NINAESRC value its script sets instead of the exit code", "external", XS)
+                .With(DefVar("lgXS02f", "0"), DefVar("lgXS02t0", "0"), DefVar("lgXS02t1", "0"),
+                      SnapNow("lgXS02t0"),
+                      Bound("LG-XS02 bound 300 s", 300, IfFailed(ExitScriptPlus("1 42"), Inc("lgXS02f"))),
+                      SnapNow("lgXS02t1"),
+                      Obs("LG-XS02", "External Script + took {lgXS02t1 - lgXS02t0} s"),
+                      Assert("LG-XS02", "lgXS02f == 0 && LastExternalScriptExitCode == 42",
+                          "failed={lgXS02f} exit code={LastExternalScriptExitCode} (expected 0 and 42; 1 = the exit code won: NINAESRC was ignored, or the _tools\\sptest_exit.cmd that ran is an older copy without the NINAESRC argument)"))
+                .Note("The script writes 42 to the user environment variable NINAESRC (reg add) and exits 1. External Script + resets NINAESRC before every run, so LG-XS03 clears it again. " + Slow);
+            Case("LG-XS03", "External Script + replaces {expressions} in the command line by their values", "external", XS)
+                .With(DefVar("lgXS03f", "0"), DefVar("lgXS03n", "3"), DefVar("lgXS03t0", "0"), DefVar("lgXS03t1", "0"),
+                      SnapNow("lgXS03t0"),
+                      Bound("LG-XS03 bound 300 s", 300, IfFailed(ExitScriptPlus("{lgXS03n * 2 + 1}"), Inc("lgXS03f"))),
+                      SnapNow("lgXS03t1"),
+                      Obs("LG-XS03", "External Script + took {lgXS03t1 - lgXS03t0} s"),
+                      Assert("LG-XS03", "lgXS03f == 0 && LastExternalScriptExitCode == 7",
+                          "failed={lgXS03f} exit code={LastExternalScriptExitCode} (expected 0 and 7 = 3 * 2 + 1; failed=1 = the placeholder made the command line an error)"))
+                .Note(Slow);
+            Case("LG-XS04", "External Script + fails when its command is missing and leaves LastExternalScriptExitCode alone", "external", XS)
+                .With(DefVar("lgXS04a", "-1"), DefVar("lgXS04f", "0"),
+                      SetVar("lgXS04a", "LastExternalScriptExitCode"),
+                      Bound("LG-XS04 bound 30 s", 30, XErr("LG-XS04", IfFailed(ScriptPlus("\"" + MissingScriptPath + "\" 6"), SetVar("lgXS04f", "1")))),
+                      Assert("LG-XS04", "lgXS04f == 1 && LastExternalScriptExitCode == lgXS04a",
+                          "If Fails body ran={lgXS04f}, exit code {lgXS04a} before and {LastExternalScriptExitCode} after (expected 1, and no change)"))
+                .XAllow("Failed validation: .*ExternalScript", "Command not found", "External script was unable to run successfully", "Instruction .* failed after")
+                .XRequire("(Failed validation: .*sptest_no_such_script\\.cmd.* External Command Not Found|Command not found: .*sptest_no_such_script\\.cmd)")
+                .Note("The External Script + names sptest_no_such_script.cmd next to sptest_exit.cmd, which does not exist. NINA validates an instruction before it runs it, " +
+                      "so it fails the instruction with 'Failed validation: ... External Command Not Found' and External Script + never starts (run anyway, S+ would log " +
+                      "'Command not found'). Either way NINAESRC is not touched, so this run is quick.");
         }
     }
 }

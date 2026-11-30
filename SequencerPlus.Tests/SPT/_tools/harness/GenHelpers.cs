@@ -14,6 +14,7 @@ namespace SPTestHarness {
         public const string SP = "NINA.Plugin.SequencerPlus.";
         public const string DefaultScriptPath = @"%USERPROFILE%\Documents\N.I.N.A\SequencerPlus Tests\_tools\sptest_exit.cmd";
         public static string ScriptPath = DefaultScriptPath;
+        public static string MissingScriptPath => System.IO.Path.Combine(System.IO.Path.GetDirectoryName(ScriptPath), "sptest_no_such_script.cmd");
 
         // ---------- NINA core expression items ----------
         public static ISequenceItem DefVar(string name, string definition) {
@@ -277,5 +278,7 @@ namespace SPTestHarness {
             Build.Set(s, "Script", scriptText);
             return s;
         }
+
+        public static ISequenceItem ExitScriptPlus(string arguments) => ScriptPlus("\"" + ScriptPath + "\" " + arguments);
     }
 }

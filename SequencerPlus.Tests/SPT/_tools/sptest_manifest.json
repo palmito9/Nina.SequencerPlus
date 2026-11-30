@@ -8,8 +8,8 @@
       "equipment": "none",
       "runnable": true,
       "expectDone": true,
-      "description": "If/Then/Else, If Fails, If Timed Out, Repeat Until All Succeed, End Instruction Set, Breakpoint, Wait Indefinitely, Constant/Variable Container, arrays, For Each, the S+ expression functions, NINA core variables/constants, C4, A2/A3 observations.",
-      "runNotes": "Runs unattended in about 1.5 minutes on NINA 1045 (about 2.5 minutes on 1066+ because of loop pacing). Starts no equipment. Breakpoint shows a 'Breakpoint: SPTEST LG-B01' toast and If Timed Out a 'Timed out!' toast; both close by themselves. LG-R01 runs the trivial script _tools\\sptest_exit.cmd (a console window may flash). Reload the file before re-running it.",
+      "description": "If/Then/Else, If Fails, If Timed Out, Repeat Until All Succeed, End Instruction Set, Breakpoint, Wait Indefinitely, Constant/Variable Container, arrays, For Each, the S+ expression functions, NINA core variables/constants, C4, A2/A3 observations, External Script + exit codes.",
+      "runNotes": "Runs unattended in about 1.5 minutes on NINA 1045 (about 2.5 minutes on 1066+ because of loop pacing). Starts no equipment. Breakpoint shows a 'Breakpoint: SPTEST LG-B01' toast and If Timed Out a 'Timed out!' toast; both close by themselves. LG-R01 and LG-XS01..XS03 run the trivial script _tools\\sptest_exit.cmd (a console window may flash). External Script + resets the user environment variable NINAESRC before every run; LG-XS02's script sets it, and LG-XS03's run resets it again. On some PCs that reset takes a minute or more per External Script + run (see LG-XS01), which adds up to a few minutes. Reload the file before re-running it.",
       "cases": [
         {
           "id": "LG-C01",
@@ -1724,6 +1724,145 @@
           ],
           "expect": null,
           "notes": "The If sits in If Fails' watched slot, which NINA's pre-run checklist does not inspect, so an Undefined symbol cannot block the start.",
+          "minBuild": null
+        },
+        {
+          "id": "LG-XS01",
+          "title": "External Script + stores a non-zero exit code in LastExternalScriptExitCode and does not fail",
+          "area": "external",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.ExternalScript"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.ExternalScript",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfFailed",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Conditions.TimeSpanCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": "NINA's External Script fails on a non-zero exit code; External Script + stores the code in NINA's LastExternalScriptExitCode and succeeds. Every External Script + here sits in If Fails' watched slot, which NINA's pre-run checklist does not inspect, so the placeholder script path adds no checklist issue. External Script + resets NINAESRC with Environment.SetEnvironmentVariable(User) before it starts the script, and that call broadcasts WM_SETTINGCHANGE, waiting up to 1 s for every window that does not answer: on some PCs that takes a minute or more, hence the 300 s bound. The OBS line records how long the run took.",
+          "minBuild": null
+        },
+        {
+          "id": "LG-XS02",
+          "title": "External Script + returns the NINAESRC value its script sets instead of the exit code",
+          "area": "external",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.ExternalScript"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.ExternalScript",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfFailed",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Conditions.TimeSpanCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": "The script writes 42 to the user environment variable NINAESRC (reg add) and exits 1. External Script + resets NINAESRC before every run, so LG-XS03 clears it again. External Script + resets NINAESRC with Environment.SetEnvironmentVariable(User) before it starts the script, and that call broadcasts WM_SETTINGCHANGE, waiting up to 1 s for every window that does not answer: on some PCs that takes a minute or more, hence the 300 s bound. The OBS line records how long the run took.",
+          "minBuild": null
+        },
+        {
+          "id": "LG-XS03",
+          "title": "External Script + replaces {expressions} in the command line by their values",
+          "area": "external",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.ExternalScript"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.ExternalScript",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfFailed",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Conditions.TimeSpanCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": "External Script + resets NINAESRC with Environment.SetEnvironmentVariable(User) before it starts the script, and that call broadcasts WM_SETTINGCHANGE, waiting up to 1 s for every window that does not answer: on some PCs that takes a minute or more, hence the 300 s bound. The OBS line records how long the run took.",
+          "minBuild": null
+        },
+        {
+          "id": "LG-XS04",
+          "title": "External Script + fails when its command is missing and leaves LastExternalScriptExitCode alone",
+          "area": "external",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [
+            "Failed validation: .*ExternalScript",
+            "Command not found",
+            "External script was unable to run successfully",
+            "Instruction .* failed after"
+          ],
+          "xerrRequire": [
+            "(Failed validation: .*sptest_no_such_script\\.cmd.* External Command Not Found|Command not found: .*sptest_no_such_script\\.cmd)"
+          ],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.ExternalScript"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.ExternalScript",
+            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.IfFailed",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Conditions.TimeSpanCondition",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": "The External Script + names sptest_no_such_script.cmd next to sptest_exit.cmd, which does not exist. NINA validates an instruction before it runs it, so it fails the instruction with 'Failed validation: ... External Command Not Found' and External Script + never starts (run anyway, S+ would log 'Command not found'). Either way NINAESRC is not touched, so this run is quick.",
           "minBuild": null
         }
       ]
