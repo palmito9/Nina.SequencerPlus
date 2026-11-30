@@ -73,18 +73,16 @@ Present in the files: **41 / 41**.
 | `TakeManyExposures` (NINA.Sequencer.SequenceItem.Imaging) | SPT-00 Catalogue - every item once (DO NOT RUN).json<br>SPT-12 Camera, focuser, switch, guider (simulators).json | DC-02 | - | no |
 | `Center` (NINA.Sequencer.SequenceItem.Platesolving) | SPT-00 Catalogue - every item once (DO NOT RUN).json | - | - | no |
 | `MoveRotatorMechanical` (NINA.Sequencer.SequenceItem.Rotator) | SPT-00 Catalogue - every item once (DO NOT RUN).json<br>SPT-11 Mount, rotator, dome (simulators).json | DM-04 | - | no |
-| `WaitUntilSafe` (NINA.Sequencer.SequenceItem.SafetyMonitor) | SPT-00 Catalogue - every item once (DO NOT RUN).json<br>SPT-10 Safety monitor (simulator).json | DS-02 | - | no |
 | `SetSwitchValue` (NINA.Sequencer.SequenceItem.Switch) | SPT-00 Catalogue - every item once (DO NOT RUN).json<br>SPT-12 Camera, focuser, switch, guider (simulators).json | DC-06 | - | no |
 | `SlewScopeToAltAz` (NINA.Sequencer.SequenceItem.Telescope) | SPT-00 Catalogue - every item once (DO NOT RUN).json<br>SPT-11 Mount, rotator, dome (simulators).json | DM-01 | - | no |
 | `SlewScopeToRaDec` (NINA.Sequencer.SequenceItem.Telescope) | SPT-00 Catalogue - every item once (DO NOT RUN).json<br>SPT-11 Mount, rotator, dome (simulators).json<br>SPT-13 F1 Center After Drift inside S+ triggers (advanced).json | DM-02 | DF-01, DF-02, DF-03, DM-03A, DM-03B | no |
 | `Annotation` (NINA.Sequencer.SequenceItem.Utility) | SPT-00 Catalogue - every item once (DO NOT RUN).json<br>SPT-01 Logic and expressions (no equipment).json<br>SPT-02 Functions and templates (no equipment).json<br>SPT-03 Triggers (no equipment).json<br>SPT-04 End Sequence (no equipment).json<br>SPT-05 Safety logic via SAFE variable (no equipment).json<br>SPT-10 Safety monitor (simulator).json<br>SPT-11 Mount, rotator, dome (simulators).json<br>SPT-12 Camera, focuser, switch, guider (simulators).json<br>SPT-13 F1 Center After Drift inside S+ triggers (advanced).json<br>SPT-20 Editor playground C1 C2 C3 D1 (DO NOT RUN).json<br>SPT-21 D1 D2 visual checks while running.json<br>SPT-30 Validation probes (shows the pre-run checklist).json<br>SPT-90 Send via GNS and Ground Station (opt-in).json<br>SPTEST_FnSlow.template.json | - | D2-01, D2-02, DC-01, DC-02, DC-03, DC-04, DC-05, DC-06 (+128) | yes |
-| `ExternalScript` (NINA.Sequencer.SequenceItem.Utility) | SPT-00 Catalogue - every item once (DO NOT RUN).json<br>SPT-01 Logic and expressions (no equipment).json | LG-R01 | - | yes |
 | `WaitForTimeSpan` (NINA.Sequencer.SequenceItem.Utility) | SPT-00 Catalogue - every item once (DO NOT RUN).json<br>SPT-01 Logic and expressions (no equipment).json<br>SPT-02 Functions and templates (no equipment).json<br>SPT-03 Triggers (no equipment).json<br>SPT-05 Safety logic via SAFE variable (no equipment).json<br>SPT-10 Safety monitor (simulator).json<br>SPT-11 Mount, rotator, dome (simulators).json<br>SPT-12 Camera, focuser, switch, guider (simulators).json<br>SPT-21 D1 D2 visual checks while running.json | - | DC-01, DC-02, DC-03, DC-04, DC-05, DC-06, DC-09, DM-01 (+19) | yes |
 | `WaitUntil` (NINA.Sequencer.SequenceItem.Utility) | SPT-00 Catalogue - every item once (DO NOT RUN).json<br>SPT-01 Logic and expressions (no equipment).json | LG-V06 | - | yes |
 | `DitherAfterExposures` (NINA.Sequencer.Trigger.Guider) | SPT-00 Catalogue - every item once (DO NOT RUN).json<br>SPT-12 Camera, focuser, switch, guider (simulators).json | DC-07 | DC-03 | no |
 | `SwitchFilter` (NINA.Sequencer.SequenceItem.FilterWheel) | SPT-00 Catalogue - every item once (DO NOT RUN).json<br>SPT-12 Camera, focuser, switch, guider (simulators).json | - | DC-03 | no |
 
-Present in the files: **27 / 27**.
+Present in the files: **25 / 25**.
 
 ## S+ expression functions (registered in Plugin/SequencerPlus.cs)
 

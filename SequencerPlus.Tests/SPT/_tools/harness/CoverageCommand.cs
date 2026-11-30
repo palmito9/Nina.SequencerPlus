@@ -15,9 +15,9 @@ namespace SPTestHarness {
             "NINA.Sequencer.SequenceItem.Expressions.ResetVariableToDate", "NINA.Sequencer.SequenceItem.Expressions.Variable", "NINA.Sequencer.SequenceItem.FlatDevice.TrainedDarkFlatExposure",
             "NINA.Sequencer.SequenceItem.FlatDevice.TrainedFlatExposure", "NINA.Sequencer.SequenceItem.Focuser.MoveFocuserAbsolute", "NINA.Sequencer.SequenceItem.Focuser.MoveFocuserRelative",
             "NINA.Sequencer.SequenceItem.Imaging.SmartExposure", "NINA.Sequencer.SequenceItem.Imaging.TakeExposure", "NINA.Sequencer.SequenceItem.Imaging.TakeManyExposures",
-            "NINA.Sequencer.SequenceItem.Platesolving.Center", "NINA.Sequencer.SequenceItem.Rotator.MoveRotatorMechanical", "NINA.Sequencer.SequenceItem.SafetyMonitor.WaitUntilSafe",
+            "NINA.Sequencer.SequenceItem.Platesolving.Center", "NINA.Sequencer.SequenceItem.Rotator.MoveRotatorMechanical",
             "NINA.Sequencer.SequenceItem.Switch.SetSwitchValue", "NINA.Sequencer.SequenceItem.Telescope.SlewScopeToAltAz", "NINA.Sequencer.SequenceItem.Telescope.SlewScopeToRaDec",
-            "NINA.Sequencer.SequenceItem.Utility.Annotation", "NINA.Sequencer.SequenceItem.Utility.ExternalScript", "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation", "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan",
             "NINA.Sequencer.SequenceItem.Utility.WaitUntil", "NINA.Sequencer.Trigger.Guider.DitherAfterExposures", "NINA.Sequencer.SequenceItem.FilterWheel.SwitchFilter"
         };
 

@@ -7,9 +7,10 @@ adversarially (details at the end).
 
 Extended on 2026-11-30 to the two instructions Sequencer+ restored on 29 Nov, External Script + and Wait Until Safe +: both are in the
 catalogue (SPT-00), SPT-01 tests External Script +'s exit codes (LG-XS01..XS04), and SPT-05 Wait Until Safe + with `SAFE` (SF-W01,
-SF-W02).
+SF-W02). Since that restoration the upgrader keeps v3's External Script + and Wait Until Safe + as S+ instructions, so NINA's External
+Script and Wait Until Safe are no longer among its targets; they stay in the files, because LG-R01 and DS-02 use them.
 
-**Scope (as interpreted):** (1) 100 % of the S+ v4 MEF exports (41 sequence-entity types) plus the 5 S+ expression functions; (2) each of the 27
+**Scope (as interpreted):** (1) 100 % of the S+ v4 MEF exports (41 sequence-entity types) plus the 5 S+ expression functions; (2) each of the 25
 NINA 3.3 target types of `SequencerPlusUpgrader.cs` at least once, plus any NINA item needed to drive an S+ item; (3) NOT NINA's full catalogue and
 NOT v3-format files for the upgrader (see "Not covered").
 
@@ -303,7 +304,7 @@ Succeed react.
    also "Undefined: Safety_/Mount_/Focuser_..." while their devices are not connected, which the prerequisites rule out); `SPT-30` lists
    exactly the designed probe issues; the catalogue lists equipment issues plus the inherent Send-via-Ground-Station / DIY-flip-runner ones.
 4. **Coverage by reflection** over the built plugin: 41/41 exported S+ sequence-entity types present (40/41 survive a load, see
-   `TemplateContainer`), 27/27 NINA mapping targets, 5/5 S+ functions. See `COVERAGE.md`.
+   `TemplateContainer`), 25/25 NINA mapping targets, 5/5 S+ functions. See `COVERAGE.md`.
 5. **Executed headlessly** in NINA's real sequencer (1069 packages + S+ `s1069`, and the 1037 binaries + the S+ build output), with the log
    checker run on the resulting NINA logs: results above.
 6. **In-app load on the installed NINA 3.3.0.1045** (DEMO profile, nothing connected, never started), one NINA start per file with
