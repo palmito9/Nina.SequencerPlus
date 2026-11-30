@@ -27,6 +27,14 @@ namespace SPTestHarness {
             ("array_average", new[] { "LG-A01", "LG-A02", "LG-F07" }),
             ("string_concat", new[] { "LG-F01", "LG-F02", "LG-V04", "FT-06" }),
             ("format", new[] { "LG-F03", "LG-F04", "LG-F05", "LG-F06" }),
+            ("CtoF", new[] { "LG-F08" }),
+            ("MStoMPH", new[] { "LG-F09" }),
+            ("KPHtoMPH", new[] { "LG-F09" }),
+            ("altitude", new[] { "LG-F10" }),
+            ("length", new[] { "LG-F11", "LG-F12" }),
+            ("sumOfValues", new[] { "LG-F11", "LG-F12" }),
+            ("averageOfValues", new[] { "LG-F11", "LG-F12" }),
+            ("dateTime", new[] { "LG-F13" }),
         };
 
         public static int Run(string[] args) {

@@ -34,6 +34,7 @@ namespace SPTestHarness {
             Containers();
             Observations();
             ExternalScripts();
+            V3Functions();
             FinishSuite(s);
         }
 
@@ -390,6 +391,44 @@ namespace SPTestHarness {
                 .Note("The External Script + names sptest_no_such_script.cmd next to sptest_exit.cmd, which does not exist. NINA validates an instruction before it runs it, " +
                       "so it fails the instruction with 'Failed validation: ... External Command Not Found' and External Script + never starts (run anyway, S+ would log " +
                       "'Command not found'). Either way NINAESRC is not touched, so this run is quick.");
+        }
+
+        static void V3Functions() {
+            const string V3 = "Sequencer+ 3's functions, registered again under the Sequencer+ provider (8b49db4). Neither NINA nor Sequencer Powerups 4.0.0.128 " +
+                              "defines these names, so they need no prefix.";
+            Case("LG-F08", "CtoF converts Celsius to Fahrenheit (v3 function)", "functions")
+                .With(DefVar("lgF08", "20"),
+                      Assert("LG-F08", "CtoF(0) == 32 && CtoF(100) == 212 && CtoF(-40) == -40 && Abs(CtoF(37) - 98.6) < 0.000001 && CtoF(lgF08) == 68",
+                          "CtoF(0)={CtoF(0)} CtoF(100)={CtoF(100)} CtoF(-40)={CtoF(-40)} CtoF(37)={CtoF(37)} CtoF(lgF08)={CtoF(lgF08)} (expected 32, 212, -40, 98.6 and 68)"))
+                .Note(V3 + " lgF08 = 20 shows that the argument is evaluated, not only a literal.");
+            Case("LG-F09", "MStoMPH and KPHtoMPH convert to miles per hour with v3's factors 2.237 and 0.621 (v3 functions)", "functions")
+                .With(Assert("LG-F09", "Abs(MStoMPH(10) - 22.37) < 0.000001 && Abs(KPHtoMPH(100) - 62.1) < 0.000001",
+                          "MStoMPH(10)={MStoMPH(10)} KPHtoMPH(100)={KPHtoMPH(100)} (expected 22.37 and 62.1)"))
+                .Note(V3);
+            Case("LG-F10", "altitude meets two identities that hold for any site at any time (v3 function)", "functions")
+                .With(DefVar("lgF10s", "0"), DefVar("lgF10o", "99"),
+                      SetVar("lgF10s", "Pow(Sin(Rad(altitude(0, 0))), 2) + Pow(Sin(Rad(altitude(6, 0))), 2) + Pow(Sin(Rad(altitude(0, 90))), 2)"),
+                      SetVar("lgF10o", "altitude(5.59, -5.39) + altitude(17.59, 5.39)"),
+                      Obs("LG-F10", "pole altitude (the site latitude)={altitude(0, 90)} M42 altitude now={altitude(5.59, -5.39)} sum of sin^2={lgF10s} M42 + its opposite point={lgF10o}"),
+                      Assert("LG-F10", "Abs(lgF10s - 1) < 0.0001 && Abs(lgF10o) < 0.001",
+                          "sum of sin^2={lgF10s} (expected 1) M42 + its opposite point={lgF10o} (expected 0)"))
+                .Note(V3 + " altitude(RA in hours, Dec in degrees) depends on the site in NINA's settings and on the time, so the test checks two identities " +
+                      "that hold for any site at any moment: the sin^2 of the altitudes of three perpendicular directions (RA 0 h and 6 h on the celestial equator, " +
+                      "and the celestial pole) add up to 1, and the opposite point of the sky (RA + 12 h, -Dec) has the opposite altitude. Each identity is one " +
+                      "expression, so all its terms see the same time. The OBS line shows the pole's altitude, which is the site latitude.");
+            Case("LG-F11", "length, sumOfValues and averageOfValues read an S+ array (v3 functions)", "functions")
+                .With(InitArray("sptArrJ"), PutArray("sptArrJ", "0", "2"), PutArray("sptArrJ", "1", "4"), PutArray("sptArrJ", "2", "9"),
+                      Assert("LG-F11", "length('sptArrJ') == 3 && sumOfValues('sptArrJ') == 15 && averageOfValues('sptArrJ') == 5",
+                          "length={length('sptArrJ')} sum={sumOfValues('sptArrJ')} average={averageOfValues('sptArrJ')} (expected 3, 15 and 5)"))
+                .Note(V3 + " They share array_length, array_sum and array_average's implementations.");
+            Case("LG-F12", "length, sumOfValues and averageOfValues return -1 for a missing array (v3 functions)", "functions")
+                .With(Assert("LG-F12", "length('sptNoSuchArray') == -1 && sumOfValues('sptNoSuchArray') == -1 && averageOfValues('sptNoSuchArray') == -1",
+                          "length={length('sptNoSuchArray')} sum={sumOfValues('sptNoSuchArray')} average={averageOfValues('sptNoSuchArray')} (expected -1, -1 and -1)"))
+                .Note(V3);
+            Case("LG-F13", "dateTime returns 0, with or without arguments, as in Sequencer+ 3 (v3 function)", "functions")
+                .With(Assert("LG-F13", "dateTime() == 0 && dateTime(5) == 0 && dateTime('x', 2) == 0",
+                          "dateTime()={dateTime()} dateTime(5)={dateTime(5)} dateTime('x', 2)={dateTime('x', 2)} (expected 0, 0 and 0)"))
+                .Note(V3 + " v3 documented no dateTime; its implementation returned 0.");
         }
     }
 }
