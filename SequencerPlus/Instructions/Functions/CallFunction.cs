@@ -43,6 +43,7 @@ namespace NINA.Plugin.SequencerPlus {
         private TemplatedSequenceContainer selectedTemplate;
         private System.Collections.Generic.IList<ISequenceItem> savedItems;
         private readonly List<Variable> argumentVariables = new List<Variable>();
+        private readonly Dictionary<string, NINA.Sequencer.Logic.UserSymbol> boundReferences = new Dictionary<string, NINA.Sequencer.Logic.UserSymbol>(StringComparer.Ordinal);
 
         [JsonProperty]
         public string TemplateName { get; set; }
@@ -205,26 +206,7 @@ namespace NINA.Plugin.SequencerPlus {
             var template = SelectedTemplate ?? FindTemplate(TemplateName)
                 ?? throw new SequenceEntityFailedException("Selected Function not found: " + TemplateName);
 
-            var broker = SymbolBroker ?? SequencerPlusPlugin.SymbolBroker;
-            // A previous run of this instance left its argument Variables registered in this scope;
-            // release them so the new ones register under the same names.
-            foreach (var previous in argumentVariables) {
-                ((IDroppable)(object)previous).AttachNewParent(null);
-            }
-            argumentVariables.Clear();
-            foreach (var arg in Arguments) {
-                if (string.IsNullOrWhiteSpace(arg.Label)) continue;
-                var evalExpr = new NinaExpression(arg.Expression.Definition, (ISequenceEntity)(object)this);
-                evalExpr.Type = arg.Expression.Type ?? "Double";
-                evalExpr.SymbolBroker = broker;
-                evalExpr.Evaluate();
-                // Every argument, number or text, is a Variable in this call's scope: a nested call or a
-                // global symbol with the same name is not overwritten, and nothing outlives the call's scope.
-                // The constructor attaches the Variable here and evaluates it; attaching it again would
-                // re-create its expression unevaluated, which loses a text value.
-                var argVar = new Variable(arg.Label, ArgumentDefinition(arg.Label, evalExpr), (ISequenceContainer)(object)this);
-                argumentVariables.Add(argVar);
-            }
+            BindArguments();
 
             ISequenceContainer clone = (ISequenceContainer)((ICloneable)template.Container).Clone();
             clone.Name = "Function";
@@ -250,6 +232,80 @@ namespace NINA.Plugin.SequencerPlus {
             }
 
             await base.Execute(progress, token);
+        }
+
+        internal void BindArguments() {
+            var broker = SymbolBroker ?? SequencerPlusPlugin.SymbolBroker;
+            // A previous run of this instance left its argument Variables registered in this scope;
+            // release them so the new ones register under the same names.
+            foreach (var previous in argumentVariables) {
+                ((IDroppable)(object)previous).AttachNewParent(null);
+            }
+            argumentVariables.Clear();
+            var scope = NINA.Sequencer.Logic.UserSymbol.SymbolCache.GetOrAdd(this, _ => new NINA.Sequencer.Logic.UserSymbol.SymbolDictionary());
+            foreach (var bound in boundReferences) {
+                scope.TryRemove(bound);
+            }
+            boundReferences.Clear();
+            foreach (var arg in Arguments) {
+                if (string.IsNullOrWhiteSpace(arg.Label)) continue;
+                string referenced = ReferencedName(arg.Expression.Definition);
+                if (referenced != null) {
+                    var target = Parent == null ? null : NINA.Sequencer.Logic.UserSymbol.FindSymbol(referenced, Parent);
+                    if (target == null) {
+                        throw new SequenceEntityFailedException(MissingReference(arg.Label, referenced));
+                    }
+                    if (!scope.TryAdd(arg.Label, target)) {
+                        throw new SequenceEntityFailedException($"Argument {arg.Label}: the name {arg.Label} is already in use in this call");
+                    }
+                    boundReferences[arg.Label] = target;
+                    continue;
+                }
+                var evalExpr = new NinaExpression(arg.Expression.Definition, (ISequenceEntity)(object)this);
+                evalExpr.Type = arg.Expression.Type ?? "Double";
+                evalExpr.SymbolBroker = broker;
+                evalExpr.Evaluate();
+                // Every argument, number or text, is a Variable in this call's scope: a nested call or a
+                // global symbol with the same name is not overwritten, and nothing outlives the call's scope.
+                // The constructor attaches the Variable here and evaluates it; attaching it again would
+                // re-create its expression unevaluated, which loses a text value.
+                var argVar = new Variable(arg.Label, ArgumentDefinition(arg.Label, evalExpr), (ISequenceContainer)(object)this);
+                argumentVariables.Add(argVar);
+            }
+        }
+
+        internal static string ReferencedName(string definition) {
+            string text = definition?.Trim();
+            if (string.IsNullOrEmpty(text) || text.Length < 2 || text[0] != '_' || text[1] == '_') return null;
+            string name = text.Substring(1);
+            return NINA.Sequencer.Logic.UserSymbol.ValidSymbolRegex.IsMatch(name) ? name : null;
+        }
+
+        private static string MissingReference(string label, string name) =>
+            $"Argument {label}: _{name} passes {name} by reference, but no variable {name} is in scope";
+
+        private void AddMissingReferences(IList<string> issues) {
+            if (Parent == null) return;
+            ExpressionArg[] args;
+            try {
+                args = Arguments?.ToArray() ?? System.Array.Empty<ExpressionArg>();
+            } catch (InvalidOperationException) {
+                return;
+            }
+            foreach (var arg in args) {
+                string referenced = ReferencedName(arg?.Expression?.Definition);
+                if (referenced == null || IsParameterOfEnclosingFunction(referenced)) continue;
+                if (NINA.Sequencer.Logic.UserSymbol.FindSymbol(referenced, Parent) == null) {
+                    issues.Add(MissingReference(arg.Label, referenced));
+                }
+            }
+        }
+
+        private bool IsParameterOfEnclosingFunction(string name) {
+            for (ISequenceContainer container = Parent; container != null; container = container.Parent) {
+                if (container is DefineFunction function && function.Arguments.Any(a => a.Name == name)) return true;
+            }
+            return false;
         }
 
         // The definition of an argument's Variable: the value the argument has in the caller, written so
@@ -287,9 +343,11 @@ namespace NINA.Plugin.SequencerPlus {
         }
 
         public override bool Validate() {
-            if (NinaTemplateController == null) return true;
             var list = new List<string>();
-            if (selectedTemplate == null && TemplateName == null) {
+            AddMissingReferences(list);
+            if (NinaTemplateController == null) {
+                if (list.Count == 0) return true;
+            } else if (selectedTemplate == null && TemplateName == null) {
                 list.Add("A template must be selected!");
             } else if (TemplateName != null && selectedTemplate == null) {
                 TemplatedSequenceContainer found = FindTemplate(TemplateName);
