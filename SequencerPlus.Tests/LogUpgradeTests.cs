@@ -32,7 +32,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             });
 
             result["$type"]!.ToString().Should().Be("NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer");
-            result["Text"]!.ToString().Should().Be("Sensor {round(Camera_Temperature, 1)} C after {Uptime} s, focuser {Focuser_Position}");
+            result["Text"]!.ToString().Should().Be("Sensor {round(Camera_Temperature, 1)} C after {NINA_Uptime} s, focuser {Focuser_Position}");
             result.ContainsKey("Script").Should().BeFalse();
         }
 

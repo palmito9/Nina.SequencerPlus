@@ -176,8 +176,8 @@ namespace NINA.Plugin.SequencerPlus.Tests {
 
             Create().Upgrade(ctx, SequenceUpgradeStage.AfterPopulate, trigger);
 
-            trigger.PredicateExpression.Definition.Should().Be("Uptime > 60",
-                "v3 'TIME' symbol must be rewritten to v4 'Uptime' during the predicate transfer");
+            trigger.PredicateExpression.Definition.Should().Be("NINA_Uptime > 60",
+                "v3 'TIME' symbol must be rewritten to v4 'NINA_Uptime' during the predicate transfer");
         }
 
         // NOTE: IfConstant is redirected to NINA's ConditionalContainer and IfThenElse is
@@ -453,7 +453,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
 
             Create().Upgrade(ctx, SequenceUpgradeStage.AfterPopulate, item);
 
-            item.ExprExpression.Definition.Should().Be("Uptime + 1");
+            item.ExprExpression.Definition.Should().Be("NINA_Uptime + 1");
         }
 
         // ──────────────────────────────────────────────────────────

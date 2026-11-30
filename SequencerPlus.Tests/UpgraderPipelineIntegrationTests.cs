@@ -122,7 +122,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             var result = Stage1(IfThenElseType, V3IfThenElseJson("1", "TIME > 0"));
 
             result["$type"]!.ToString().Should().Be(IfThenElseType);
-            result["PredicateExpression"]!["Definition"]!.ToString().Should().Be("Uptime > 0",
+            result["PredicateExpression"]!["Definition"]!.ToString().Should().Be("NINA_Uptime > 0",
                 "v3 IfExpr becomes the Conditional Instruction Set predicate, with v3 symbols upgraded");
             result.ContainsKey("IfExpr").Should().BeFalse();
             result.ContainsKey("Predicate").Should().BeFalse("a null Predicate would throw on the generated double");
@@ -281,8 +281,8 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             rewritten["$type"].ToString().Should().Be(
                 "NINA.Sequencer.SequenceItem.Expressions.GlobalVariable, NINA.Sequencer");
             rewritten["Identifier"]?.ToString().Should().Be("G");
-            // TIME → Uptime via SymbolUpgradeMap
-            rewritten["OriginalDefinition"]?.ToString().Should().Be("Uptime");
+            // TIME → NINA_Uptime via SymbolUpgradeMap
+            rewritten["OriginalDefinition"]?.ToString().Should().Be("NINA_Uptime");
         }
 
         [Test]
@@ -308,7 +308,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             expr.Should().NotBeNull(
                 "v3 Expr must be reshaped to a v4 Expression object with the same key 'Expr'");
             expr["$type"].ToString().Should().Be("NINA.Sequencer.Logic.Expression, NINA.Sequencer");
-            expr["Definition"]?.ToString().Should().Be("Uptime + 1");
+            expr["Definition"]?.ToString().Should().Be("NINA_Uptime + 1");
             expr.ContainsKey("Expression").Should().BeFalse(
                 "v3 'Expression' field must become v4 'Definition'");
         }
@@ -387,8 +387,8 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             rewritten["$type"].ToString().Should().Be(
                 "NINA.Sequencer.SequenceItem.Telescope.SlewScopeToRaDec, NINA.Sequencer");
             (rewritten["RaExpression"]  as JObject)?["Definition"]?.ToString().Should().Be("12.5");
-            // Declination → DeclinationJ2000 via SymbolUpgradeMap
-            (rewritten["DecExpression"] as JObject)?["Definition"]?.ToString().Should().Be("DeclinationJ2000");
+            // Declination → Mount_DeclinationJ2000 via SymbolUpgradeMap
+            (rewritten["DecExpression"] as JObject)?["Definition"]?.ToString().Should().Be("Mount_DeclinationJ2000");
         }
 
         [Test]
@@ -690,7 +690,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             JObject result = SequencerPlusUpgrader.Stage1TypeRedirect(type, v3Json);
             result.Should().NotBeNull();
             result["$type"]!.ToString().Should().Be(type, "External Script + is an S+ instruction again");
-            result["Script"]!.ToString().Should().Be("\"C:\\scripts\\log.bat\" {Camera_Temperature} \"code {LastExternalScriptExitCode}\"");
+            result["Script"]!.ToString().Should().Be("\"C:\\scripts\\log.bat\" {Camera_Temperature} \"code {NINA_LastExternalScriptExitCode}\"");
         }
 
         // ──────────────────────────────────────────────────────────

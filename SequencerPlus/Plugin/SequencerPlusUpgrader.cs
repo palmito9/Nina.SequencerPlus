@@ -37,27 +37,83 @@ namespace NINA.Plugin.SequencerPlus {
     public class SequencerPlusUpgrader : ISequenceEntityUpgrader {
 
         private static readonly IReadOnlyDictionary<string, string> SymbolUpgradeMap =
-            new Dictionary<string, string> {
-                { "TIME",                "Uptime" },
-                { "EXITCODE",            "LastExternalScriptExitCode" },
-                { "RightAscension",      "RightAscensionJ2000" },
-                { "Declination",         "DeclinationJ2000" },
-                { "FocuserPosition",     "Focuser_Position" },
-                { "FocuserTemperature",  "Focuser_Temperature" },
-                { "SensorTemp",          "Camera_Temperature" },
-                { "camera__PixelSize",   "Camera_PixelSize" },
-                { "camera__XSize",       "Camera_XSize" },
-                { "camera__YSize",       "Camera_YSize" },
-                { "camera__CoolerPower", "Camera_CoolerPower" },
-                { "camera__CoolerOn",    "Camera_CoolerOn" },
-                { "RotatorPosition",     "Rotator_Position" },
-                { "CurrentFilter",       "CurrentFilterIndex" },
-                { "TS_WaitStart",        "TS_NextTargetStart" },
-                { "TS_TargetName",       "TS_CurrentTargetName" },
-                { "TS_ProjectName",      "TS_CurrentProjectName" },
-                { "TS_Target_Rotation",  "TS_CurrentTargetRotation" },
-                { "TS_Target_RA",        "TS_CurrentTargetRA" },
-                { "TS_Target_Dec",       "TS_CurrentTargetDec" },
+            new Dictionary<string, string>(StringComparer.Ordinal) {
+                { "TIME",                      "NINA_Uptime" },
+                { "EXITCODE",                  "NINA_LastExternalScriptExitCode" },
+                { "TargetRA",                  "NINA_TargetRAJ2000" },
+                { "TargetDec",                 "NINA_TargetDecJ2000" },
+                { "TargetName",                "NINA_TargetName" },
+                { "TargetRotation",            "NINA_TargetPositionAngle" },
+                { "MoonAltitude",              "NINA_MoonAltitude" },
+                { "MoonIllumination",          "NINA_MoonIllumination" },
+                { "SunAltitude",               "NINA_SunAltitude" },
+                { "SunAzimuth",                "NINA_SunAzimuth" },
+                { "LocalSiderealTime",         "NINA_LocalSiderealTime" },
+                { "Altitude",                  "Mount_Altitude" },
+                { "Azimuth",                   "Mount_Azimuth" },
+                { "AtPark",                    "Mount_AtPark" },
+                { "RightAscension",            "Mount_RightAscensionJ2000" },
+                { "Declination",               "Mount_DeclinationJ2000" },
+                { "SideOfPier",                "Mount_SideOfPier" },
+                { "PierUnknown",               "Mount_PierUnknown" },
+                { "PierEast",                  "Mount_PierEast" },
+                { "PierWest",                  "Mount_PierWest" },
+                { "IsSafe",                    "Safety_IsSafe" },
+                { "RoofStatus",                "SequencerPlus_RoofStatus" },
+                { "RoofNotOpen",               "SequencerPlus_RoofNotOpen" },
+                { "RoofOpen",                  "SequencerPlus_RoofOpen" },
+                { "RoofCannotOpenOrRead",      "SequencerPlus_RoofCannotOpenOrRead" },
+                { "FocuserPosition",           "Focuser_Position" },
+                { "FocuserTemperature",        "Focuser_Temperature" },
+                { "SensorTemp",                "Camera_Temperature" },
+                { "camera__PixelSize",         "Camera_PixelSize" },
+                { "camera__XSize",             "Camera_XSize" },
+                { "camera__YSize",             "Camera_YSize" },
+                { "camera__CoolerPower",       "Camera_CoolerPower" },
+                { "camera__CoolerOn",          "Camera_CoolerOn" },
+                { "ShutterStatus",             "Dome_ShutterStatus" },
+                { "ShutterNone",               "Dome_ShutterUnknown" },
+                { "ShutterOpen",               "Dome_ShutterOpen" },
+                { "ShutterClosed",             "Dome_ShutterClosed" },
+                { "ShutterOpening",            "Dome_ShutterOpening" },
+                { "ShutterClosing",            "Dome_ShutterClosing" },
+                { "ShutterError",              "Dome_ShutterError" },
+                { "DomeAzimuth",               "Dome_Azimuth" },
+                { "CoverState",                "FlatPanel_CoverState" },
+                { "CoverUnknown",              "FlatPanel_CoverUnknown" },
+                { "CoverNeitherOpenNorClosed", "FlatPanel_CoverNeitherOpenNorClosed" },
+                { "CoverClosed",               "FlatPanel_CoverClosed" },
+                { "CoverOpen",                 "FlatPanel_CoverOpen" },
+                { "CoverError",                "FlatPanel_CoverError" },
+                { "CoverNotPresent",           "FlatPanel_CoverNotPresent" },
+                { "RotatorPosition",           "Rotator_MechanicalPosition" },
+                { "CurrentFilter",             "FilterWheel_CurrentFilterIndex" },
+                { "CloudCover",                "Weather_CloudCover" },
+                { "DewPoint",                  "Weather_DewPoint" },
+                { "Humidity",                  "Weather_Humidity" },
+                { "Pressure",                  "Weather_Pressure" },
+                { "RainRate",                  "Weather_RainRate" },
+                { "SkyBrightness",             "Weather_SkyBrightness" },
+                { "SkyQuality",                "Weather_SkyQuality" },
+                { "SkyTemperature",            "Weather_SkyTemperature" },
+                { "StarFWHM",                  "Weather_StarFWHM" },
+                { "Temperature",               "Weather_Temperature" },
+                { "WindDirection",             "Weather_WindDirection" },
+                { "WindGust",                  "Weather_WindGust" },
+                { "WindSpeed",                 "Weather_WindSpeed" },
+                { "HFR",                       "Image_HFR" },
+                { "StarCount",                 "Image_StarCount" },
+                { "FWHM",                      "Image_FWHM" },
+                { "Eccentricity",              "Image_Eccentricity" },
+                { "Image_Id",                  "Image_ImageId" },
+                { "Image_MeanADU",             "Image_Mean" },
+                { "Image_Type",                "Image_ImageType" },
+                { "TS_WaitStart",              "TS_NextTargetStart" },
+                { "TS_TargetName",             "TS_CurrentTargetName" },
+                { "TS_ProjectName",            "TS_CurrentProjectName" },
+                { "TS_Target_Rotation",        "TS_CurrentTargetRotation" },
+                { "TS_Target_RA",              "TS_CurrentTargetRA" },
+                { "TS_Target_Dec",             "TS_CurrentTargetDec" },
             };
 
         public required string Name { get; set; }
@@ -795,38 +851,16 @@ namespace NINA.Plugin.SequencerPlus {
             if (expr != null) expr.Definition = value;
         }
 
-        private static string GetUpgradedSymbol(string oldSymbol) {
-            string newSymbol;
-            if (!SymbolUpgradeMap.TryGetValue(oldSymbol, out newSymbol)) return null;
-            return newSymbol;
-        }
-
         private static string UpdateSymbols(string exprDef) {
             if (string.IsNullOrEmpty(exprDef)) return exprDef;
             if (exprDef.Length > 2 && exprDef.StartsWith('%') && exprDef.EndsWith('%')) {
                 exprDef = EnvironmentSymbols.Prefix + exprDef.Substring(1, exprDef.Length - 2);
             }
-            NCalcExpression expression = new NCalcExpression(exprDef, ExpressionOptions.IgnoreCaseAtBuiltInFunctions);
-            // GetParameterNames lazily parses on first access — no need to evaluate.
-            // The previous Evaluate() call fired one NCalcParameterNotDefinedException
-            // per parameter per instruction during sequence/template load (Stage 8 runs
-            // for every v3 instruction in every loaded template).
-            IEnumerable<string> paramNames;
-            try {
-                paramNames = expression.GetParameterNames();
-            } catch (NCalcParserException) {
-                return exprDef;
-            } catch (Exception) {
-                return exprDef;
+            string upgraded = LegacyExpressionAliases.Rewrite(exprDef, SymbolUpgradeMap);
+            if (upgraded != exprDef) {
+                Logger.Debug($"Updated symbols in expression '{exprDef}' to '{upgraded}'");
             }
-            foreach (string param in paramNames) {
-                string upgraded = GetUpgradedSymbol(param);
-                if (upgraded != null) {
-                    exprDef = exprDef.Replace(param, upgraded);
-                    Logger.Debug($"Updated symbol '{param}' to '{upgraded}' in expression '{exprDef}'");
-                }
-            }
-            return exprDef;
+            return upgraded;
         }
 
         private static void UpdateIfContainer(ISequenceItem item) {

@@ -124,7 +124,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             var args = (JArray)result["Arguments"]!["$values"]!;
             args.Select(a => a["Label"]!.ToString()).Should().Equal("Arg1", "Arg3");
             args[0]!["Expression"]!["Definition"]!.ToString().Should().Be("42");
-            args[1]!["Expression"]!["Definition"]!.ToString().Should().Be("Uptime + 1", "v3 symbols are upgraded");
+            args[1]!["Expression"]!["Definition"]!.ToString().Should().Be("NINA_Uptime + 1", "v3 symbols are upgraded");
             result["Result"]!.ToString().Should().Be("callResult");
             result["TemplateName"]!.ToString().Should().Be("NOTIFY");
             foreach (var key in new[] { "Arg1Expr", "Arg6Expr", "ResultExpr", "Condition", "Instructions" })
@@ -154,7 +154,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
 
             result.Should().NotBeNull();
             result!["$type"]!.ToString().Should().Be("NINA.Plugin.SequencerPlus.ReturnFunction, NINA.Plugin.SequencerPlus");
-            result["ReturnValueDefinition"]!.ToString().Should().Be("Arg1 * Uptime");
+            result["ReturnValueDefinition"]!.ToString().Should().Be("Arg1 * NINA_Uptime");
             result.ContainsKey("RExpr").Should().BeFalse();
             result.ContainsKey("RelativePositionExpr").Should().BeFalse();
         }

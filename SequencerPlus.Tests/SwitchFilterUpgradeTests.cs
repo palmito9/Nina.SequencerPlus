@@ -153,7 +153,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         public void Stage1_V3SwitchFilterPlus_UpgradesV3SymbolsInAnExpression() {
             var result = Stage1(V3SwitchFilterJson("CurrentFilter + 1"));
 
-            result!["ComboBoxText"]!.ToString().Should().Be("CurrentFilterIndex + 1");
+            result!["ComboBoxText"]!.ToString().Should().Be("FilterWheel_CurrentFilterIndex + 1");
         }
 
         [Test]

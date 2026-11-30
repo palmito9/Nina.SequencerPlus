@@ -363,26 +363,82 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             return (string?)m!.Invoke(null, new object[] { input });
         }
 
-        [TestCase("TIME",                "Uptime")]
-        [TestCase("EXITCODE",            "LastExternalScriptExitCode")]
-        [TestCase("RightAscension",      "RightAscensionJ2000")]
-        [TestCase("Declination",         "DeclinationJ2000")]
-        [TestCase("FocuserPosition",     "Focuser_Position")]
-        [TestCase("FocuserTemperature",  "Focuser_Temperature")]
-        [TestCase("SensorTemp",          "Camera_Temperature")]
-        [TestCase("camera__PixelSize",   "Camera_PixelSize")]
-        [TestCase("camera__XSize",       "Camera_XSize")]
-        [TestCase("camera__YSize",       "Camera_YSize")]
-        [TestCase("camera__CoolerPower", "Camera_CoolerPower")]
-        [TestCase("camera__CoolerOn",    "Camera_CoolerOn")]
-        [TestCase("RotatorPosition",     "Rotator_Position")]
-        [TestCase("CurrentFilter",       "CurrentFilterIndex")]
-        [TestCase("TS_WaitStart",        "TS_NextTargetStart")]
-        [TestCase("TS_TargetName",       "TS_CurrentTargetName")]
-        [TestCase("TS_ProjectName",      "TS_CurrentProjectName")]
-        [TestCase("TS_Target_Rotation",  "TS_CurrentTargetRotation")]
-        [TestCase("TS_Target_RA",        "TS_CurrentTargetRA")]
-        [TestCase("TS_Target_Dec",       "TS_CurrentTargetDec")]
+        [TestCase("TIME",                      "NINA_Uptime")]
+        [TestCase("EXITCODE",                  "NINA_LastExternalScriptExitCode")]
+        [TestCase("TargetRA",                  "NINA_TargetRAJ2000")]
+        [TestCase("TargetDec",                 "NINA_TargetDecJ2000")]
+        [TestCase("TargetName",                "NINA_TargetName")]
+        [TestCase("TargetRotation",            "NINA_TargetPositionAngle")]
+        [TestCase("MoonAltitude",              "NINA_MoonAltitude")]
+        [TestCase("MoonIllumination",          "NINA_MoonIllumination")]
+        [TestCase("SunAltitude",               "NINA_SunAltitude")]
+        [TestCase("SunAzimuth",                "NINA_SunAzimuth")]
+        [TestCase("LocalSiderealTime",         "NINA_LocalSiderealTime")]
+        [TestCase("Altitude",                  "Mount_Altitude")]
+        [TestCase("Azimuth",                   "Mount_Azimuth")]
+        [TestCase("AtPark",                    "Mount_AtPark")]
+        [TestCase("RightAscension",            "Mount_RightAscensionJ2000")]
+        [TestCase("Declination",               "Mount_DeclinationJ2000")]
+        [TestCase("SideOfPier",                "Mount_SideOfPier")]
+        [TestCase("PierUnknown",               "Mount_PierUnknown")]
+        [TestCase("PierEast",                  "Mount_PierEast")]
+        [TestCase("PierWest",                  "Mount_PierWest")]
+        [TestCase("IsSafe",                    "Safety_IsSafe")]
+        [TestCase("RoofStatus",                "SequencerPlus_RoofStatus")]
+        [TestCase("RoofNotOpen",               "SequencerPlus_RoofNotOpen")]
+        [TestCase("RoofOpen",                  "SequencerPlus_RoofOpen")]
+        [TestCase("RoofCannotOpenOrRead",      "SequencerPlus_RoofCannotOpenOrRead")]
+        [TestCase("FocuserPosition",           "Focuser_Position")]
+        [TestCase("FocuserTemperature",        "Focuser_Temperature")]
+        [TestCase("SensorTemp",                "Camera_Temperature")]
+        [TestCase("camera__PixelSize",         "Camera_PixelSize")]
+        [TestCase("camera__XSize",             "Camera_XSize")]
+        [TestCase("camera__YSize",             "Camera_YSize")]
+        [TestCase("camera__CoolerPower",       "Camera_CoolerPower")]
+        [TestCase("camera__CoolerOn",          "Camera_CoolerOn")]
+        [TestCase("ShutterStatus",             "Dome_ShutterStatus")]
+        [TestCase("ShutterNone",               "Dome_ShutterUnknown")]
+        [TestCase("ShutterOpen",               "Dome_ShutterOpen")]
+        [TestCase("ShutterClosed",             "Dome_ShutterClosed")]
+        [TestCase("ShutterOpening",            "Dome_ShutterOpening")]
+        [TestCase("ShutterClosing",            "Dome_ShutterClosing")]
+        [TestCase("ShutterError",              "Dome_ShutterError")]
+        [TestCase("DomeAzimuth",               "Dome_Azimuth")]
+        [TestCase("CoverState",                "FlatPanel_CoverState")]
+        [TestCase("CoverUnknown",              "FlatPanel_CoverUnknown")]
+        [TestCase("CoverNeitherOpenNorClosed", "FlatPanel_CoverNeitherOpenNorClosed")]
+        [TestCase("CoverClosed",               "FlatPanel_CoverClosed")]
+        [TestCase("CoverOpen",                 "FlatPanel_CoverOpen")]
+        [TestCase("CoverError",                "FlatPanel_CoverError")]
+        [TestCase("CoverNotPresent",           "FlatPanel_CoverNotPresent")]
+        [TestCase("RotatorPosition",           "Rotator_MechanicalPosition")]
+        [TestCase("CurrentFilter",             "FilterWheel_CurrentFilterIndex")]
+        [TestCase("CloudCover",                "Weather_CloudCover")]
+        [TestCase("DewPoint",                  "Weather_DewPoint")]
+        [TestCase("Humidity",                  "Weather_Humidity")]
+        [TestCase("Pressure",                  "Weather_Pressure")]
+        [TestCase("RainRate",                  "Weather_RainRate")]
+        [TestCase("SkyBrightness",             "Weather_SkyBrightness")]
+        [TestCase("SkyQuality",                "Weather_SkyQuality")]
+        [TestCase("SkyTemperature",            "Weather_SkyTemperature")]
+        [TestCase("StarFWHM",                  "Weather_StarFWHM")]
+        [TestCase("Temperature",               "Weather_Temperature")]
+        [TestCase("WindDirection",             "Weather_WindDirection")]
+        [TestCase("WindGust",                  "Weather_WindGust")]
+        [TestCase("WindSpeed",                 "Weather_WindSpeed")]
+        [TestCase("HFR",                       "Image_HFR")]
+        [TestCase("StarCount",                 "Image_StarCount")]
+        [TestCase("FWHM",                      "Image_FWHM")]
+        [TestCase("Eccentricity",              "Image_Eccentricity")]
+        [TestCase("Image_Id",                  "Image_ImageId")]
+        [TestCase("Image_MeanADU",             "Image_Mean")]
+        [TestCase("Image_Type",                "Image_ImageType")]
+        [TestCase("TS_WaitStart",              "TS_NextTargetStart")]
+        [TestCase("TS_TargetName",             "TS_CurrentTargetName")]
+        [TestCase("TS_ProjectName",            "TS_CurrentProjectName")]
+        [TestCase("TS_Target_Rotation",        "TS_CurrentTargetRotation")]
+        [TestCase("TS_Target_RA",              "TS_CurrentTargetRA")]
+        [TestCase("TS_Target_Dec",             "TS_CurrentTargetDec")]
         public void UpdateSymbols_RenamesV3SymbolToV4Equivalent(string oldName, string newName) {
             UpdateSymbols(oldName).Should().Be(newName,
                 $"v3 symbol '{oldName}' must rename to v4 '{newName}'");
@@ -390,8 +446,23 @@ namespace NINA.Plugin.SequencerPlus.Tests {
 
         [Test]
         public void UpdateSymbols_InCompoundExpression_RenamesAndPreservesRest() {
-            // TIME + 10 should become Uptime + 10
-            UpdateSymbols("TIME + 10").Should().Be("Uptime + 10");
+            // TIME + 10 should become NINA_Uptime + 10
+            UpdateSymbols("TIME + 10").Should().Be("NINA_Uptime + 10");
+        }
+
+        [Test]
+        public void UpdateSymbols_LeavesQuotedTextAlone() {
+            UpdateSymbols("'TIME' + TIME").Should().Be("'TIME' + NINA_Uptime");
+        }
+
+        [Test]
+        public void UpdateSymbols_LeavesLongerNamesAlone() {
+            UpdateSymbols("TIMEOUT + TIME + MY_TIME").Should().Be("TIMEOUT + NINA_Uptime + MY_TIME");
+        }
+
+        [Test]
+        public void UpdateSymbols_RenamesInsidePlaceholdersOfStringLiterals() {
+            UpdateSymbols("\"{round(FocuserTemperature, 1)}°C\"").Should().Be("\"{round(Focuser_Temperature, 1)}°C\"");
         }
 
         [Test]
@@ -453,7 +524,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         }
 
         // ──────────────────────────────────────────────────────────
-        // SymbolUpgradeMap surface — guards the 20-entry contract
+        // SymbolUpgradeMap surface — guards the 76-entry contract
         // ──────────────────────────────────────────────────────────
 
         [Test]
@@ -464,7 +535,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             mapField.Should().NotBeNull();
 
             var map = (IReadOnlyDictionary<string, string>)mapField!.GetValue(null)!;
-            map.Should().HaveCount(20, "the v3→v4 rename map is 20 entries; changes need a deliberate update here");
+            map.Should().HaveCount(76, "the v3→v4 rename map is 76 entries; changes need a deliberate update here");
             map.Keys.Should().Contain(new[] {
                 "TIME", "EXITCODE", "RightAscension", "Declination",
                 "FocuserPosition", "FocuserTemperature", "SensorTemp",
