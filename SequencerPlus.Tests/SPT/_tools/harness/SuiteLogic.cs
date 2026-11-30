@@ -387,10 +387,10 @@ namespace SPTestHarness {
                       Assert("LG-XS04", "lgXS04f == 1 && LastExternalScriptExitCode == lgXS04a",
                           "If Fails body ran={lgXS04f}, exit code {lgXS04a} before and {LastExternalScriptExitCode} after (expected 1, and no change)"))
                 .XAllow("Failed validation: .*ExternalScript", "Command not found", "External script was unable to run successfully", "Instruction .* failed after")
-                .XRequire("(Failed validation: .*sptest_no_such_script\\.cmd.* External Command Not Found|Command not found: .*sptest_no_such_script\\.cmd)")
+                .XRequire("(Failed validation: .*sptest_no_such_script\\.cmd.* (External Command Not Found|External command was not found at '.*sptest_no_such_script\\.cmd')|Command not found: .*sptest_no_such_script\\.cmd)")
                 .Note("The External Script + names sptest_no_such_script.cmd next to sptest_exit.cmd, which does not exist. NINA validates an instruction before it runs it, " +
-                      "so it fails the instruction with 'Failed validation: ... External Command Not Found' and External Script + never starts (run anyway, S+ would log " +
-                      "'Command not found'). Either way NINAESRC is not touched, so this run is quick.");
+                      "so it fails the instruction with 'Failed validation: ... External Command Not Found' (from a97ebd7 on, NINA's own text: 'External command was not found at " +
+                      "...') and External Script + never starts (run anyway, S+ would log 'Command not found'). Either way NINAESRC is not touched, so this run is quick.");
         }
 
         static void V3Functions() {

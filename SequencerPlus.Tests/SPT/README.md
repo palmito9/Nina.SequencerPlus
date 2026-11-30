@@ -22,7 +22,7 @@ NOT v3-format files for the upgrader (see "Not covered").
 | File (in this folder) | Equipment | Run? | Duration | What |
 |---|---|---|---|---|
 | `SPT-00 Catalogue - every item once (DO NOT RUN).json` | n/a | **never** | - | Every S+ type once and every NINA mapping target once. Load / inspect / save-as / compare. |
-| `SPT-01 Logic and expressions (no equipment).json` | none | yes, unattended | ~30 s (before 1066), ~1.7 min (1066+: loop pacing), plus LG-XS01..XS03 (3 x 46 s on the development PC) | If/Then/Else, If Fails, If Timed Out, Repeat Until All Succeed, End Instruction Set, Breakpoint, Wait Indefinitely, CV container, arrays, For Each, S+ functions, NINA variables, C4, A2/A3 observations, External Script + exit codes |
+| `SPT-01 Logic and expressions (no equipment).json` | none | yes, unattended | ~30 s (before 1066), ~1.7 min (1066+: loop pacing), plus LG-XS01..XS03 (3 x 46 s on the development PC until 7524840) | If/Then/Else, If Fails, If Timed Out, Repeat Until All Succeed, End Instruction Set, Breakpoint, Wait Indefinitely, CV container, arrays, For Each, S+ functions, NINA variables, C4, A2/A3 observations, External Script + exit codes |
 | `SPT-02 Functions and templates (no equipment).json` | none | yes, unattended | ~15 s (incl. a 10 s template wait) | Define/Call Function, Return, Template by Reference, "argument already defined", `_result` auto-variable, nested call, C6 |
 | `SPT-03 Triggers (no equipment).json` | none | yes, unattended | ~25 s | When, Conditional Trigger, DIY Trigger, Interrupt Trigger, Autofocus Trigger (custom body), Relaxed Loop |
 | `SPT-04 End Sequence (no equipment).json` | none | yes, unattended | <5 s | End Sequence (own file: it ends the Target area) |
@@ -256,8 +256,9 @@ Succeed react.
   `%USERPROFILE%\Documents\N.I.N.A\SequencerPlus Tests\_tools\sptest_exit.cmd` literally. Until those instructions name the real path, NINA's
   pre-run checklist reports LG-R01's missing command, and starting anyway makes LG-R01 retry until its 40 s bound ends it (FAIL) and
   LG-XS01..XS03 FAIL. (The External Script + instructions sit in If Fails' watched slot, which the checklist does not inspect, so they add no
-  checklist issue. LG-XS03's would add one even with the real path: External Script + evaluates its `{lgXS03n * 2 + 1}` placeholder when it
-  validates and reports "Not Evaluated: lgXS03n", because that Variable has not run yet.) Regenerate with `--exit-script` (see
+  checklist issue. Until 83680e1 (`review/validation-issues`), LG-XS03's would add one even with the real path: External Script + evaluates
+  its `{lgXS03n * 2 + 1}` placeholder when it validates and reports "Not Evaluated: lgXS03n", because that Variable has not run yet; from
+  83680e1 on, a Variable that has not run is no issue.) Regenerate with `--exit-script` (see
   "Regenerating"), or edit those instructions. LG-XS02 needs the `sptest_exit.cmd` of 30 Nov or later: an older copy ignores the NINAESRC
   argument.
 - External Script + resets the user environment variable `NINAESRC` (`HKCU\Environment`) to -2147483648 before every run, as Sequencer+
@@ -265,7 +266,8 @@ Succeed react.
   SPT-01 leaves -2147483648 there. The variable stays defined until it is deleted. The reset goes through .NET's
   `Environment.SetEnvironmentVariable(..., User)`, which broadcasts WM_SETTINGCHANGE and waits up to 1 s for every window that does not
   answer at once. On the development PC that call alone took about 46 s on 30 Nov (47-126 s from a private desktop), so each of
-  LG-XS01..XS03 can take minutes; their OBS lines record how long.
+  LG-XS01..XS03 can take minutes; their OBS lines record how long. 7524840 (`review/esrc-no-broadcast`) writes the value to the registry
+  directly, without the broadcast.
 - SPT-90 sends nothing as shipped (the wrapped instruction is an Annotation). Only if you replace it by a real GNS / Ground Station
   instruction will a real message be sent. The installed Ground Station / Discord Alert plugins react to failures only through their own
   triggers, which no file contains; plugins that act on every sequence or saved frame (Night Summary, Subframes.io, Web Session History,
