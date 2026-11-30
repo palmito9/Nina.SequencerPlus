@@ -376,6 +376,12 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         [TestCase("camera__CoolerOn",    "Camera_CoolerOn")]
         [TestCase("RotatorPosition",     "Rotator_Position")]
         [TestCase("CurrentFilter",       "CurrentFilterIndex")]
+        [TestCase("TS_WaitStart",        "TS_NextTargetStart")]
+        [TestCase("TS_TargetName",       "TS_CurrentTargetName")]
+        [TestCase("TS_ProjectName",      "TS_CurrentProjectName")]
+        [TestCase("TS_Target_Rotation",  "TS_CurrentTargetRotation")]
+        [TestCase("TS_Target_RA",        "TS_CurrentTargetRA")]
+        [TestCase("TS_Target_Dec",       "TS_CurrentTargetDec")]
         public void UpdateSymbols_RenamesV3SymbolToV4Equivalent(string oldName, string newName) {
             UpdateSymbols(oldName).Should().Be(newName,
                 $"v3 symbol '{oldName}' must rename to v4 '{newName}'");
@@ -416,6 +422,12 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         }
 
         [Test]
+        public void UpdateSymbols_TargetSchedulerNamesSharingAPrefix_AreRenamedSeparately() {
+            UpdateSymbols("TS_Target_RA * 15 + TS_Target_Rotation - TS_Target_Dec")
+                .Should().Be("TS_CurrentTargetRA * 15 + TS_CurrentTargetRotation - TS_CurrentTargetDec");
+        }
+
+        [Test]
         public void UpdateSymbols_MultipleSymbolsInOneExpression_AllRenamed() {
             // Mix two v3 symbols in one expression
             var result = UpdateSymbols("TIME > EXITCODE");
@@ -440,7 +452,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         }
 
         // ──────────────────────────────────────────────────────────
-        // SymbolUpgradeMap surface — guards the 14-entry contract
+        // SymbolUpgradeMap surface — guards the 20-entry contract
         // ──────────────────────────────────────────────────────────
 
         [Test]
@@ -451,13 +463,15 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             mapField.Should().NotBeNull();
 
             var map = (IReadOnlyDictionary<string, string>)mapField!.GetValue(null)!;
-            map.Should().HaveCount(14, "the v3→v4 rename map is 14 entries; changes need a deliberate update here");
+            map.Should().HaveCount(20, "the v3→v4 rename map is 20 entries; changes need a deliberate update here");
             map.Keys.Should().Contain(new[] {
                 "TIME", "EXITCODE", "RightAscension", "Declination",
                 "FocuserPosition", "FocuserTemperature", "SensorTemp",
                 "camera__PixelSize", "camera__XSize", "camera__YSize",
                 "camera__CoolerPower", "camera__CoolerOn",
-                "RotatorPosition", "CurrentFilter"
+                "RotatorPosition", "CurrentFilter",
+                "TS_WaitStart", "TS_TargetName", "TS_ProjectName",
+                "TS_Target_Rotation", "TS_Target_RA", "TS_Target_Dec"
             });
         }
 

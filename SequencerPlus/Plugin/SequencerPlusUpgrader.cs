@@ -52,6 +52,12 @@ namespace NINA.Plugin.SequencerPlus {
                 { "camera__CoolerOn",    "Camera_CoolerOn" },
                 { "RotatorPosition",     "Rotator_Position" },
                 { "CurrentFilter",       "CurrentFilterIndex" },
+                { "TS_WaitStart",        "TS_NextTargetStart" },
+                { "TS_TargetName",       "TS_CurrentTargetName" },
+                { "TS_ProjectName",      "TS_CurrentProjectName" },
+                { "TS_Target_Rotation",  "TS_CurrentTargetRotation" },
+                { "TS_Target_RA",        "TS_CurrentTargetRA" },
+                { "TS_Target_Dec",       "TS_CurrentTargetDec" },
             };
 
         public required string Name { get; set; }
