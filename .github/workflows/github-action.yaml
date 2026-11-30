@@ -39,7 +39,7 @@ jobs:
       - name: Build .NET Assemblies
         run: |
           dotnet restore
-          dotnet build "${{ env.PLUGIN_SLN_NAME }}.sln" -c Release -p:PostBuildEvent= -p:Version=${{ github.ref_name }}
+          dotnet build "${{ env.PLUGIN_SLN_NAME }}.sln" -c Release -p:InstallPlugin=false -p:Version=${{ github.ref_name }}
 
       - name: Run tests
         run: dotnet test SequencerPlus.Tests/SequencerPlus.Tests.csproj -c Release --no-build

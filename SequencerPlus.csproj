@@ -11,6 +11,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <CheckForOverflowUnderflow>false</CheckForOverflowUnderflow>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <InstallPlugin Condition="'$(InstallPlugin)' == '' and '$(BuildingInsideVisualStudio)' == 'true'">true</InstallPlugin>
+    <PluginInstallDirectory Condition="'$(PluginInstallDirectory)' == ''">$(LocalAppData)\NINA\Plugins\3.0.0\Sequencer+</PluginInstallDirectory>
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="SequencerPlus.Tests\**\*.cs" />
@@ -50,7 +52,15 @@
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
   </ItemGroup>
-  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
-    <Exec Command="&#xD;&#xA;if not exist &quot;%25localappdata%25\NINA\Plugins\3.0.0&quot; mkdir &quot;%25localappdata%25\NINA\Plugins\3.0.0&quot;&#xD;&#xA;if not exist &quot;%25localappdata%25\NINA\Plugins\3.0.0\Sequencer Plus&quot; mkdir &quot;%25localappdata%25\NINA\Plugins\3.0.0\Sequencer Plus&quot;&#xD;&#xA;xcopy &quot;$(TargetPath)&quot; &quot;%25localappdata%25\NINA\Plugins\3.0.0\Sequencer Plus&quot; /h/i/c/k/e/r/y&#xD;&#xA;if exist &quot;$(TargetDir)ExtendedNumerics.BigDecimal.dll&quot; xcopy &quot;$(TargetDir)ExtendedNumerics.BigDecimal.dll&quot; &quot;%25localappdata%25\NINA\Plugins\3.0.0\Sequencer Plus&quot; /h/k/r/y&#xD;&#xA;if exist &quot;$(TargetDir)Microsoft.Extensions.Logging.Abstractions.dll&quot; xcopy &quot;$(TargetDir)Microsoft.Extensions.Logging.Abstractions.dll&quot; &quot;%25localappdata%25\NINA\Plugins\3.0.0\Sequencer Plus&quot; /h/k/r/y&#xD;&#xA;if exist &quot;$(TargetDir)Microsoft.Extensions.Logging.Configuration.dll&quot; xcopy &quot;$(TargetDir)Microsoft.Extensions.Logging.Configuration.dll&quot; &quot;%25localappdata%25\NINA\Plugins\3.0.0\Sequencer Plus&quot; /h/k/r/y&#xD;&#xA;if exist &quot;$(TargetDir)Microsoft.Extensions.Logging.Console.dll&quot; xcopy &quot;$(TargetDir)Microsoft.Extensions.Logging.Console.dll&quot; &quot;%25localappdata%25\NINA\Plugins\3.0.0\Sequencer Plus&quot; /h/k/r/y&#xD;&#xA;if exist &quot;$(TargetDir)Microsoft.Extensions.Logging.TraceSource.dll&quot; xcopy &quot;$(TargetDir)Microsoft.Extensions.Logging.TraceSource.dll&quot; &quot;%25localappdata%25\NINA\Plugins\3.0.0\Sequencer Plus&quot; /h/k/r/y&#xD;&#xA;if exist &quot;$(TargetDir)Microsoft.Extensions.Logging.dll&quot; xcopy &quot;$(TargetDir)Microsoft.Extensions.Logging.dll&quot; &quot;%25localappdata%25\NINA\Plugins\3.0.0\Sequencer Plus&quot; /h/k/r/y&#xD;&#xA;if exist &quot;$(TargetDir)Microsoft.Extensions.Options.dll&quot; xcopy &quot;$(TargetDir)Microsoft.Extensions.Options.dll&quot; &quot;%25localappdata%25\NINA\Plugins\3.0.0\Sequencer Plus&quot; /h/k/r/y&#xD;&#xA;" />
+  <Target Name="InstallPluginLocally" AfterTargets="Build" Condition="'$(InstallPlugin)' == 'true' and '$(LocalAppData)' != ''">
+    <ItemGroup>
+      <_PluginInstallFile Include="$(TargetPath)" />
+      <_PluginInstallFile Include="$(TargetDir)$(TargetName).pdb" />
+      <_PluginInstallFile Include="$(TargetDir)ExtendedNumerics.BigDecimal.dll" />
+      <_PluginInstallFile Include="$(TargetDir)Microsoft.Extensions.Logging.Abstractions.dll" />
+    </ItemGroup>
+    <Warning Condition="Exists('$(LocalAppData)\NINA\Plugins\3.0.0\Sequencer Plus') and '$(PluginInstallDirectory)' != '$(LocalAppData)\NINA\Plugins\3.0.0\Sequencer Plus'" Text="$(LocalAppData)\NINA\Plugins\3.0.0\Sequencer Plus still exists. NINA loads every folder under Plugins\3.0.0, so it loads that old copy of Sequencer+ as well as this build in $(PluginInstallDirectory), and the second copy fails to load. Delete the Sequencer Plus folder." />
+    <MakeDir Directories="$(PluginInstallDirectory)" />
+    <Copy SourceFiles="@(_PluginInstallFile)" DestinationFolder="$(PluginInstallDirectory)" SkipUnchangedFiles="true" />
   </Target>
 </Project>
