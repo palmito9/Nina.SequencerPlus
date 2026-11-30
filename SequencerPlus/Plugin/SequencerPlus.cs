@@ -56,6 +56,7 @@ namespace NINA.Plugin.SequencerPlus {
         private static NINA.Sequencer.Conditions.ConditionWatchdog environmentWatchdog;
         private static bool environmentRefreshOnStart;
         private static NINA.Sequencer.Conditions.ConditionWatchdog roofWatchdog;
+        private static NINA.Sequencer.Conditions.ConditionWatchdog powerupsWatchdog;
 
         public ObservableCollection<ProfileVariable> ProfileGlobalVariables { get; } = new ObservableCollection<ProfileVariable>();
 
@@ -131,6 +132,9 @@ namespace NINA.Plugin.SequencerPlus {
             roofWatchdog?.Cancel();
             roofWatchdog = new NINA.Sequencer.Conditions.ConditionWatchdog(RefreshRoofStatus, TimeSpan.FromSeconds(5));
             roofWatchdog.Start();
+            powerupsWatchdog?.Cancel();
+            powerupsWatchdog = new NINA.Sequencer.Conditions.ConditionWatchdog(CheckPowerupsOverlap, TimeSpan.FromSeconds(5));
+            powerupsWatchdog.Start();
 
             Conversion = new ConversionViewModel(profileService);
 
@@ -150,6 +154,7 @@ namespace NINA.Plugin.SequencerPlus {
             EnvironmentSymbols.Publish(SymbolProvider, System.Array.Empty<string>());
             roofWatchdog?.Cancel();
             RoofStatusSymbol.Unpublish();
+            powerupsWatchdog?.Cancel();
             foreach (string item in registeredProfileGlobalSymbols.ToList()) {
                 SymbolProvider.RemoveSymbol(item);
             }
@@ -208,6 +213,27 @@ namespace NINA.Plugin.SequencerPlus {
         private static Task RefreshRoofStatus() {
             RoofStatusSymbol.Refresh(SymbolProvider, Settings.Default.RoofStatus, Settings.Default.RoofOpenString);
             return Task.CompletedTask;
+        }
+
+        private static Task CheckPowerupsOverlap() {
+            try {
+                PowerupsOverlap.Check(OpenSequence());
+            } catch (Exception ex) {
+                Logger.Error("Sequencer+: checking the open sequence for the functions Sequencer Powerups also defines failed", ex);
+            }
+            return Task.CompletedTask;
+        }
+
+        private static ISequenceRootContainer OpenSequence() {
+            if (SequenceMediator == null) return null;
+            if (sequenceNavigationVM == null) {
+                FieldInfo fi = SequenceMediator.GetType().GetField("sequenceNavigation", BindingFlags.Instance | BindingFlags.NonPublic);
+                sequenceNavigationVM = fi?.GetValue(SequenceMediator) as ISequenceNavigationVM;
+            }
+            if (s2vm == null) {
+                s2vm = sequenceNavigationVM?.Sequence2VM;
+            }
+            return s2vm?.Sequencer?.MainContainer;
         }
 
         private static Task RefreshEnvironmentSymbolsOnStart(object sender, EventArgs e) {

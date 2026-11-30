@@ -79,18 +79,23 @@ namespace NINA.Plugin.SequencerPlus {
 
         internal static ISet<string> FindReferences(IEnumerable<object> roots) {
             var names = new HashSet<string>(StringComparer.Ordinal);
+            VisitTexts(roots, (text, isExpression) => AddTokens(text, names));
+            return names;
+        }
+
+        internal static void VisitTexts(IEnumerable<object> roots, Action<string, bool> visit) {
             var seen = new HashSet<object>(ReferenceEqualityComparer.Instance);
             var pending = new Stack<object>();
             Push(roots, pending);
             while (pending.Count > 0) {
                 object node = pending.Pop();
                 if (node is string text) {
-                    AddTokens(text, names);
+                    visit(text, false);
                     continue;
                 }
                 if (!seen.Add(node)) continue;
                 if (node is Expression expression) {
-                    AddTokens(expression.Definition, names);
+                    visit(expression.Definition, true);
                     continue;
                 }
                 if (node is IEnumerable sequence) Push(Snapshot(sequence), pending);
@@ -108,7 +113,6 @@ namespace NINA.Plugin.SequencerPlus {
                     if (value != null && !(value is ValueType)) pending.Push(value);
                 }
             }
-            return names;
         }
 
         private static void AddTokens(string text, ISet<string> names) {
