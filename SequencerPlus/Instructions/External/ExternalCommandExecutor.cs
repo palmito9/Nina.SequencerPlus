@@ -12,6 +12,7 @@
 
 #endregion "copyright"
 
+using Microsoft.Win32;
 using NINA.Core.Model;
 using NINA.Core.Utility;
 using System;
@@ -25,7 +26,7 @@ namespace NINA.Plugin.SequencerPlus {
 
     public class ExternalCommandExecutor {
         internal static Func<string, string> ReadUserVariable = name => Environment.GetEnvironmentVariable(name, EnvironmentVariableTarget.User);
-        internal static Action<string, string> WriteUserVariable = (name, value) => Environment.SetEnvironmentVariable(name, value, EnvironmentVariableTarget.User);
+        internal static Action<string, string> WriteUserVariable = (name, value) => Registry.SetValue(@"HKEY_CURRENT_USER\Environment", name, value, RegistryValueKind.String);
         internal static Func<string, string, CancellationToken, Task<int>> RunProcessOverride = null;
 
         private IProgress<ApplicationStatus> progress;
