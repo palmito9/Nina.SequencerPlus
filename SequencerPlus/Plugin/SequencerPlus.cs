@@ -55,6 +55,7 @@ namespace NINA.Plugin.SequencerPlus {
         private bool loadingProfileGlobalVariables;
         private static NINA.Sequencer.Conditions.ConditionWatchdog environmentWatchdog;
         private static bool environmentRefreshOnStart;
+        private static NINA.Sequencer.Conditions.ConditionWatchdog roofWatchdog;
 
         public ObservableCollection<ProfileVariable> ProfileGlobalVariables { get; } = new ObservableCollection<ProfileVariable>();
 
@@ -127,6 +128,9 @@ namespace NINA.Plugin.SequencerPlus {
             environmentWatchdog?.Cancel();
             environmentWatchdog = new NINA.Sequencer.Conditions.ConditionWatchdog(RefreshEnvironmentSymbols, TimeSpan.FromSeconds(5));
             environmentWatchdog.Start();
+            roofWatchdog?.Cancel();
+            roofWatchdog = new NINA.Sequencer.Conditions.ConditionWatchdog(RefreshRoofStatus, TimeSpan.FromSeconds(5));
+            roofWatchdog.Start();
 
             Conversion = new ConversionViewModel(profileService);
 
@@ -144,6 +148,8 @@ namespace NINA.Plugin.SequencerPlus {
                 environmentRefreshOnStart = false;
             }
             EnvironmentSymbols.Publish(SymbolProvider, System.Array.Empty<string>());
+            roofWatchdog?.Cancel();
+            RoofStatusSymbol.Unpublish();
             foreach (string item in registeredProfileGlobalSymbols.ToList()) {
                 SymbolProvider.RemoveSymbol(item);
             }
@@ -196,6 +202,11 @@ namespace NINA.Plugin.SequencerPlus {
 
         private static Task RefreshEnvironmentSymbols() {
             EnvironmentSymbols.Publish(SymbolProvider, EnvironmentSymbols.FindReferences(EnvironmentSymbolRoots()));
+            return Task.CompletedTask;
+        }
+
+        private static Task RefreshRoofStatus() {
+            RoofStatusSymbol.Refresh(SymbolProvider, Settings.Default.RoofStatus, Settings.Default.RoofOpenString);
             return Task.CompletedTask;
         }
 
