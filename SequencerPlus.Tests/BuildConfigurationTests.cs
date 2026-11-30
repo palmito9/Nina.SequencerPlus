@@ -91,6 +91,20 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             build.Should().Contain(" -p:InstallPlugin=false").And.NotContain("PostBuildEvent");
         }
 
+        [Test]
+        public void ReleaseWorkflow_StopsWhenTheDllVersionDiffersFromTheTag() {
+            var workflow = Workflow();
+            var tests = workflow.IndexOf("- name: Run tests", StringComparison.Ordinal);
+            var check = workflow.IndexOf("- name: Check DLL version matches tag", StringComparison.Ordinal);
+            var package = workflow.IndexOf("- name: Prepare package", StringComparison.Ordinal);
+
+            check.Should().BeGreaterThan(tests).And.BeLessThan(package);
+            workflow[check..package].Should()
+                .Contain("(Get-Item \"bin/Release/net10.0-windows/${{ env.PLUGIN_DLL_NAME }}.dll\").VersionInfo.FileVersion")
+                .And.Contain("if ($v -ne \"${{ github.ref_name }}\")")
+                .And.Contain("exit 1");
+        }
+
         private static XElement PluginProject() =>
             XDocument.Load(Path.Combine(RepositoryRoot, "SequencerPlus.csproj")).Root!;
 

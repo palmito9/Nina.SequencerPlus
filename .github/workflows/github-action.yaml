@@ -44,6 +44,14 @@ jobs:
       - name: Run tests
         run: dotnet test SequencerPlus.Tests/SequencerPlus.Tests.csproj -c Release --no-build
 
+      - name: Check DLL version matches tag
+        run: |
+          $v = (Get-Item "bin/Release/net10.0-windows/${{ env.PLUGIN_DLL_NAME }}.dll").VersionInfo.FileVersion
+          if ($v -ne "${{ github.ref_name }}") {
+            Write-Error "DLL file version $v differs from tag ${{ github.ref_name }}: set AssemblyVersion and AssemblyFileVersion in Properties/AssemblyInfo.cs to the tag"
+            exit 1
+          }
+
       # Add all necessary files that the plugin needs to the packages folder - basically all items that are normally in your post build event on your local builds
       - name: Prepare package
         run: |
