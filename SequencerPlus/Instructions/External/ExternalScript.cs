@@ -139,6 +139,7 @@ namespace NINA.Plugin.SequencerPlus {
             Logger.Info("External Script +, script = " + Script + ", processed script = " + sequenceCompleteCommand);
             ExternalCommandExecutor externalCommandExecutor = new ExternalCommandExecutor(progress);
             var success = await externalCommandExecutor.RunSequenceCompleteCommandTask(sequenceCompleteCommand, token);
+            EnvironmentSymbols.Refresh();
             if (success == int.MinValue) {
                 throw new SequenceEntityFailedException("External script was unable to run successfully");
             } else {

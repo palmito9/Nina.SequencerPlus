@@ -425,6 +425,20 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             result.Should().NotContain("EXITCODE");
         }
 
+        [TestCase("%MYVAL%", "__ENV_MYVAL")]
+        [TestCase("%TIME%",  "__ENV_TIME")]
+        public void UpdateSymbols_V3PercentForm_BecomesTheEnvToken(string v3, string v4) {
+            UpdateSymbols(v3).Should().Be(v4);
+        }
+
+        [TestCase("%%")]
+        [TestCase("10 % 3")]
+        [TestCase("%A% + 1")]
+        [TestCase(" %A%")]
+        public void UpdateSymbols_OtherUsesOfPercent_AreLeftAlone(string expression) {
+            UpdateSymbols(expression).Should().Be(expression);
+        }
+
         // ──────────────────────────────────────────────────────────
         // SymbolUpgradeMap surface — guards the 14-entry contract
         // ──────────────────────────────────────────────────────────

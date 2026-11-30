@@ -1,4 +1,5 @@
 using FluentAssertions;
+using Moq;
 using NINA.Core.Model;
 using NINA.Sequencer.Container;
 using NINA.Sequencer.Logic;
@@ -24,6 +25,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         private string scriptFile = string.Empty;
         private int exitCode;
         private string? ninaesrcSetByScript;
+        private Action? whileRunning;
 
         private void Replace(Type type, string name, object value) {
             var field = type.GetField(name, BindingFlags.Static | BindingFlags.NonPublic);
@@ -45,6 +47,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             Replace(typeof(ExternalCommandExecutor), "RunProcessOverride",
                 (Func<string, string, CancellationToken, Task<int>>)((executable, args, token) => {
                     processArguments.Add(args);
+                    whileRunning?.Invoke();
                     if (ninaesrcSetByScript != null) userVariables["NINAESRC"] = ninaesrcSetByScript;
                     return Task.FromResult(exitCode);
                 }));
@@ -62,6 +65,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             processArguments.Clear();
             exitCode = 0;
             ninaesrcSetByScript = null;
+            whileRunning = null;
             if (File.Exists(scriptFile)) File.Delete(scriptFile);
             UserSymbol.SymbolCache.Clear();
             UserSymbol.ClearUserSymbols();
@@ -157,6 +161,29 @@ namespace NINA.Plugin.SequencerPlus.Tests {
 
             clone.Script.Should().Be(sut.Script);
             clone.Should().NotBeSameAs(sut);
+        }
+
+        [Test]
+        public async Task EnvironmentSymbols_AreReadAgainAsSoonAsTheScriptEnds() {
+            var savedRead = EnvironmentSymbols.ReadUserVariable;
+            var symbols = new Dictionary<string, object>();
+            var provider = new Mock<ISymbolProvider>();
+            provider.Setup(p => p.AddOrUpdateSymbol(It.IsAny<string>(), It.IsAny<object>()))
+                .Callback<string, object>((name, value) => symbols[name] = value);
+            try {
+                EnvironmentSymbols.ReadUserVariable = name => userVariables.TryGetValue(name, out var value) ? value : null;
+                EnvironmentSymbols.Publish(provider.Object, new[] { "__ENV_FLAG" });
+                symbols["__ENV_FLAG"].Should().Be(0.0);
+                whileRunning = () => userVariables["FLAG"] = "1";
+                var sut = new ExternalScript { Script = Quoted };
+
+                await sut.Execute(null!, CancellationToken.None);
+
+                symbols["__ENV_FLAG"].Should().Be(1.0, "the script set FLAG, and External Script+ re-reads the values when it ends");
+            } finally {
+                EnvironmentSymbols.Publish(null!, System.Array.Empty<string>());
+                EnvironmentSymbols.ReadUserVariable = savedRead;
+            }
         }
     }
 }

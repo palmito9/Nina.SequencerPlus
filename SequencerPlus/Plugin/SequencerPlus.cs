@@ -53,6 +53,8 @@ namespace NINA.Plugin.SequencerPlus {
         public static ISymbolBroker SymbolBroker => SymbolBrokerVM;
         private readonly HashSet<string> registeredProfileGlobalSymbols = new HashSet<string>(StringComparer.Ordinal);
         private bool loadingProfileGlobalVariables;
+        private static NINA.Sequencer.Conditions.ConditionWatchdog environmentWatchdog;
+        private static bool environmentRefreshOnStart;
 
         public ObservableCollection<ProfileVariable> ProfileGlobalVariables { get; } = new ObservableCollection<ProfileVariable>();
 
@@ -122,6 +124,9 @@ namespace NINA.Plugin.SequencerPlus {
                 "format(3.14159, 'F2') returns '3.14'",
                 FormatImpl, 2, 2, false));
             RegisterV3Functions(SymbolProvider);
+            environmentWatchdog?.Cancel();
+            environmentWatchdog = new NINA.Sequencer.Conditions.ConditionWatchdog(RefreshEnvironmentSymbols, TimeSpan.FromSeconds(5));
+            environmentWatchdog.Start();
 
             Conversion = new ConversionViewModel(profileService);
 
@@ -133,6 +138,12 @@ namespace NINA.Plugin.SequencerPlus {
 
         public override Task Teardown() {
             ProfileService.ProfileChanged -= ProfileService_ProfileChanged;
+            environmentWatchdog?.Cancel();
+            if (environmentRefreshOnStart && s2vm != null) {
+                s2vm.SequenceStarting -= RefreshEnvironmentSymbolsOnStart;
+                environmentRefreshOnStart = false;
+            }
+            EnvironmentSymbols.Publish(SymbolProvider, System.Array.Empty<string>());
             foreach (string item in registeredProfileGlobalSymbols.ToList()) {
                 SymbolProvider.RemoveSymbol(item);
             }
@@ -181,6 +192,48 @@ namespace NINA.Plugin.SequencerPlus {
                 Logger.Warning("Can't get running items: " + ex.Message);
             }
             return null;
+        }
+
+        private static Task RefreshEnvironmentSymbols() {
+            EnvironmentSymbols.Publish(SymbolProvider, EnvironmentSymbols.FindReferences(EnvironmentSymbolRoots()));
+            return Task.CompletedTask;
+        }
+
+        private static Task RefreshEnvironmentSymbolsOnStart(object sender, EventArgs e) {
+            try {
+                return RefreshEnvironmentSymbols();
+            } catch (Exception ex) {
+                Logger.Error("Sequencer+: publishing the __ENV_ values before the sequence started failed", ex);
+                return Task.CompletedTask;
+            }
+        }
+
+        private static List<object> EnvironmentSymbolRoots() {
+            var roots = new List<object> { SequencerPlusPluginDockable.ExpressionList };
+            if (SequenceMediator == null) return roots;
+            if (sequenceNavigationVM == null) {
+                FieldInfo fi = SequenceMediator.GetType().GetField("sequenceNavigation", BindingFlags.Instance | BindingFlags.NonPublic);
+                sequenceNavigationVM = fi?.GetValue(SequenceMediator) as ISequenceNavigationVM;
+            }
+            if (s2vm == null) {
+                s2vm = sequenceNavigationVM?.Sequence2VM;
+            }
+            if (s2vm == null) return roots;
+            if (!environmentRefreshOnStart) {
+                environmentRefreshOnStart = true;
+                s2vm.SequenceStarting += RefreshEnvironmentSymbolsOnStart;
+            }
+            roots.Add(s2vm.Sequencer?.MainContainer);
+            if (s2vm.GetType().GetRuntimeProperty("TemplateController")?.GetValue(s2vm) is NINA.Sequencer.TemplateController templateController) {
+                try {
+                    lock (templateController) {
+                        roots.AddRange(templateController.Templates.Select(t => t.Container).ToArray());
+                    }
+                } catch (InvalidOperationException ex) {
+                    Logger.Debug("Sequencer+: the template list changed while it was read for __ENV_ names: " + ex.Message);
+                }
+            }
+            return roots;
         }
 
         private void ProfileService_ProfileChanged(object sender, EventArgs e) {

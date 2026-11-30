@@ -797,6 +797,9 @@ namespace NINA.Plugin.SequencerPlus {
 
         private static string UpdateSymbols(string exprDef) {
             if (string.IsNullOrEmpty(exprDef)) return exprDef;
+            if (exprDef.Length > 2 && exprDef.StartsWith('%') && exprDef.EndsWith('%')) {
+                exprDef = EnvironmentSymbols.Prefix + exprDef.Substring(1, exprDef.Length - 2);
+            }
             NCalcExpression expression = new NCalcExpression(exprDef, ExpressionOptions.IgnoreCaseAtBuiltInFunctions);
             // GetParameterNames lazily parses on first access — no need to evaluate.
             // The previous Evaluate() call fired one NCalcParameterNotDefinedException
