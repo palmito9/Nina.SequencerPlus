@@ -70,6 +70,8 @@ namespace SPTestHarness {
                 AddImagePattern("SPTCAT", "1 + 1", "catalogue pattern"),
                 Make(SP + "LogThis"),
                 OnceSafe(Ann("CAT once safe body")),
+                Make(SP + "WaitUntilSafe"),
+                ScriptPlus("\"" + ScriptPath + "\" 0"),
                 GnsSend(Ann("CAT GNS text {1+1}")),
                 GsSend(Ann("CAT GS text")),
                 Make(SP + "FlipRotator"),

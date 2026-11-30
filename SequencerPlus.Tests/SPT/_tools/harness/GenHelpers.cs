@@ -271,5 +271,11 @@ namespace SPTestHarness {
             Fill(Slot(i, "Instructions"), body);
             return i;
         }
+
+        public static ISequenceItem ScriptPlus(string scriptText) {
+            var s = (ISequenceItem)Build.Create(SP + "ExternalScript");
+            Build.Set(s, "Script", scriptText);
+            return s;
+        }
     }
 }

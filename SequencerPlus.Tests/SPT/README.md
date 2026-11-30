@@ -5,7 +5,10 @@ that the S+ v3-to-v4 upgrader maps to. Generated on 2026-11-16 by a Claude Code 
 working tree (S+ source as of 2026-11-15, retargeted build `s1069`), verified with NINA's own deserializer and sequencer, and reviewed
 adversarially (details at the end).
 
-**Scope (as interpreted):** (1) 100 % of the S+ v4 MEF exports (39 sequence-entity types) plus the 5 S+ expression functions; (2) each of the 27
+Extended on 2026-11-30 to the two instructions Sequencer+ restored on 29 Nov, External Script + and Wait Until Safe +: both are in the
+catalogue (SPT-00).
+
+**Scope (as interpreted):** (1) 100 % of the S+ v4 MEF exports (41 sequence-entity types) plus the 5 S+ expression functions; (2) each of the 27
 NINA 3.3 target types of `SequencerPlusUpgrader.cs` at least once, plus any NINA item needed to drive an S+ item; (3) NOT NINA's full catalogue and
 NOT v3-format files for the upgrader (see "Not covered").
 
@@ -272,12 +275,13 @@ Succeed react.
    the existing S+ build output; S+ upgrader registered as in NINA. All 14 sequences and 8 templates load on both; **0 Unknown items,
    0 "NOT AVAILABLE"**. Re-serialization is byte-identical except: When / Conditional Trigger predicates (deleted on load: the S+ defect
    below), `TemplateContainer` -> `IfContainer`, and harmless runtime fields (Switch Filter `ComboBoxText`, the cached coordinates of the
-   sidereal-time-dependent Ra expressions in SPT-11).
+   sidereal-time-dependent Ra expressions in SPT-11). SPT-00, regenerated on 2026-11-30, was verified again on 1069 only, with NINA's
+   native libraries: 0 Unknown items, 0 "NOT AVAILABLE", no new re-serialization difference.
 3. **NINA pre-sequence checklist** (NINA's exact `Sequencer.Validate` traversal): **0 issues** for every no-equipment suite (SPT-01..05, 21,
    90) on 1069 and 1037, so they start without the modal. Device suites list only "not connected" / image-folder issues (on pre-1050 builds
    also "Undefined: Safety_/Mount_/Focuser_..." while their devices are not connected, which the prerequisites rule out); `SPT-30` lists
    exactly the designed probe issues; the catalogue lists equipment issues plus the inherent Send-via-Ground-Station / DIY-flip-runner ones.
-4. **Coverage by reflection** over the built plugin: 39/39 exported S+ sequence-entity types present (38/39 survive a load, see
+4. **Coverage by reflection** over the built plugin: 41/41 exported S+ sequence-entity types present (40/41 survive a load, see
    `TemplateContainer`), 27/27 NINA mapping targets, 5/5 S+ functions. See `COVERAGE.md`.
 5. **Executed headlessly** in NINA's real sequencer (1069 packages + S+ `s1069`, and the 1037 binaries + the S+ build output), with the log
    checker run on the resulting NINA logs: results above.
