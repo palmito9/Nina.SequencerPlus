@@ -131,6 +131,19 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             processArguments.Should().BeEmpty("a missing command never runs");
         }
 
+        [Test, SetUICulture("en-US")]
+        public void MissingCommand_IssueNamesTheCommand_AsNinasExternalScriptDoes() {
+            string missing = scriptFile + ".missing.bat";
+            var sut = new ExternalScript { Script = "\"" + missing + "\" 1 2" };
+            var nina = new NINA.Sequencer.SequenceItem.Utility.ExternalScript(new Mock<ISymbolBroker>().Object) { Script = sut.Script };
+
+            sut.Validate().Should().BeFalse();
+            nina.Validate().Should().BeFalse();
+
+            sut.Issues.Should().Equal($"External command was not found at '{missing}'");
+            sut.Issues.Should().Equal(nina.Issues);
+        }
+
         [Test]
         public async Task Placeholders_AreReplacedByTheirValues_InBothForms() {
             var root = new SequenceRootContainer();

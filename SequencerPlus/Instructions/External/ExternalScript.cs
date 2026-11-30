@@ -176,7 +176,7 @@ namespace NINA.Plugin.SequencerPlus {
 
         private static void AddMissingCommand(IList<string> issues, string commandLine) {
             if (!string.IsNullOrWhiteSpace(commandLine) && !ExternalCommandExecutor.CommandExists(commandLine)) {
-                issues.Add(string.Format("External Command Not Found", ExternalCommandExecutor.GetComandFromString(commandLine)));
+                issues.Add(string.Format(Loc.Instance["LblExternalCommandNotFound"], ExternalCommandExecutor.GetComandFromString(commandLine)));
             }
         }
 
