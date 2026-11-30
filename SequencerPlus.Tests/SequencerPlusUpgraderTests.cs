@@ -383,7 +383,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         [TestCase("PierUnknown",               "Mount_PierUnknown")]
         [TestCase("PierEast",                  "Mount_PierEast")]
         [TestCase("PierWest",                  "Mount_PierWest")]
-        [TestCase("IsSafe",                    "Safety_IsSafe")]
+        [TestCase("IsSafe",                    "(Safety_Connected && Safety_IsSafe)")]
         [TestCase("RoofStatus",                "SequencerPlus_RoofStatus")]
         [TestCase("RoofNotOpen",               "SequencerPlus_RoofNotOpen")]
         [TestCase("RoofOpen",                  "SequencerPlus_RoofOpen")]

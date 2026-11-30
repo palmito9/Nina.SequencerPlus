@@ -45,7 +45,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             Rewrite(source).Should().Be(expected);
         }
 
-        [TestCase("IsSafe + FocuserPosition", "Safety_IsSafe + Focuser_Position")]
+        [TestCase("IsSafe + FocuserPosition", "(Safety_Connected && Safety_IsSafe) + Focuser_Position")]
         [TestCase("SensorTemp + ShutterStatus", "Camera_Temperature + Dome_ShutterStatus")]
         [TestCase("DomeAzimuth + CoverState", "Dome_Azimuth + FlatPanel_CoverState")]
         [TestCase("RotatorPosition + Image_Id", "Rotator_MechanicalPosition + Image_ImageId")]
@@ -77,7 +77,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         [TestCase("'{TIME} after TIME'", "'{NINA_Uptime} after TIME'")]
         [TestCase("if(has_temperature, if(has_dewpoint, \"{round(Temperature, 1)}°C 🔺{round(Temperature-DewPoint,1 )}°C\", \"{round(Temperature, 1)}°C\"), na_label)",
                   "if(has_temperature, if(has_dewpoint, \"{round(Weather_Temperature, 1)}°C 🔺{round(Weather_Temperature-Weather_DewPoint,1 )}°C\", \"{round(Weather_Temperature, 1)}°C\"), na_label)")]
-        [TestCase("\"{if(IsSafe, 'safe', 'unsafe')}\"", "\"{if(Safety_IsSafe, 'safe', 'unsafe')}\"")]
+        [TestCase("\"{if(IsSafe, 'safe', 'unsafe')}\"", "\"{if((Safety_Connected && Safety_IsSafe), 'safe', 'unsafe')}\"")]
         public void Rewrite_RenamesInsidePlaceholdersInStringLiterals(string source, string expected) {
             Rewrite(source).Should().Be(expected);
         }

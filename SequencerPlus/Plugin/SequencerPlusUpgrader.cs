@@ -58,7 +58,8 @@ namespace NINA.Plugin.SequencerPlus {
                 { "PierUnknown",               "Mount_PierUnknown" },
                 { "PierEast",                  "Mount_PierEast" },
                 { "PierWest",                  "Mount_PierWest" },
-                { "IsSafe",                    "Safety_IsSafe" },
+                // v3's IsSafe was false without a connected monitor, where NINA's Safety_IsSafe is empty.
+                { "IsSafe",                    "(Safety_Connected && Safety_IsSafe)" },
                 { "RoofStatus",                "SequencerPlus_RoofStatus" },
                 { "RoofNotOpen",               "SequencerPlus_RoofNotOpen" },
                 { "RoofOpen",                  "SequencerPlus_RoofOpen" },
