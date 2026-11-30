@@ -104,14 +104,13 @@ namespace NINA.Plugin.SequencerPlus {
                 if (value != null) {
                     ProcessedScriptError = null;
                     ISymbolBroker broker = SymbolBroker ?? SequencerPlusPlugin.SymbolBroker;
-                    string error = null;
+                    var errors = new List<string>();
                     value = Placeholder.Replace(value, match => {
-                        if (error != null) return match.Value;
                         using NINA.Sequencer.Logic.Expression ex = new NINA.Sequencer.Logic.Expression(match.Groups[1].Value, this);
                         ex.SymbolBroker = broker;
                         ex.Evaluate(true);
                         if (ex.Error != null) {
-                            error = ex.Error;
+                            if (!errors.Contains(ex.Error)) errors.Add(ex.Error);
                             return match.Value;
                         }
                         if (ex.StringValue != null) {
@@ -120,8 +119,8 @@ namespace NINA.Plugin.SequencerPlus {
                         double truncated = Math.Truncate(ex.Value * 100000) / 100000;
                         return truncated.ToString("G10", CultureInfo.InvariantCulture);
                     });
-                    if (error != null) {
-                        ProcessedScriptError = error;
+                    if (errors.Count > 0) {
+                        ProcessedScriptError = string.Join("; ", errors);
                         value = "Error";
                     }
                 }
@@ -137,6 +136,9 @@ namespace NINA.Plugin.SequencerPlus {
         public override async Task Execute(IProgress<ApplicationStatus> progress, CancellationToken token) {
             string sequenceCompleteCommand = ProcessedScript;
             Logger.Info("External Script +, script = " + Script + ", processed script = " + sequenceCompleteCommand);
+            if (ProcessedScriptError != null) {
+                throw new SequenceEntityFailedException(ProcessedScriptError);
+            }
             ExternalCommandExecutor externalCommandExecutor = new ExternalCommandExecutor(progress);
             var success = await externalCommandExecutor.RunSequenceCompleteCommandTask(sequenceCompleteCommand, token);
             EnvironmentSymbols.Refresh();
@@ -161,13 +163,21 @@ namespace NINA.Plugin.SequencerPlus {
         public bool Validate() {
             var i = new List<string>();
             var sequenceCompleteCommand = ProcessedScript;
-            if (ProcessedScriptError != null) {
+            if (ProcessedScriptError == null) {
+                AddMissingCommand(i, sequenceCompleteCommand);
+            } else if (!NINA.Sequencer.Logic.Expression.JustWarnings(ProcessedScriptError)) {
                 i.Add(ProcessedScriptError);
-            } else if (!string.IsNullOrWhiteSpace(sequenceCompleteCommand) && !ExternalCommandExecutor.CommandExists(sequenceCompleteCommand)) {
-                i.Add(string.Format("External Command Not Found", ExternalCommandExecutor.GetComandFromString(sequenceCompleteCommand)));
+            } else if (Script != null && !ExternalCommandExecutor.GetComandFromString(Script).Contains('{')) {
+                AddMissingCommand(i, Script);
             }
             Issues = i;
             return i.Count == 0;
+        }
+
+        private static void AddMissingCommand(IList<string> issues, string commandLine) {
+            if (!string.IsNullOrWhiteSpace(commandLine) && !ExternalCommandExecutor.CommandExists(commandLine)) {
+                issues.Add(string.Format("External Command Not Found", ExternalCommandExecutor.GetComandFromString(commandLine)));
+            }
         }
 
         public override void AfterParentChanged() {

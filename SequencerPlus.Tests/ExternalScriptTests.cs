@@ -79,6 +79,14 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             await variable.Execute(null!, CancellationToken.None);
         }
 
+        private static Variable NotYetRunVariable(string name, string definition, ISequenceContainer scope) {
+            var variable = (Variable)new Variable().Clone();
+            variable.Identifier = name;
+            variable.OriginalDefinition = definition;
+            scope.Add(variable);
+            return variable;
+        }
+
         [Test]
         public async Task NonZeroExitCode_IsStoredAndDoesNotFail() {
             exitCode = 3;
@@ -151,6 +159,90 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             sut.ProcessedScriptError.Should().NotBeNull();
             sut.Validate().Should().BeFalse();
             sut.Issues.Should().Contain(sut.ProcessedScriptError!);
+        }
+
+        [Test]
+        public async Task Placeholder_NamingAVariableThatHasNotRunYet_IsNoIssue_AndHasItsValueOnceItRan() {
+            var root = new SequenceRootContainer();
+            var variable = NotYetRunVariable("xsN", "3", root);
+            var sut = new ExternalScript();
+            root.Add(sut);
+            sut.Script = Quoted + " {xsN * 2 + 1}";
+
+            sut.Validate().Should().BeTrue("NINA's expressions count a Variable that has not run yet as a warning, not an issue");
+            sut.Issues.Should().BeEmpty();
+            sut.ProcessedScriptError.Should().Be("Not Evaluated: xsN");
+
+            await variable.Execute(null!, CancellationToken.None);
+            await sut.Execute(null!, CancellationToken.None);
+
+            processArguments.Should().Equal("7");
+        }
+
+        [Test]
+        public async Task Placeholder_ThatStillHasNoValueWhenItRuns_FailsTheInstruction() {
+            var root = new SequenceRootContainer();
+            NotYetRunVariable("xsN", "3", root);
+            var sut = new ExternalScript();
+            root.Add(sut);
+            sut.Script = Quoted + " {xsN}";
+
+            await FluentActions.Awaiting(() => sut.Execute(null!, CancellationToken.None))
+                .Should().ThrowAsync<SequenceEntityFailedException>().WithMessage("Not Evaluated: xsN");
+            processArguments.Should().BeEmpty();
+            published.Should().BeEmpty();
+        }
+
+        [Test]
+        public void Placeholder_WithAnUnknownName_IsAnIssue_AlsoAfterOneThatHasNotRunYet() {
+            var root = new SequenceRootContainer();
+            NotYetRunVariable("xsN", "3", root);
+            var sut = new ExternalScript();
+            root.Add(sut);
+            sut.Script = Quoted + " {xsN} {notDefinedAnywhere}";
+
+            sut.Validate().Should().BeFalse();
+            sut.Issues.Should().Equal("Not Evaluated: xsN; Undefined: notDefinedAnywhere");
+        }
+
+        [Test]
+        public void Placeholder_WithASyntaxError_IsAnIssue() {
+            var root = new SequenceRootContainer();
+            var sut = new ExternalScript();
+            root.Add(sut);
+            sut.Script = Quoted + " {1 +}";
+
+            sut.Validate().Should().BeFalse();
+            sut.Issues.Should().Equal("Syntax error");
+        }
+
+        [Test]
+        public void MissingCommand_IsAnIssue_AlsoWhenAnArgumentHasNotRunYet() {
+            var root = new SequenceRootContainer();
+            NotYetRunVariable("xsN", "3", root);
+            string missing = "\"" + scriptFile + ".missing.bat\"";
+            var withoutPlaceholder = new ExternalScript();
+            root.Add(withoutPlaceholder);
+            withoutPlaceholder.Script = missing;
+            withoutPlaceholder.Validate().Should().BeFalse();
+            var sut = new ExternalScript();
+            root.Add(sut);
+            sut.Script = missing + " {xsN}";
+
+            sut.Validate().Should().BeFalse();
+            sut.Issues.Should().Equal(withoutPlaceholder.Issues, "the command does not depend on the placeholder");
+        }
+
+        [Test]
+        public void Command_WithAPlaceholderThatHasNotRunYet_IsNotCheckedYet() {
+            var root = new SequenceRootContainer();
+            NotYetRunVariable("xsDir", "1", root);
+            var sut = new ExternalScript();
+            root.Add(sut);
+            sut.Script = "\"" + scriptFile + ".{xsDir}.bat\" 1";
+
+            sut.Validate().Should().BeTrue();
+            sut.Issues.Should().BeEmpty();
         }
 
         [Test]
