@@ -1,10 +1,13 @@
 ﻿using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 
 [assembly: InternalsVisibleTo("SequencerPlus.Tests")]
 
 [assembly: Guid("9bb66de3-b145-433c-b07b-1c432454817a")]
+
+[assembly: SupportedOSPlatform("windows")]
 
 [assembly: AssemblyVersion("4.0.0.0")]
 [assembly: AssemblyFileVersion("4.0.0.0")]
