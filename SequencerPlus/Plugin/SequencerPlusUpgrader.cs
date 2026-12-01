@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using System.ComponentModel.Composition;
 using System.Reflection;
 using System.Text.RegularExpressions;
-using NCalc;
-using NCalc.Exceptions;
 using Newtonsoft.Json.Linq;
 using NINA.Core.Utility;
 using NINA.Sequencer;
@@ -16,9 +14,7 @@ using NINA.Sequencer.SequenceItem;
 using NINA.Sequencer.SequenceItem.Expressions;
 using NINA.Sequencer.Trigger;
 
-// Disambiguate NINA.Sequencer.Logic.Expression from NCalc.Expression.
 using NinaExpression       = NINA.Sequencer.Logic.Expression;
-using NCalcExpression      = NCalc.Expression;
 
 // Stage 2 (Create) pre-constructs these to initialize OriginalExpr before Populate
 // runs the OriginalDefinition setter (which NREs on a null OriginalExpr).
