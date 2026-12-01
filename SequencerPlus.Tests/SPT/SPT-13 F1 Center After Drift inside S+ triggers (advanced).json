@@ -1117,6 +1117,7 @@
                               {
                                 "$id": "149",
                                 "$type": "NINA.Plugin.SequencerPlus.DIYTrigger, NINA.Plugin.SequencerPlus",
+                                "IsExpanded": true,
                                 "Parent": {
                                   "$ref": "127"
                                 },

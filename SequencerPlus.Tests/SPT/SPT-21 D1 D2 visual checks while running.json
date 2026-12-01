@@ -132,21 +132,21 @@
                             "$values": []
                           },
                           "Result": "",
+                          "Items": {
+                            "$id": "22",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                            "$values": []
+                          },
                           "Strategy": {
                             "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                           },
                           "Name": "Call Function",
                           "Conditions": {
-                            "$id": "22",
+                            "$id": "23",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
                             "$values": []
                           },
                           "IsExpanded": true,
-                          "Items": {
-                            "$id": "23",
-                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
-                            "$values": []
-                          },
                           "Triggers": {
                             "$id": "24",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
@@ -300,6 +300,11 @@
                         {
                           "$id": "42",
                           "$type": "NINA.Plugin.SequencerPlus.ForEachList, NINA.Plugin.SequencerPlus",
+                          "Conditions": {
+                            "$id": "43",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                            "$values": []
+                          },
                           "Instructions": null,
                           "Variable": "d2X",
                           "ListExpression": "1;2",
@@ -307,11 +312,6 @@
                             "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                           },
                           "Name": "D1 fold me (For Each)",
-                          "Conditions": {
-                            "$id": "43",
-                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
-                            "$values": []
-                          },
                           "IsExpanded": true,
                           "Items": {
                             "$id": "44",

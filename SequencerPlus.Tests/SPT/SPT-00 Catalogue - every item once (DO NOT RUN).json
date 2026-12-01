@@ -640,6 +640,11 @@
                         {
                           "$id": "83",
                           "$type": "NINA.Plugin.SequencerPlus.ForEachList, NINA.Plugin.SequencerPlus",
+                          "Conditions": {
+                            "$id": "84",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                            "$values": []
+                          },
                           "Instructions": null,
                           "Variable": "catX",
                           "ListExpression": "1;2",
@@ -647,11 +652,6 @@
                             "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                           },
                           "Name": "For Each",
-                          "Conditions": {
-                            "$id": "84",
-                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
-                            "$values": []
-                          },
                           "IsExpanded": true,
                           "Items": {
                             "$id": "85",
@@ -682,18 +682,13 @@
                             "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                           },
                           "Name": "For Each in Array",
-                          "Conditions": {
-                            "$id": "88",
-                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
-                            "$values": []
-                          },
                           "IsExpanded": true,
                           "Items": {
-                            "$id": "89",
+                            "$id": "88",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                             "$values": [
                               {
-                                "$id": "90",
+                                "$id": "89",
                                 "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
                                 "Text": "SPTEST INFO CAT for each in array",
                                 "Parent": {
@@ -705,7 +700,7 @@
                             ]
                           },
                           "Triggers": {
-                            "$id": "91",
+                            "$id": "90",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                             "$values": []
                           },
@@ -713,7 +708,12 @@
                             "$ref": "16"
                           },
                           "ErrorBehavior": 0,
-                          "Attempts": 1
+                          "Attempts": 1,
+                          "Conditions": {
+                            "$id": "91",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                            "$values": []
+                          }
                         },
                         {
                           "$id": "92",
@@ -762,21 +762,21 @@
                             ]
                           },
                           "Result": "catRes",
+                          "Items": {
+                            "$id": "100",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                            "$values": []
+                          },
                           "Strategy": {
                             "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                           },
                           "Name": "Call Function",
                           "Conditions": {
-                            "$id": "100",
+                            "$id": "101",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
                             "$values": []
                           },
                           "IsExpanded": true,
-                          "Items": {
-                            "$id": "101",
-                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
-                            "$values": []
-                          },
                           "Triggers": {
                             "$id": "102",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
@@ -903,13 +903,8 @@
                             "$values": []
                           },
                           "IsExpanded": true,
-                          "Items": {
-                            "$id": "118",
-                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
-                            "$values": []
-                          },
                           "Triggers": {
-                            "$id": "119",
+                            "$id": "118",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                             "$values": []
                           },
@@ -917,7 +912,12 @@
                             "$ref": "16"
                           },
                           "ErrorBehavior": 0,
-                          "Attempts": 1
+                          "Attempts": 1,
+                          "Items": {
+                            "$id": "119",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                            "$values": []
+                          }
                         },
                         {
                           "$id": "120",
@@ -1389,6 +1389,7 @@
                             "ErrorBehavior": 0,
                             "Attempts": 1
                           },
+                          "IsExpanded": true,
                           "Interrupt": false,
                           "Parent": {
                             "$ref": "162"
@@ -1466,6 +1467,7 @@
                             "ErrorBehavior": 0,
                             "Attempts": 1
                           },
+                          "IsExpanded": true,
                           "Interrupt": false,
                           "Parent": {
                             "$ref": "162"
@@ -1541,6 +1543,7 @@
                             "ErrorBehavior": 0,
                             "Attempts": 1
                           },
+                          "IsExpanded": true,
                           "Parent": {
                             "$ref": "162"
                           },
@@ -1619,6 +1622,7 @@
                         {
                           "$id": "211",
                           "$type": "NINA.Plugin.SequencerPlus.DIYTrigger, NINA.Plugin.SequencerPlus",
+                          "IsExpanded": true,
                           "Parent": {
                             "$ref": "162"
                           },
@@ -1687,6 +1691,7 @@
                                     "ErrorBehavior": 0,
                                     "Attempts": 1
                                   },
+                                  "IsExpanded": true,
                                   "Parent": {
                                     "$ref": "212"
                                   },
@@ -1803,6 +1808,7 @@
                                     "ErrorBehavior": 0,
                                     "Attempts": 1
                                   },
+                                  "IsExpanded": true,
                                   "Parent": {
                                     "$ref": "228"
                                   },
@@ -1916,6 +1922,7 @@
                                     "ErrorBehavior": 0,
                                     "Attempts": 1
                                   },
+                                  "IsExpanded": true,
                                   "Parent": {
                                     "$ref": "243"
                                   },
@@ -1960,6 +1967,7 @@
                           "$id": "257",
                           "$type": "NINA.Plugin.SequencerPlus.DIYMeridianFlipTrigger, NINA.Plugin.SequencerPlus",
                           "FlipStatus": "Waiting for a NINA sequence to start...",
+                          "IsExpanded": true,
                           "MinutesAfterMeridian": 0.0,
                           "PauseTimeBeforeMeridian": 0.0,
                           "MaxMinutesAfterMeridian": 0.0,

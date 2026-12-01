@@ -577,6 +577,7 @@
                                   "ErrorBehavior": 0,
                                   "Attempts": 1
                                 },
+                                "IsExpanded": true,
                                 "Parent": {
                                   "$ref": "69"
                                 },
@@ -892,6 +893,7 @@
                                   "ErrorBehavior": 0,
                                   "Attempts": 1
                                 },
+                                "IsExpanded": true,
                                 "Interrupt": false,
                                 "Parent": {
                                   "$ref": "104"
@@ -1220,6 +1222,7 @@
                                   "ErrorBehavior": 0,
                                   "Attempts": 1
                                 },
+                                "IsExpanded": true,
                                 "Interrupt": false,
                                 "Parent": {
                                   "$ref": "145"
@@ -1579,6 +1582,7 @@
                                   "ErrorBehavior": 0,
                                   "Attempts": 1
                                 },
+                                "IsExpanded": true,
                                 "Interrupt": false,
                                 "Parent": {
                                   "$ref": "189"
@@ -1857,6 +1861,7 @@
                                   "ErrorBehavior": 0,
                                   "Attempts": 1
                                 },
+                                "IsExpanded": true,
                                 "Interrupt": false,
                                 "Parent": {
                                   "$ref": "233"
@@ -2156,6 +2161,7 @@
                                           "ErrorBehavior": 0,
                                           "Attempts": 1
                                         },
+                                        "IsExpanded": true,
                                         "Parent": {
                                           "$ref": "275"
                                         },
@@ -2535,6 +2541,7 @@
                                           "ErrorBehavior": 0,
                                           "Attempts": 1
                                         },
+                                        "IsExpanded": true,
                                         "Parent": {
                                           "$ref": "322"
                                         },
@@ -2826,6 +2833,7 @@
                               {
                                 "$id": "370",
                                 "$type": "NINA.Plugin.SequencerPlus.DIYTrigger, NINA.Plugin.SequencerPlus",
+                                "IsExpanded": true,
                                 "Parent": {
                                   "$ref": "360"
                                 },
@@ -2935,6 +2943,7 @@
                                           "ErrorBehavior": 0,
                                           "Attempts": 1
                                         },
+                                        "IsExpanded": true,
                                         "Interrupt": false,
                                         "Parent": {
                                           "$ref": "371"
@@ -3175,6 +3184,7 @@
                               {
                                 "$id": "415",
                                 "$type": "NINA.Plugin.SequencerPlus.DIYTrigger, NINA.Plugin.SequencerPlus",
+                                "IsExpanded": true,
                                 "Parent": {
                                   "$ref": "408"
                                 },
@@ -3248,6 +3258,7 @@
                                           "ErrorBehavior": 0,
                                           "Attempts": 1
                                         },
+                                        "IsExpanded": true,
                                         "Parent": {
                                           "$ref": "416"
                                         },
@@ -3536,6 +3547,7 @@
                                   "ErrorBehavior": 0,
                                   "Attempts": 1
                                 },
+                                "IsExpanded": true,
                                 "Parent": {
                                   "$ref": "448"
                                 },

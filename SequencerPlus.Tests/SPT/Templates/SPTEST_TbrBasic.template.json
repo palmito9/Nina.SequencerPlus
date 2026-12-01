@@ -44,13 +44,8 @@
           "$values": []
         },
         "IsExpanded": true,
-        "Items": {
-          "$id": "8",
-          "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
-          "$values": []
-        },
         "Triggers": {
-          "$id": "9",
+          "$id": "8",
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
           "$values": []
         },
@@ -58,7 +53,12 @@
           "$ref": "1"
         },
         "ErrorBehavior": 0,
-        "Attempts": 1
+        "Attempts": 1,
+        "Items": {
+          "$id": "9",
+          "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+          "$values": []
+        }
       }
     ]
   },

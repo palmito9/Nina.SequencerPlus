@@ -706,6 +706,7 @@
                                   "ErrorBehavior": 0,
                                   "Attempts": 1
                                 },
+                                "IsExpanded": true,
                                 "Interrupt": false,
                                 "Parent": {
                                   "$ref": "73"
@@ -1089,6 +1090,7 @@
                                   "ErrorBehavior": 0,
                                   "Attempts": 1
                                 },
+                                "IsExpanded": true,
                                 "Interrupt": false,
                                 "Parent": {
                                   "$ref": "122"

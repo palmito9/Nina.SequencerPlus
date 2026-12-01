@@ -577,6 +577,7 @@
                                   "ErrorBehavior": 0,
                                   "Attempts": 1
                                 },
+                                "IsExpanded": true,
                                 "Parent": {
                                   "$ref": "69"
                                 },
@@ -1568,6 +1569,7 @@
                                           "ErrorBehavior": 0,
                                           "Attempts": 1
                                         },
+                                        "IsExpanded": true,
                                         "Parent": {
                                           "$ref": "198"
                                         },
@@ -1910,6 +1912,7 @@
                                   "ErrorBehavior": 0,
                                   "Attempts": 1
                                 },
+                                "IsExpanded": true,
                                 "Interrupt": false,
                                 "Parent": {
                                   "$ref": "230"
@@ -2261,6 +2264,7 @@
                                           "ErrorBehavior": 0,
                                           "Attempts": 1
                                         },
+                                        "IsExpanded": true,
                                         "Parent": {
                                           "$ref": "287"
                                         },
@@ -2647,6 +2651,7 @@
                                   "ErrorBehavior": 0,
                                   "Attempts": 1
                                 },
+                                "IsExpanded": true,
                                 "Interrupt": false,
                                 "Parent": {
                                   "$ref": "319"

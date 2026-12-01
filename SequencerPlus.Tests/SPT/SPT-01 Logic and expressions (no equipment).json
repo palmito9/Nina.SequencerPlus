@@ -5734,21 +5734,16 @@
                             "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                           },
                           "Name": "LG-A08 for each in sptArrH",
-                          "Conditions": {
-                            "$id": "736",
-                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
-                            "$values": []
-                          },
                           "IsExpanded": true,
                           "Items": {
-                            "$id": "737",
+                            "$id": "736",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                             "$values": [
                               {
-                                "$id": "738",
+                                "$id": "737",
                                 "$type": "NINA.Sequencer.SequenceItem.Expressions.ResetVariable, NINA.Sequencer",
                                 "Expr": {
-                                  "$id": "739",
+                                  "$id": "738",
                                   "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
                                   "Definition": "lgA08n + 1"
                                 },
@@ -5762,7 +5757,7 @@
                             ]
                           },
                           "Triggers": {
-                            "$id": "740",
+                            "$id": "739",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                             "$values": []
                           },
@@ -5770,7 +5765,12 @@
                             "$ref": "720"
                           },
                           "ErrorBehavior": 0,
-                          "Attempts": 1
+                          "Attempts": 1,
+                          "Conditions": {
+                            "$id": "740",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                            "$values": []
+                          }
                         },
                         {
                           "$id": "741",
@@ -5960,18 +5960,13 @@
                             "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                           },
                           "Name": "LG-A09 for each in sptArrI",
-                          "Conditions": {
-                            "$id": "764",
-                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
-                            "$values": []
-                          },
                           "IsExpanded": true,
                           "Items": {
-                            "$id": "765",
+                            "$id": "764",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                             "$values": [
                               {
-                                "$id": "766",
+                                "$id": "765",
                                 "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
                                 "Text": "SPTEST OBS LG-A09 i={lgA09i} v={lgA09v}",
                                 "Parent": {
@@ -5983,7 +5978,7 @@
                             ]
                           },
                           "Triggers": {
-                            "$id": "767",
+                            "$id": "766",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                             "$values": []
                           },
@@ -5991,7 +5986,12 @@
                             "$ref": "753"
                           },
                           "ErrorBehavior": 0,
-                          "Attempts": 1
+                          "Attempts": 1,
+                          "Conditions": {
+                            "$id": "767",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                            "$values": []
+                          }
                         }
                       ]
                     },
@@ -6042,6 +6042,11 @@
                         {
                           "$id": "774",
                           "$type": "NINA.Plugin.SequencerPlus.ForEachList, NINA.Plugin.SequencerPlus",
+                          "Conditions": {
+                            "$id": "775",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                            "$values": []
+                          },
                           "Instructions": null,
                           "Variable": "lgA10x",
                           "ListExpression": "5;6;7",
@@ -6049,11 +6054,6 @@
                             "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                           },
                           "Name": "LG-A10 for each",
-                          "Conditions": {
-                            "$id": "775",
-                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
-                            "$values": []
-                          },
                           "IsExpanded": true,
                           "Items": {
                             "$id": "776",
@@ -6207,6 +6207,11 @@
                         {
                           "$id": "795",
                           "$type": "NINA.Plugin.SequencerPlus.ForEachList, NINA.Plugin.SequencerPlus",
+                          "Conditions": {
+                            "$id": "796",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                            "$values": []
+                          },
                           "Instructions": null,
                           "Variable": "lgA11a,lgA11b",
                           "ListExpression": "1,2;3,4",
@@ -6214,11 +6219,6 @@
                             "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                           },
                           "Name": "LG-A11 for each",
-                          "Conditions": {
-                            "$id": "796",
-                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
-                            "$values": []
-                          },
                           "IsExpanded": true,
                           "Items": {
                             "$id": "797",
@@ -6343,6 +6343,11 @@
                         {
                           "$id": "812",
                           "$type": "NINA.Plugin.SequencerPlus.ForEachList, NINA.Plugin.SequencerPlus",
+                          "Conditions": {
+                            "$id": "813",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                            "$values": []
+                          },
                           "Instructions": null,
                           "Variable": "lgP01x",
                           "ListExpression": "1;2;3;4;5;6;7;8;9;10;11;12;13;14;15;16;17;18;19;20;21;22;23;24;25;26;27;28;29;30;31;32;33;34;35;36;37;38;39;40;41;42;43;44;45;46;47;48;49;50;51;52;53;54;55;56;57;58;59;60;61;62;63;64;65;66;67;68;69;70;71;72;73;74;75;76;77;78;79;80;81;82;83;84;85;86;87;88;89;90;91;92;93;94;95;96;97;98;99;100",
@@ -6350,11 +6355,6 @@
                             "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                           },
                           "Name": "LG-P01 for each x100",
-                          "Conditions": {
-                            "$id": "813",
-                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
-                            "$values": []
-                          },
                           "IsExpanded": true,
                           "Items": {
                             "$id": "814",
@@ -9016,21 +9016,16 @@
                             "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                           },
                           "Name": "LG-P02 for each in array x100",
-                          "Conditions": {
-                            "$id": "1146",
-                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
-                            "$values": []
-                          },
                           "IsExpanded": true,
                           "Items": {
-                            "$id": "1147",
+                            "$id": "1146",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                             "$values": [
                               {
-                                "$id": "1148",
+                                "$id": "1147",
                                 "$type": "NINA.Sequencer.SequenceItem.Expressions.ResetVariable, NINA.Sequencer",
                                 "Expr": {
-                                  "$id": "1149",
+                                  "$id": "1148",
                                   "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
                                   "Definition": "lgP02n + 1"
                                 },
@@ -9044,7 +9039,7 @@
                             ]
                           },
                           "Triggers": {
-                            "$id": "1150",
+                            "$id": "1149",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                             "$values": []
                           },
@@ -9052,7 +9047,12 @@
                             "$ref": "833"
                           },
                           "ErrorBehavior": 0,
-                          "Attempts": 1
+                          "Attempts": 1,
+                          "Conditions": {
+                            "$id": "1150",
+                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                            "$values": []
+                          }
                         },
                         {
                           "$id": "1151",
