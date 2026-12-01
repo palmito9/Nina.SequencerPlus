@@ -1,5 +1,4 @@
 ﻿using Accord.Math;
-using AvalonDock.Controls;
 using NINA.Core.Utility;
 using NINA.Core.Utility.Extensions;
 using NINA.Sequencer.Logic;
