@@ -2526,12 +2526,7 @@
           "xerrAllow": [],
           "xerrRequire": [],
           "invalidatedBy": [],
-          "knownIssue": {
-            "text": "S+ upgrader Stage 4 deletes PredicateExpression/PredicateDefinition of When and Conditional Trigger on every load",
-            "minBuild": null,
-            "maxBuild": null,
-            "detailRegex": null
-          },
+          "knownIssue": null,
           "focus": [
             "NINA.Plugin.SequencerPlus.WhenSwitch"
           ],
@@ -2546,7 +2541,7 @@
             "NINA.Sequencer.SequenceItem.Utility.Annotation"
           ],
           "expect": null,
-          "notes": null,
+          "notes": "Pins the predicate of When and Conditional Trigger, which the S+ upgrader used to delete on every load (fixed by patches 01 and 01b): a lost predicate makes this case fail.",
           "minBuild": null
         },
         {
@@ -2561,12 +2556,7 @@
           "xerrAllow": [],
           "xerrRequire": [],
           "invalidatedBy": [],
-          "knownIssue": {
-            "text": "S+ upgrader Stage 4 deletes PredicateExpression/PredicateDefinition of When and Conditional Trigger on every load",
-            "minBuild": null,
-            "maxBuild": null,
-            "detailRegex": null
-          },
+          "knownIssue": null,
           "focus": [
             "NINA.Plugin.SequencerPlus.WhenSwitch"
           ],
@@ -2581,7 +2571,7 @@
             "NINA.Sequencer.SequenceItem.Utility.Annotation"
           ],
           "expect": null,
-          "notes": null,
+          "notes": "Pins the predicate of When and Conditional Trigger, which the S+ upgrader used to delete on every load (fixed by patches 01 and 01b): a lost predicate makes this case fail.",
           "minBuild": null
         },
         {
@@ -2596,12 +2586,7 @@
           "xerrAllow": [],
           "xerrRequire": [],
           "invalidatedBy": [],
-          "knownIssue": {
-            "text": "S+ upgrader Stage 4 deletes PredicateExpression/PredicateDefinition of When and Conditional Trigger on every load",
-            "minBuild": null,
-            "maxBuild": null,
-            "detailRegex": null
-          },
+          "knownIssue": null,
           "focus": [
             "NINA.Plugin.SequencerPlus.WhenSwitch"
           ],
@@ -2616,7 +2601,7 @@
             "NINA.Sequencer.SequenceItem.Utility.Annotation"
           ],
           "expect": null,
-          "notes": null,
+          "notes": "Pins the predicate of When and Conditional Trigger, which the S+ upgrader used to delete on every load (fixed by patches 01 and 01b): a lost predicate makes this case fail.",
           "minBuild": null
         },
         {
@@ -2631,12 +2616,7 @@
           "xerrAllow": [],
           "xerrRequire": [],
           "invalidatedBy": [],
-          "knownIssue": {
-            "text": "S+ upgrader Stage 4 deletes PredicateExpression/PredicateDefinition of When and Conditional Trigger on every load",
-            "minBuild": null,
-            "maxBuild": null,
-            "detailRegex": null
-          },
+          "knownIssue": null,
           "focus": [
             "NINA.Plugin.SequencerPlus.WhenSwitch"
           ],
@@ -2651,7 +2631,7 @@
             "NINA.Sequencer.SequenceItem.Utility.Annotation"
           ],
           "expect": null,
-          "notes": null,
+          "notes": "Pins the When predicate from the other side: this case fails if the When fires although its predicate stays false. A When without a predicate never fires, so a lost predicate fails TR-W01..W03 instead.",
           "minBuild": null
         },
         {
@@ -2666,12 +2646,7 @@
           "xerrAllow": [],
           "xerrRequire": [],
           "invalidatedBy": [],
-          "knownIssue": {
-            "text": "ConditionalTrigger.SkipTrigger never true ([IsExpression(Default=0)] renders a false predicate as '{0}'), plus S+ upgrader Stage 4 deletes PredicateExpression/PredicateDefinition of When and Conditional Trigger on every load",
-            "minBuild": null,
-            "maxBuild": null,
-            "detailRegex": null
-          },
+          "knownIssue": null,
           "focus": [
             "NINA.Plugin.SequencerPlus.ConditionalTrigger",
             "NINA.Plugin.SequencerPlus.InterruptTrigger"
@@ -2688,7 +2663,7 @@
             "NINA.Sequencer.SequenceItem.Utility.Annotation"
           ],
           "expect": null,
-          "notes": null,
+          "notes": "Pins the predicate of When and Conditional Trigger, which the S+ upgrader used to delete on every load (fixed by patches 01 and 01b): a lost predicate makes this case fail. It also pins the Conditional Trigger's skip of a false predicate (fixed by patch 02).",
           "minBuild": null
         },
         {
@@ -2703,12 +2678,7 @@
           "xerrAllow": [],
           "xerrRequire": [],
           "invalidatedBy": [],
-          "knownIssue": {
-            "text": "ConditionalTrigger.SkipTrigger never true ([IsExpression(Default=0)] renders a false predicate as '{0}'), plus S+ upgrader Stage 4 deletes PredicateExpression/PredicateDefinition of When and Conditional Trigger on every load",
-            "minBuild": null,
-            "maxBuild": null,
-            "detailRegex": null
-          },
+          "knownIssue": null,
           "focus": [
             "NINA.Plugin.SequencerPlus.ConditionalTrigger",
             "NINA.Plugin.SequencerPlus.InterruptTrigger"
@@ -2725,7 +2695,7 @@
             "NINA.Sequencer.SequenceItem.Utility.Annotation"
           ],
           "expect": null,
-          "notes": null,
+          "notes": "Pins the predicate of When and Conditional Trigger, which the S+ upgrader used to delete on every load (fixed by patches 01 and 01b): a lost predicate makes this case fail. It also pins the Conditional Trigger's skip of a false predicate (fixed by patch 02).",
           "minBuild": null
         },
         {
@@ -2740,12 +2710,7 @@
           "xerrAllow": [],
           "xerrRequire": [],
           "invalidatedBy": [],
-          "knownIssue": {
-            "text": "S+ upgrader Stage 4 deletes PredicateExpression/PredicateDefinition of When and Conditional Trigger on every load (inner When)",
-            "minBuild": null,
-            "maxBuild": null,
-            "detailRegex": null
-          },
+          "knownIssue": null,
           "focus": [
             "NINA.Plugin.SequencerPlus.DIYTrigger",
             "NINA.Plugin.SequencerPlus.WhenSwitch"
@@ -2762,7 +2727,7 @@
             "NINA.Sequencer.SequenceItem.Utility.Annotation"
           ],
           "expect": null,
-          "notes": null,
+          "notes": "Pins the predicate of When and Conditional Trigger, which the S+ upgrader used to delete on every load (fixed by patches 01 and 01b): a lost predicate makes this case fail. (the inner When)",
           "minBuild": null
         },
         {
