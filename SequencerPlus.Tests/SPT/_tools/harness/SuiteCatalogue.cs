@@ -77,8 +77,6 @@ namespace SPTestHarness {
                 Make(SP + "FlipRotator"),
                 Make(SP + "RotateImage"),
                 EndSeq());
-            var tc = (ISequenceContainer)Build.Create(SP + "TemplateContainer");
-            plus.Add((ISequenceItem)tc);
 
             var trig = Seq("S+ triggers and the Relaxed Loop condition", Ann("CAT trigger scope"))
                 .With(When("catV1 == 2", true, false, Ann("CAT when body")),

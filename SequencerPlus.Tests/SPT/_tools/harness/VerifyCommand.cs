@@ -42,12 +42,15 @@ namespace SPTestHarness {
                 .Where(e => e.Type.Assembly == Env.PluginAssembly && typeof(NINA.Sequencer.ISequenceEntity).IsAssignableFrom(e.Type))
                 .Select(e => e.TypeString).Distinct().OrderBy(x => x).ToList();
             var found = new SortedSet<string>(reports.SelectMany(r => r.Types));
-            var missing = spTypes.Where(t => !found.Contains(t)).ToList();
-            Console.WriteLine($"[coverage] S+ entity types exported={spTypes.Count} present={spTypes.Count - missing.Count} missing={missing.Count}");
+            var redirected = spTypes.Where(RedirectedOnLoad).ToList();
+            var missing = spTypes.Where(t => !found.Contains(t) && !redirected.Contains(t)).ToList();
+            Console.WriteLine($"[coverage] S+ entity types exported={spTypes.Count} present={spTypes.Count(found.Contains)} redirected on load={redirected.Count} missing={missing.Count}");
+            foreach (var t in redirected) Console.WriteLine("   REDIRECTED ON LOAD (the upgrader's Stage 1 turns it into another type, so no loaded file holds it): " + t);
             foreach (var m in missing) Console.WriteLine("   MISSING TYPE: " + m);
             var summary = new {
                 files = reports,
                 spExportedTypes = spTypes,
+                spRedirectedOnLoad = redirected,
                 spMissingTypes = missing,
                 allTypesFound = found
             };
@@ -56,6 +59,13 @@ namespace SPTestHarness {
             bool ok = reports.All(r => r.Loaded && r.Unknown.Count == 0 && r.NotAvailable.Count == 0 && r.RoundTripIdentical) && missing.Count == 0;
             Console.WriteLine(ok ? "[verify] OK" : "[verify] PROBLEMS FOUND");
             return ok ? 0 : 1;
+        }
+
+        // A type that the upgrader's Stage 1 rewrites to another type on load (TemplateContainer -> IfContainer) can never be in a loaded file.
+        internal static bool RedirectedOnLoad(string typeString) {
+            var json = new Newtonsoft.Json.Linq.JObject { ["$type"] = typeString };
+            var result = NINA.Plugin.SequencerPlus.SequencerPlusUpgrader.Stage1TypeRedirect(typeString, json);
+            return result != null && (string)result["$type"] != typeString;
         }
     }
 }

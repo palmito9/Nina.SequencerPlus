@@ -44,13 +44,13 @@ Inventory = every type the S+ assembly exports via MEF as ISequenceItem / ISeque
 | `RotateImage` | Item | Rotate Image | SPT-00 Catalogue - every item once (DO NOT RUN).json<br>SPT-11 Mount, rotator, dome (simulators).json | DM-05 | - | no |
 | `SafeTrigger` | Trigger | Safe Trigger | SPT-00 Catalogue - every item once (DO NOT RUN).json<br>SPT-10 Safety monitor (simulator).json | DS-04, DS-06 | - | no |
 | `TemplateByReference` | Container+Item | Template by Reference | SPT-00 Catalogue - every item once (DO NOT RUN).json<br>SPT-02 Functions and templates (no equipment).json<br>SPT-20 Editor playground C1 C2 C3 D1 (DO NOT RUN).json<br>SPT-30 Validation probes (shows the pre-run checklist).json<br>SPTEST_TbrBasic.template.json | FT-T01, FT-T02 | - | yes |
-| `TemplateContainer` | Container | Foo | SPT-00 Catalogue - every item once (DO NOT RUN).json | - | - | no |
+| `TemplateContainer` | Container | Foo | redirected on load (upgrader Stage 1) | - | - | no |
 | `WaitIndefinitely` | Item | Wait Indefinitely | SPT-00 Catalogue - every item once (DO NOT RUN).json<br>SPT-01 Logic and expressions (no equipment).json | LG-W01, LG-W02 | - | yes |
 | `WaitUntilSafe` | Item | Wait Until Safe + | SPT-00 Catalogue - every item once (DO NOT RUN).json<br>SPT-05 Safety logic via SAFE variable (no equipment).json | SF-W01, SF-W02 | - | yes |
 | `WhenSwitch` | Trigger | When | SPT-00 Catalogue - every item once (DO NOT RUN).json<br>SPT-03 Triggers (no equipment).json<br>SPT-20 Editor playground C1 C2 C3 D1 (DO NOT RUN).json | TR-D01, TR-W01, TR-W02, TR-W03, TR-W04 | - | yes |
 | `WhenUnsafe` | Trigger | When Becomes Unsafe | SPT-00 Catalogue - every item once (DO NOT RUN).json<br>SPT-05 Safety logic via SAFE variable (no equipment).json<br>SPT-10 Safety monitor (simulator).json<br>SPT-20 Editor playground C1 C2 C3 D1 (DO NOT RUN).json | DS-05, DS-07, SF-U01, SF-U02 | - | yes |
 
-Present in the files: **41 / 41**.
+Present in the files: **40 / 41**; redirected to another type on load, so in no file: 1.
 
 ## NINA 3.3 targets of the S+ v3-to-v4 mapping (SequencerPlusUpgrader.cs)
 

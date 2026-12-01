@@ -81,19 +81,21 @@ namespace SPTestHarness {
             sb.AppendLine();
             sb.AppendLine("| S+ type | Export | Display name | In files | Focus tests | Also used by | No-equipment run |");
             sb.AppendLine("|---|---|---|---|---|---|---|");
-            int present = 0;
+            int present = 0, redirected = 0;
             foreach (var (type, contracts, name) in sp) {
                 var full = type.FullName;
                 typeFiles.TryGetValue(full, out var inFiles);
+                bool isRedirected = inFiles == null && VerifyCommand.RedirectedOnLoad(full + ", " + type.Assembly.GetName().Name);
                 if (inFiles != null) present++;
+                if (isRedirected) redirected++;
                 focus.TryGetValue(full, out var f);
                 uses.TryGetValue(full, out var u);
                 var also = u == null ? new List<string>() : u.Where(x => f == null || !f.Contains(x)).ToList();
                 bool run = (f ?? new SortedSet<string>()).Concat(also).Any(id => runnableSuite.TryGetValue(id, out var r) && r);
-                sb.AppendLine($"| `{type.Name}` | {contracts} | {name} | {(inFiles == null ? "**MISSING**" : string.Join("<br>", inFiles))} | {Join(f)} | {Short(also)} | {(run ? "yes" : "no")} |");
+                sb.AppendLine($"| `{type.Name}` | {contracts} | {name} | {(inFiles != null ? string.Join("<br>", inFiles) : isRedirected ? "redirected on load (upgrader Stage 1)" : "**MISSING**")} | {Join(f)} | {Short(also)} | {(run ? "yes" : "no")} |");
             }
             sb.AppendLine();
-            sb.AppendLine($"Present in the files: **{present} / {sp.Count}**.");
+            sb.AppendLine($"Present in the files: **{present} / {sp.Count}**; redirected to another type on load, so in no file: {redirected}.");
             sb.AppendLine();
             sb.AppendLine("## NINA 3.3 targets of the S+ v3-to-v4 mapping (SequencerPlusUpgrader.cs)");
             sb.AppendLine();
