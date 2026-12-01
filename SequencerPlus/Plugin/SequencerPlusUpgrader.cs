@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.Composition;
+using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
@@ -340,7 +341,7 @@ namespace NINA.Plugin.SequencerPlus {
                     return json;
                 }
                 case "NINA.Plugin.SequencerPlus.IfThenElse, NINA.Plugin.SequencerPlus":
-                    return RewriteIfThenElse(json);
+                    return RewritePowerups4IfThenElse(json) ?? RewriteIfThenElse(json);
 
                 // ─── Functions ────────────────────────────────────────────
                 case "NINA.Plugin.SequencerPlus.Call, NINA.Plugin.SequencerPlus":
@@ -433,6 +434,92 @@ namespace NINA.Plugin.SequencerPlus {
                 elseObj["$type"] = "NINA.Plugin.SequencerPlus.ElseContainer, NINA.Plugin.SequencerPlus";
                 if (selfRef != null && elseObj["Parent"] != null) elseObj["Parent"] = selfRef.DeepClone();
             }
+            return json;
+        }
+
+        // ──────────────────────────────────────────────────────────────────
+        // Sequencer Powerups 4 files, after the Options page's "Powerups ⟹ Sequencer+" renamed their types.  Powerups 4
+        // saves some instructions in shapes that neither Sequencer+ 3 nor 4 has; the rewrites below give them the shapes
+        // Sequencer+ 4 saves.  Each is recognized by a Powerups 4 feature that no Sequencer+ file has.  Powerups 4's
+        // expressions are NINA 3.3 expressions already, so their symbols are kept as they are.
+        // ──────────────────────────────────────────────────────────────────
+        private const string SequentialContainerType = "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer";
+        private const string Powerups4BranchType = "NINA.Plugin.SequencerPlus.IfThenElseBranchContainer, NINA.Plugin.SequencerPlus";
+
+        private static JArray Values(JToken collection) => (collection as JObject)?["$values"] as JArray;
+
+        private static List<JToken> Entries(JToken collection) => Values(collection)?.ToList() ?? new List<JToken>();
+
+        private static JObject Collection(string elementType, IEnumerable<JToken> entries) => new JObject {
+            ["$type"]   = "System.Collections.ObjectModel.ObservableCollection`1[[" + elementType + "]], System.ObjectModel",
+            ["$values"] = new JArray(entries.Select(e => e.DeepClone()))
+        };
+
+        // Points each entry's Parent at the container that holds it now.
+        private static void Reparent(JToken collection, string containerId) {
+            if (containerId == null || Values(collection) is not JArray values) return;
+            foreach (JObject entry in values.OfType<JObject>()) entry["Parent"] = new JObject { ["$ref"] = containerId };
+        }
+
+        private static bool IsPowerups4Branch(JToken token) =>
+            token is JObject o && o["$type"]?.ToString() == Powerups4BranchType;
+
+        // Powerups 4 writes the branch kind as a number (Then 0, Else 1); its name is accepted too.
+        private static bool IsElseBranch(JObject branch) {
+            JToken kind = branch["BranchKind"];
+            return kind != null && (kind.Type == JTokenType.Integer ? (int)kind == 1 : string.Equals(kind.ToString(), "Else", StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static bool HasOwnConditionsOrTriggers(JObject container) =>
+            Entries(container["Conditions"]).Count > 0 || Entries(container["Triggers"]).Count > 0;
+
+        // ──────────────────────────────────────────────────────────────────
+        // Powerups 4 "If-Then-Else": a container whose Items are its Then and Else branches (IfThenElseBranchContainer,
+        // BranchKind 0 and 1), with the condition's text in Predicate.  Sequencer+ 4's IfThenElse holds the Then
+        // instructions in Items and the Else instructions in ElseInstructions, and saves Predicate as the condition's
+        // number.  The Else branch becomes the ElseContainer (its own conditions and triggers stay on it); the Then
+        // branch's instructions move up into Items, or, when that branch has conditions or triggers of its own, the
+        // branch stays in Items as a Sequential Instruction Set that keeps them.
+        // ──────────────────────────────────────────────────────────────────
+        public static JObject RewritePowerups4IfThenElse(JObject json) {
+            JArray values = Values(json["Items"]);
+            if (values == null || !values.Any(IsPowerups4Branch)) return null;
+            string selfId = json["$id"]?.ToString();
+
+            JObject elseBranch = values.OfType<JObject>().FirstOrDefault(b => IsPowerups4Branch(b) && IsElseBranch(b));
+            var thenItems = new List<JToken>();
+            foreach (JToken entry in values) {
+                if (ReferenceEquals(entry, elseBranch)) continue;
+                if (entry is JObject branch && IsPowerups4Branch(branch)) {
+                    if (HasOwnConditionsOrTriggers(branch)) {
+                        branch["$type"] = SequentialContainerType;
+                        branch.Remove("BranchKind");
+                        thenItems.Add(branch);
+                    } else {
+                        thenItems.AddRange(Entries(branch["Items"]));
+                    }
+                } else {
+                    thenItems.Add(entry);
+                }
+            }
+            json["Items"] = Collection("NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer", thenItems);
+            Reparent(json["Items"], selfId);
+
+            if (elseBranch != null) {
+                var elseContainer = (JObject)elseBranch.DeepClone();
+                elseContainer["$type"] = "NINA.Plugin.SequencerPlus.ElseContainer, NINA.Plugin.SequencerPlus";
+                elseContainer.Remove("BranchKind");
+                if (selfId != null) elseContainer["Parent"] = new JObject { ["$ref"] = selfId };
+                json.Remove("ElseInstructions");
+                json.Property("$type")?.AddAfterSelf(new JProperty("ElseInstructions", elseContainer));
+            }
+
+            // Powerups 4's Predicate is the condition's text, which PredicateExpression holds too.
+            json.Remove("Predicate");
+            json.Remove("Instructions");
+            json.Remove("ShowConditionsAndTriggers");
+            json.Remove("ShowThenBranchConditionsAndTriggers");
+            json.Remove("ShowElseBranchConditionsAndTriggers");
             return json;
         }
 
