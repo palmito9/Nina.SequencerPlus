@@ -2195,186 +2195,6 @@
         </Border>
     </DataTemplate>
 
-    <WrapPanel
-       x:Key="TakeFlatExposureDetails"
-       x:Shared="false"
-       Orientation="Horizontal">
-
-        <logic:ExprControl Label="#" Exp="{Binding Parent.IterExpr}" />
-
-        <TextBlock
-           Margin="7.5,0,7.5,0"
-           HorizontalAlignment="Center"
-           VerticalAlignment="Center"
-           Text="|" />
-
-        <TextBlock VerticalAlignment="Center" Text="{ns:Loc LblFilter}" />
-
-        <ComboBox
-            Margin="5,-2,0,0"
-            IsEditable="True"
-            DisplayMemberPath="Name"
-            VerticalAlignment="Center"
-            SelectedItem="{Binding Parent.SelectedFilter}"
-            Text="{Binding Parent.FilterExpr, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
-            <ComboBox.Resources>
-                <CollectionViewSource x:Key="Filters" Source="{Binding Source={StaticResource ProfileService}, Path=ActiveProfile.FilterWheelSettings.FilterWheelFilters}" />
-            </ComboBox.Resources>
-            <ComboBox.ItemsSource>
-                <CompositeCollection>
-                    <x:Static Member="filter:NullFilter.Instance" />
-                    <CollectionContainer Collection="{Binding Source={StaticResource Filters}}" />
-                </CompositeCollection>
-            </ComboBox.ItemsSource>
-        </ComboBox>
-        <logic:ExprComboControl
-            Visibility="{Binding Parent.CVFilter, Converter={StaticResource BooleanToVisibilityCollapsedConverter}}"
-            Exp="{Binding Path=Parent.FExpr, Mode=TwoWay}"
-            Combo="{Binding Path=Parent.FilterNames, Mode=TwoWay}"/>
-
-        <StackPanel DataContext="{Binding Items[0]}" Orientation="Horizontal">
-            <StackPanel.Resources>
-                <util:BindingProxy x:Key="CameraInfo" Data="{Binding CameraInfo}" />
-            </StackPanel.Resources>
-
-            <TextBlock
-               Margin="7.5,0,7.5,0"
-               HorizontalAlignment="Center"
-               VerticalAlignment="Center"
-               Text="|" />
-
-            <TextBlock VerticalAlignment="Center" Text="{ns:Loc LblBinning}" />
-            <ComboBox
-               Margin="5,2,0,0"
-               DisplayMemberPath="Name"
-               ItemsSource="{Binding Source={StaticResource CameraInfo}, Path=Data.BinningModes, Converter={StaticResource DefaultBinningModesConverter}}"
-               SelectedItem="{Binding Binning, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-               SelectedValuePath="Name" />
-
-            <!--  List of Gain  -->
-            <WrapPanel Orientation="Horizontal">
-                <WrapPanel.Visibility>
-                    <PriorityBinding>
-                        <Binding
-                           Converter="{StaticResource CollectionContainsItemsToVisibilityConverter}"
-                           Path="Data.Gains"
-                           Source="{StaticResource CameraInfo}" />
-                        <Binding
-                           Converter="{StaticResource BooleanToVisibilityCollapsedConverter}"
-                           Path="Data.Connected"
-                           Source="{StaticResource CameraInfo}" />
-                    </PriorityBinding>
-                </WrapPanel.Visibility>
-                <TextBlock
-                   Margin="7.5,0,7.5,0"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center"
-                   Text="|" />
-                <TextBlock VerticalAlignment="Center" Text="{ns:Loc LblGain}" />
-                <ComboBox
-                   Margin="5,0,0,0"
-                   DisplayMemberPath="Text"
-                   IsSynchronizedWithCurrentItem="True"
-                   SelectedValuePath="Text">
-                    <ComboBox.ItemsSource>
-                        <CompositeCollection>
-                            <TextBlock Text="{Binding Source={StaticResource CameraInfo}, Path=Data.DefaultGain, UpdateSourceTrigger=PropertyChanged, StringFormat=({0})}" />
-                            <CollectionContainer Collection="{Binding Source={StaticResource CameraInfo}, Path=Data.Gains, Converter={StaticResource IntListToTextBlockListConverter}}" />
-                        </CompositeCollection>
-                    </ComboBox.ItemsSource>
-                    <ComboBox.SelectedValue>
-                        <MultiBinding
-                           Converter="{StaticResource MinusOneToBaseValueConverter}"
-                           Mode="TwoWay"
-                           UpdateSourceTrigger="PropertyChanged">
-                            <Binding
-                               Mode="TwoWay"
-                               Path="Gain"
-                               UpdateSourceTrigger="PropertyChanged" />
-                            <Binding
-                               Mode="OneWay"
-                               Path="Data.DefaultGain"
-                               Source="{StaticResource CameraInfo}"
-                               UpdateSourceTrigger="PropertyChanged" />
-                        </MultiBinding>
-                    </ComboBox.SelectedValue>
-                </ComboBox>
-            </WrapPanel>
-
-            <!--  Free Gain  -->
-            <WrapPanel Orientation="Horizontal">
-                <WrapPanel.Visibility>
-                    <PriorityBinding FallbackValue="Visible">
-                        <Binding
-                           Converter="{StaticResource InverseCollectionContainsItemsToVisibilityConverter}"
-                           Path="Data.Gains"
-                           Source="{StaticResource CameraInfo}" />
-                    </PriorityBinding>
-                </WrapPanel.Visibility>
-                <TextBlock
-                   Margin="7.5,0,7.5,0"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center"
-                   Text="|" />
-                <logic:ExprControl Label="Gain" Exp="{Binding GExpr}" />
-            </WrapPanel>
-
-            <!--  Offset  -->
-            <WrapPanel Orientation="Horizontal">
-                <WrapPanel.Visibility>
-                    <MultiBinding Converter="{StaticResource BooleanOrToVisibilityCollapsedMultiConverter}" FallbackValue="Visible">
-                        <Binding
-                           Converter="{StaticResource InverseBooleanConverter}"
-                           Path="Data.Connected"
-                           Source="{StaticResource CameraInfo}" />
-                        <Binding Path="Data.CanSetOffset" Source="{StaticResource CameraInfo}" />
-                    </MultiBinding>
-                </WrapPanel.Visibility>
-                <TextBlock
-                   Margin="7.5,4,7.5,0"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center"
-                   Text="|" />
-                <logic:ExprControl Label="Offset" Exp="{Binding OExpr}" />
-
-            </WrapPanel>
-        </StackPanel>
-    </WrapPanel>
-
-    <ControlTemplate x:Key="TrainedFlatExposureTemplate">
-        <nina:SequenceBlockView>
-            <nina:SequenceBlockView.SequenceItemContent>
-                <WrapPanel Orientation="Horizontal">
-
-                    <ContentPresenter Content="{StaticResource TakeFlatExposureDetails}" DataContext="{Binding Items[4]}" />
-
-                    <TextBlock
-                       Margin="7.5,-3,7.5,0"
-                       HorizontalAlignment="Center"
-                       VerticalAlignment="Center"
-                       Text="|" />
-
-                    <TextBlock Margin="0,-2,0,0" VerticalAlignment="Center" Text="{ns:Loc Lbl_SequenceItem_FlatDevice_TrainedFlatExposure_KeepClosed}" />
-                    <CheckBox
-                       Margin="8,-2,0,0"
-                       VerticalAlignment="Center"
-                       IsChecked="{Binding KeepPanelClosed}" />
-                </WrapPanel>
-            </nina:SequenceBlockView.SequenceItemContent>
-            <nina:SequenceBlockView.SequenceItemProgressContent>
-                <WrapPanel DataContext="{Binding Items[4]}" Orientation="Horizontal" Margin="0,-4,0,0">
-                    <TextBlock VerticalAlignment="Center" Text="{ns:Loc LblProgress}" />
-                    <TextBlock
-                       Margin="5,0,0,0"
-                       VerticalAlignment="Center"
-                       Text="{Binding Conditions[0].CompletedIterations}" />
-                    <TextBlock VerticalAlignment="Center" Text="/" />
-                    <TextBlock VerticalAlignment="Center" Text="{Binding Conditions[0].Iterations}" />
-                </WrapPanel>
-            </nina:SequenceBlockView.SequenceItemProgressContent>
-        </nina:SequenceBlockView>
-    </ControlTemplate>
-
 
     <!--<DataTemplate x:Key="NINA.Sequencer.SequenceItem.FilterWheel.SwitchFilter_Mini">
         <mini:MiniSequenceItem>
@@ -2385,39 +2205,6 @@
             </mini:MiniSequenceItem.SequenceItemContent>
         </mini:MiniSequenceItem>
     </DataTemplate>-->
-
-    <DataTemplate DataType="{x:Type local:SwitchFilter}">
-        <nina:SequenceBlockView>
-            <nina:SequenceBlockView.SequenceItemContent>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock VerticalAlignment="Center" Text="{ns:Loc LblFilter}" />
-                    <ComboBox
-                       Margin="5,0,0,0"
-                       IsEditable="True"
-                       DisplayMemberPath="Name"
-                       SelectedItem="{Binding SelectedFilter}"
-                       Text="{Binding FilterExpr, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
-                        <ComboBox.Resources>
-                            <CollectionViewSource x:Key="Filters" Source="{Binding Source={StaticResource ProfileService}, Path=ActiveProfile.FilterWheelSettings.FilterWheelFilters}" />
-                        </ComboBox.Resources>
-                        <ComboBox.ItemsSource>
-                            <CompositeCollection>
-                                <x:Static Member="filter:NullFilter.Instance" />
-                                <CollectionContainer Collection="{Binding Source={StaticResource Filters}}" />
-                            </CompositeCollection>
-                        </ComboBox.ItemsSource>
-                    </ComboBox>
-                    <logic:ExprComboControl
-                       Visibility="{Binding CVFilter, Converter={StaticResource BooleanToVisibilityCollapsedConverter}}"
-                       Exp="{Binding Path=FExpr, Mode=TwoWay}" 
-                       Combo="{Binding Path=FilterNames}"/>
-                </StackPanel>
-
-
-
-            </nina:SequenceBlockView.SequenceItemContent>
-        </nina:SequenceBlockView>
-    </DataTemplate>
 
     
     <DataTemplate DataType="{x:Type local:WhenSwitch}">
@@ -2741,138 +2528,10 @@
         </mini:MiniSequenceItem>
     </DataTemplate>
 
-    <WrapPanel
-        x:Key="TakeExposureDetails"
-        x:Shared="false"
-        Orientation="Horizontal">
-        <WrapPanel.Resources>
-            <util:BindingProxy x:Key="CameraInfo" Data="{Binding CameraInfo}" />
-        </WrapPanel.Resources>
-
-        <logic:ExprControl Margin="0,0,0,0" Label="{ns:Loc LblTime}" Exp="{Binding EExpr}"/>
-
-        <TextBlock
-            Margin="7,-2,7.5,0"
-            HorizontalAlignment="Center"
-            VerticalAlignment="Center"
-            Text="|" />
-
-        <TextBlock Margin="0,-2,0,0" VerticalAlignment="Center" Text="{ns:Loc LblType}" />
-        <ComboBox
-            Height="25" 
-            Margin="5,-2,0,0"
-            ItemsSource="{Binding ImageTypes}"
-            SelectedItem="{Binding ImageType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-
-        <TextBlock
-            Margin="7.5,-3,7.5,0"
-            HorizontalAlignment="Center"
-            VerticalAlignment="Center"
-            Text="|" />
-
-        <TextBlock VerticalAlignment="Center" Margin="0,-2,0,0" Text="{ns:Loc LblBinning}" />
-        <ComboBox
-            Height="25"
-            Margin="5,-1,0,0"
-            DisplayMemberPath="Name"
-            ItemsSource="{Binding Source={StaticResource CameraInfo}, Path=Data.BinningModes, Converter={StaticResource DefaultBinningModesConverter}}"
-            SelectedItem="{Binding Binning, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-            SelectedValuePath="Name" />
-
-        <!--  List of Gain  -->
-        <WrapPanel Orientation="Horizontal">
-            <WrapPanel.Visibility>
-                <PriorityBinding>
-                    <Binding
-                        Converter="{StaticResource CollectionContainsItemsToVisibilityConverter}"
-                        Path="Data.Gains"
-                        Source="{StaticResource CameraInfo}" />
-                    <Binding
-                        Converter="{StaticResource BooleanToVisibilityCollapsedConverter}"
-                        Path="Data.Connected"
-                        Source="{StaticResource CameraInfo}" />
-                </PriorityBinding>
-            </WrapPanel.Visibility>
-            <TextBlock
-                Margin="7.5,0,7.5,0"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Text="|" />
-            <TextBlock VerticalAlignment="Center" Text="{ns:Loc LblGain}" />
-            <ComboBox
-                Margin="5,0,0,0"
-                DisplayMemberPath="Text"
-                IsSynchronizedWithCurrentItem="True"
-                SelectedValuePath="Text">
-                <ComboBox.ItemsSource>
-                    <CompositeCollection>
-                        <TextBlock Text="{Binding Source={StaticResource CameraInfo}, Path=Data.DefaultGain, UpdateSourceTrigger=PropertyChanged, StringFormat=({0})}" />
-                        <CollectionContainer Collection="{Binding Source={StaticResource CameraInfo}, Path=Data.Gains, Converter={StaticResource IntListToTextBlockListConverter}}" />
-                    </CompositeCollection>
-                </ComboBox.ItemsSource>
-                <ComboBox.SelectedValue>
-                    <MultiBinding
-                        Converter="{StaticResource MinusOneToBaseValueConverter}"
-                        Mode="TwoWay"
-                        UpdateSourceTrigger="PropertyChanged">
-                        <Binding
-                            Mode="TwoWay"
-                            Path="Gain"
-                            UpdateSourceTrigger="PropertyChanged" />
-                        <Binding
-                            Mode="OneWay"
-                            Path="Data.DefaultGain"
-                            Source="{StaticResource CameraInfo}"
-                            UpdateSourceTrigger="PropertyChanged" />
-                    </MultiBinding>
-                </ComboBox.SelectedValue>
-            </ComboBox>
-        </WrapPanel>
-
-        <!--  Free Gain  -->
-        <WrapPanel Orientation="Horizontal">
-            <WrapPanel.Visibility>
-                <PriorityBinding FallbackValue="Visible">
-                    <Binding
-                        Converter="{StaticResource InverseCollectionContainsItemsToVisibilityConverter}"
-                        Path="Data.Gains"
-                        Source="{StaticResource CameraInfo}" />
-                </PriorityBinding>
-            </WrapPanel.Visibility>
-            <TextBlock
-                Margin="7.5,-1,7.5,0"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Text="|" />
-
-            <logic:ExprControl Label="Gain" Exp="{Binding GExpr}" />
-
-        </WrapPanel>
-
-        <!--  Offset  -->
-        <WrapPanel Orientation="Horizontal">
-            <WrapPanel.Visibility>
-                <MultiBinding Converter="{StaticResource BooleanOrToVisibilityCollapsedMultiConverter}" FallbackValue="Visible">
-                    <Binding
-                        Converter="{StaticResource InverseBooleanConverter}"
-                        Path="Data.Connected"
-                        Source="{StaticResource CameraInfo}" />
-                    <Binding Path="Data.CanSetOffset" Source="{StaticResource CameraInfo}" />
-                </MultiBinding>
-            </WrapPanel.Visibility>
-            <TextBlock
-                Margin="7.5,-1,7.5,0"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Text="|" />
-            <logic:ExprControl Label="Offset" Exp="{Binding OExpr}" />
-        </WrapPanel>
-    </WrapPanel>
-
     <DataTemplate x:Key="NINA.Plugin.SequencerPlus.WhenUnsafe_Mini" DataType="{x:Type local:WhenUnsafe}">
         <mini:MiniContainer DataContext="{Binding Instructions}">
             <mini:MiniContainer.Content>
-                <Grid Background="{StaticResource BackgroundBrush}" DataContext="{Binding Instructions}">
+                <Grid Background="{StaticResource BackgroundBrush}">
                     <ItemsControl MinHeight="35" ItemsSource="{Binding Items}" />
                 </Grid>
             </mini:MiniContainer.Content>
@@ -2882,7 +2541,7 @@
     <DataTemplate x:Key="NINA.Plugin.SequencerPlus.RepeatUntilAllSucceed_Mini" DataType="{x:Type local:RepeatUntilAllSucceed}">
         <mini:MiniContainer DataContext="{Binding Instructions}">
             <mini:MiniContainer.Content>
-                <Grid Background="{StaticResource BackgroundBrush}" DataContext="{Binding Instructions}">
+                <Grid Background="{StaticResource BackgroundBrush}">
                     <ItemsControl MinHeight="35" ItemsSource="{Binding Items}" />
                 </Grid>
             </mini:MiniContainer.Content>
@@ -2892,7 +2551,7 @@
     <DataTemplate x:Key="NINA.Plugin.SequencerPlus.TemplateByReference_Mini" DataType="{x:Type local:TemplateByReference}">
         <mini:MiniContainer DataContext="{Binding Instructions}">
             <mini:MiniContainer.Content>
-                <Grid Background="{StaticResource BackgroundBrush}" DataContext="{Binding Instructions}">
+                <Grid Background="{StaticResource BackgroundBrush}">
                     <ItemsControl MinHeight="35" ItemsSource="{Binding Items}" />
                 </Grid>
             </mini:MiniContainer.Content>

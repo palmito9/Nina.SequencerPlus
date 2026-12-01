@@ -38,12 +38,12 @@
                 </TextBlock.RenderTransform>
             </TextBlock>
 
-            <TextBox Grid.Column="1" Text="{Binding Expression}" AllowDrop="False" BorderThickness="0" />
+            <TextBox Grid.Column="1" Text="{Binding Definition}" AllowDrop="False" BorderThickness="0" />
             <TextBlock x:Name="val" Grid.Column="2" Text="{Binding DockableValue}" ToolTip="" ToolTipOpening="OpenTooltip"  AllowDrop="True" Drop="DropExpr" />
             <Popup x:Name="popup"  PlacementTarget="{Binding ElementName=val}" Placement="Bottom"  Width="200" Height="25" Margin="0,20,0,0" MouseLeave="PopupMouseLeave">
                 <Border BorderBrush="Black" BorderThickness="0" Background="{StaticResource ButtonBackgroundBrush}">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Foreground="White" Text="{Binding Expression}" VerticalAlignment="Center" Margin="5,0,0,0" />
+                        <TextBlock Foreground="White" Text="{Binding Definition}" VerticalAlignment="Center" Margin="5,0,0,0" />
                         <TextBlock Foreground="White" Text=": " VerticalAlignment="Center" Margin="0,0,5,0" />
                         <TextBox x:Name="newvalue" Width="100" Foreground="White" VerticalAlignment="Center" Margin="0,0,15,0" KeyDown="PopupKeyDown"/>
                     </StackPanel>

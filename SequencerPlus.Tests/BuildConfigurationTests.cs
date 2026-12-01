@@ -105,6 +105,34 @@ namespace NINA.Plugin.SequencerPlus.Tests {
                 .And.Contain("exit 1");
         }
 
+        // PR #2's two workflow guards, adapted to this workflow: the tests run on the Release build before anything is
+        // packaged, the package comes from the net10 build with no NCalc or Parlot, and the manifest pull request is
+        // opened with the PAT. ExtendedNumerics.BigDecimal and Microsoft.Extensions.Logging.Abstractions are left to
+        // row 11's check on what NINA 3.3 provides.
+        [Test]
+        public void ReleaseWorkflow_TestsTheReleaseBuildBeforePackagingIt() {
+            var workflow = Workflow();
+            var build = workflow.IndexOf("- name: Build .NET Assemblies", StringComparison.Ordinal);
+            var tests = workflow.IndexOf("- name: Run tests", StringComparison.Ordinal);
+            var package = workflow.IndexOf("- name: Prepare package", StringComparison.Ordinal);
+
+            tests.Should().BeGreaterThan(build).And.BeLessThan(package);
+            workflow[tests..package].Should().Contain("dotnet test SequencerPlus.Tests/SequencerPlus.Tests.csproj -c Release --no-build");
+            Regex.Matches(workflow, "Copy-Item \"(bin/[^\"]+)\"").Select(match => match.Groups[1].Value).Should().NotBeEmpty()
+                .And.OnlyContain(source => source.StartsWith("bin/Release/net10.0-windows/", StringComparison.Ordinal));
+            workflow.Should().NotContain("net8.0-windows8.0").And.NotContain("NCalc").And.NotContain("Parlot");
+        }
+
+        [Test]
+        public void ReleaseWorkflow_OpensTheManifestPullRequestWithThePat() {
+            var workflow = Workflow();
+            var step = workflow.IndexOf("- name: Create pull request", StringComparison.Ordinal);
+
+            step.Should().BeGreaterThan(0);
+            workflow[step..].Should().Contain("GH_TOKEN: ${{ secrets.PAT }}").And.Contain("gh pr create");
+            workflow.Should().NotContain("gh auth login");
+        }
+
         private static XElement PluginProject() =>
             XDocument.Load(Path.Combine(RepositoryRoot, "SequencerPlus.csproj")).Root!;
 
