@@ -100,6 +100,11 @@ namespace NINA.Plugin.SequencerPlus {
                 return true;
             }
 
+            if (string.IsNullOrWhiteSpace(PredicateExpression.Definition)) {
+                Logger.Trace("Check = TRUE (no expression)");
+                return true;
+            }
+
             PredicateExpression.Evaluate();
 
             if (!string.Equals(PredicateExpression.ValueString, "0", StringComparison.OrdinalIgnoreCase)
@@ -123,8 +128,12 @@ namespace NINA.Plugin.SequencerPlus {
             CommonValidate();
 
             var i = new List<string>();
-            Expression.ValidateExpressions(i, PredicateExpression);
-            ExpressionHelper.AddPowerupsConflictIssues(i, PredicateExpression);
+            if (string.IsNullOrWhiteSpace(PredicateExpression.Definition)) {
+                i.Add("When requires an expression.");
+            } else {
+                Expression.ValidateExpressions(i, PredicateExpression);
+                ExpressionHelper.AddPowerupsConflictIssues(i, PredicateExpression);
+            }
 
             Issues = i;
             return i.Count == 0;

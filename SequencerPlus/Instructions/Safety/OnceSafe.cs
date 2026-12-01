@@ -57,9 +57,6 @@ namespace NINA.Plugin.SequencerPlus {
             if (copyMe != null) {
                 CopyMetaData(copyMe);
                 Instructions = (IfContainer)copyMe.Instructions.Clone();
-                foreach (ISequenceCondition instruction in copyMe.Instructions.Conditions) {
-                    Instructions.Add((ISequenceCondition)instruction.Clone());
-                }
                 Instructions.AttachNewParent(Parent);
                 Instructions.PseudoParent = this;
             }

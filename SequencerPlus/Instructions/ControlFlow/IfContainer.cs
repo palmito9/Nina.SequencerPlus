@@ -2,8 +2,10 @@
 using NINA.Profile;
 using NINA.Profile.Interfaces;
 using NINA.Sequencer;
+using NINA.Sequencer.Conditions;
 using NINA.Sequencer.Container;
 using NINA.Sequencer.SequenceItem;
+using NINA.Sequencer.Trigger;
 using NINA.Sequencer.Utility;
 using NINA.Sequencer.Validations;
 using System;
@@ -29,8 +31,16 @@ namespace NINA.Plugin.SequencerPlus {
         public override IfContainer Clone() {
             IfContainer ic = new IfContainer();
             ic.Items = new ObservableCollection<ISequenceItem>(Items.Select(i => i.Clone() as ISequenceItem));
+            ic.Conditions = new ObservableCollection<ISequenceCondition>(Conditions.Select(c => c.Clone() as ISequenceCondition));
+            ic.Triggers = new ObservableCollection<ISequenceTrigger>(Triggers.Select(t => t.Clone() as ISequenceTrigger));
             foreach (var item in ic.Items) {
                 item.AttachNewParent(ic);
+            }
+            foreach (var condition in ic.Conditions) {
+                condition.AttachNewParent(ic);
+            }
+            foreach (var trigger in ic.Triggers) {
+                trigger.AttachNewParent(ic);
             }
             AttachNewParent(Parent);
             return ic;

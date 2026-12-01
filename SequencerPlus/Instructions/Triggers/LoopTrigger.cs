@@ -110,12 +110,13 @@ namespace NINA.Plugin.SequencerPlus {
                 i.Add("Relaxed Loop must contain a Condition");
             }
             foreach (ISequenceCondition item in TriggerRunner.Conditions) {
+                if (item.Status == SequenceEntityStatus.DISABLED) continue;
                 if (item is IValidatable vitem) {
                     vitem.Validate();
                     i.AddRange(vitem.Issues);
                 }
             }
-            if (TriggerRunner.Conditions.Count > 0 && TriggerRunner.Conditions[0] is LoopCondition) {
+            if (TriggerRunner.Conditions.Count > 0 && TriggerRunner.Conditions[0] is LoopCondition && !InnerConditionDisabled) {
                 i.Add("Relaxed Loop cannot be used with Loop for Iterations");
             }
             Issues = i;
@@ -127,7 +128,19 @@ namespace NINA.Plugin.SequencerPlus {
 
         public override bool Check(ISequenceItem previousItem, ISequenceItem nextItem) {
             if (TriggerRunner.Conditions.Count == 0) return false;
+            // NINA ignores a disabled condition: the set's other enabled conditions decide, and a set left without one runs once.
+            if (InnerConditionDisabled) return OtherConditionsDecide() || (Parent?.Iterations ?? 0) < 1;
             return TriggerRunner.Conditions[0].RunCheck(previousItem, nextItem);
+        }
+
+        private bool InnerConditionDisabled =>
+            TriggerRunner != null && TriggerRunner.Conditions.Count > 0 && TriggerRunner.Conditions[0].Status == SequenceEntityStatus.DISABLED;
+
+        private bool OtherConditionsDecide() {
+            if (Parent is not IConditionable conditionable) return false;
+            return conditionable.GetConditionsSnapshot().Any(c => !ReferenceEquals(c, this)
+                    && c.Status != SequenceEntityStatus.DISABLED
+                    && !(c is LoopTrigger relaxed && relaxed.InnerConditionDisabled));
         }
 
         public override void SequenceBlockInitialize() {
