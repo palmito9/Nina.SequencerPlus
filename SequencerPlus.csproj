@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+﻿<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
   <PropertyGroup>
     <AssemblyName>NINA.Plugin.SequencerPlus</AssemblyName>
     <RootNamespace>NINA.Plugin.SequencerPlus</RootNamespace>
@@ -15,7 +15,11 @@
     <PluginInstallDirectory Condition="'$(PluginInstallDirectory)' == ''">$(LocalAppData)\NINA\Plugins\3.0.0\Sequencer+</PluginInstallDirectory>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="notes\**" />
     <Compile Remove="SequencerPlus.Tests\**\*.cs" />
+    <EmbeddedResource Remove="notes\**" />
+    <None Remove="notes\**" />
+    <Page Remove="notes\**" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="ReachFramework" />
