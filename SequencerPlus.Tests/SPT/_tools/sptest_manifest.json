@@ -3179,7 +3179,7 @@
         },
         {
           "id": "SF-O01",
-          "title": "Once Safe runs its instructions when SAFE=1",
+          "title": "Once Safe continues when SAFE=1 and runs its instructions only while a connected safety monitor reports safe",
           "area": "safety",
           "kind": "auto",
           "passes": 1,
@@ -3189,12 +3189,7 @@
           "xerrAllow": [],
           "xerrRequire": [],
           "invalidatedBy": [],
-          "knownIssue": {
-            "text": "Design question: Once Safe's wait honours SAFE, but its body is gated by a real-monitor SafetyMonitorCondition, so with no monitor (or an unsafe one) the body is skipped",
-            "minBuild": null,
-            "maxBuild": null,
-            "detailRegex": null
-          },
+          "knownIssue": null,
           "focus": [
             "NINA.Plugin.SequencerPlus.OnceSafe"
           ],
@@ -3212,7 +3207,7 @@
             "NINA.Sequencer.SequenceItem.Utility.Annotation"
           ],
           "expect": null,
-          "notes": "PASSes when a connected safety monitor reports safe; FAILs (body skipped) with no monitor or an unsafe one, although SAFE=1 released the wait.",
+          "notes": "As documented (section 6.3 of the documentation, decision D4): SAFE=1 ends Once Safe's wait, but its instructions run under a Safety Monitor condition, so they are skipped with no monitor or an unsafe one.",
           "minBuild": null
         },
         {

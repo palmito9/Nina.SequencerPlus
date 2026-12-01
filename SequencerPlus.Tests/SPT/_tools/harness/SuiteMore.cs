@@ -56,12 +56,11 @@ namespace SPTestHarness {
                       Seq("SF-U02 C", Ann("SPTEST INFO SF-U02 a"), SetVar("SAFE", "0"), Ann("SPTEST INFO SF-U02 b"))
                           .With(WhenUnsafe(false, WaitS(1), SetVar("sfU2at", "sfU2at + SAFE"), Inc("sfU2n"), SetVar("SAFE", "if(sfU2n >= 2, 1, 0)")), LoopN(1), TimeSpanSec(20)),
                       Assert("SF-U02", "sfU2n == 2 && sfU2at == 0", "body ran {sfU2n} times, sum of SAFE at its starts={sfU2at} (expected 2 and 0)"));
-            Case("SF-O01", "Once Safe runs its instructions when SAFE=1", "safety", SP + "OnceSafe")
-                .With(DefVar("SAFE", "1"), DefVar("sfO1n", "0"),
-                      Bound("SF-O01 bound 20 s", 20, OnceSafe(Inc("sfO1n"))),
-                      Assert("SF-O01", "sfO1n == 1", "body ran {sfO1n} times (expected 1)"))
-                .Known("Design question: Once Safe's wait honours SAFE, but its body is gated by a real-monitor SafetyMonitorCondition, so with no monitor (or an unsafe one) the body is skipped")
-                .Note("PASSes when a connected safety monitor reports safe; FAILs (body skipped) with no monitor or an unsafe one, although SAFE=1 released the wait.");
+            Case("SF-O01", "Once Safe continues when SAFE=1 and runs its instructions only while a connected safety monitor reports safe", "safety", SP + "OnceSafe")
+                .With(DefVar("SAFE", "1"), DefVar("sfO1n", "0"), DefVar("sfO1rel", "0"),
+                      Bound("SF-O01 bound 20 s", 20, OnceSafe(Inc("sfO1n")), SetVar("sfO1rel", "1")),
+                      Assert("SF-O01", "sfO1rel == 1 && sfO1n == if(Safety_Connected && Safety_IsSafe, 1, 0)", "continued={sfO1rel}, body ran {sfO1n} times (expected 1, and 1 only with a connected monitor reporting safe, otherwise 0)"))
+                .Note("As documented (section 6.3 of the documentation, decision D4): SAFE=1 ends Once Safe's wait, but its instructions run under a Safety Monitor condition, so they are skipped with no monitor or an unsafe one.");
             Case("SF-O02", "Once Safe waits while SAFE=0 and continues once SAFE=1", "safety", SP + "OnceSafe")
                 .With(DefVar("SAFE", "0"), DefVar("sfO2rel", "0"), DefVar("sfO2seen", "-1"),
                       Bound("SF-O02 bound 30 s", 30,
