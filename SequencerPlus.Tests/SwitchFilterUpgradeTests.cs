@@ -23,9 +23,9 @@ namespace NINA.Plugin.SequencerPlus.Tests {
 
     // ----------------------------------------------------------
     // v3 "Switch Filter +" -> NINA's native Switch Filter.
-    // The S+ SwitchFilter shell is not exported, and NINA's factory only creates
-    // exported instructions, so a v3 Switch Filter + must be redirected before
-    // Create; otherwise it loads as an Unknown instruction and its filter is lost.
+    // Sequencer+ 4 has no Switch Filter +, so a v3 Switch Filter + must be
+    // redirected before Create; otherwise it loads as an Unknown instruction and
+    // its filter is lost.
     // ----------------------------------------------------------
     [TestFixture]
     public class SwitchFilterUpgradeTests {

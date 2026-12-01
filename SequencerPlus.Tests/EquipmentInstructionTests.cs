@@ -333,45 +333,6 @@ namespace NINA.Plugin.SequencerPlus.Tests {
     }
 
     // ──────────────────────────────────────────────────────────────
-    // SwitchFilter (deprecated shell in v4 — NINA's native SwitchFilter
-    // takes over via the v4 sequence upgrader)
-    // ──────────────────────────────────────────────────────────────
-    [TestFixture]
-    public class SwitchFilterTests {
-
-        private static SwitchFilter Create() => new SwitchFilter();
-
-        [Test]
-        public void Constructor_DoesNotThrow() {
-            FluentActions.Invoking(() => Create()).Should().NotThrow();
-        }
-
-        [Test]
-        public void Constructor_FilterExprDefaultsToCurrent() {
-            Create().FilterExpr.Should().Be("(Current)");
-        }
-
-        [Test]
-        public void Constructor_FilterDefaultsToMinusOne() {
-            Create().Filter.Should().Be(-1);
-        }
-
-        [Test]
-        public void Clone_PreservesFilterExpr() {
-            var sut = Create();
-            sut.FilterExpr = "Ha";
-            var clone = (SwitchFilter)sut.Clone();
-            clone.FilterExpr.Should().Be("Ha");
-        }
-
-        [Test]
-        public void Execute_ThrowsSequenceItemSkipped() {
-            FluentActions.Invoking(() => Create().Execute(null, default).GetAwaiter().GetResult())
-                .Should().Throw<SequenceItemSkippedException>();
-        }
-    }
-
-    // ──────────────────────────────────────────────────────────────
     // WhenUnsafe — basic construction (re-entry behaviour tested
     // separately in WhenUnsafeReEntryTests.cs)
     // ──────────────────────────────────────────────────────────────

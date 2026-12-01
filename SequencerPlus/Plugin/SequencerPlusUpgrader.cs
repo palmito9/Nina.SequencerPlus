@@ -25,11 +25,6 @@ using NCalcExpression      = NCalc.Expression;
 using NinaVariable         = NINA.Sequencer.SequenceItem.Expressions.Variable;
 using NinaGlobalVariable   = NINA.Sequencer.SequenceItem.Expressions.GlobalVariable;
 
-// SwitchFilter is the one v3 plugin type that still has a deprecated shell class
-// (Instructions/Equipment/SwitchFilter.cs).  Stage 8 redirects the deserialized
-// shell to NINA's native SwitchFilter.
-using NinaSwitchFilter     = NINA.Sequencer.SequenceItem.FilterWheel.SwitchFilter;
-
 namespace NINA.Plugin.SequencerPlus {
 
     [ExportMetadata("Name", "SequencerPlus Upgrader")]
@@ -218,9 +213,8 @@ namespace NINA.Plugin.SequencerPlus {
                     return json;
 
                 // ─── Filter wheel ─────────────────────────────────────────
-                // The S+ SwitchFilter shell is not exported, so NINA's factory cannot create it: without
-                // this redirect a v3 Switch Filter + loads as an Unknown instruction before Stage 8 runs
-                // (the Stage 8 SwitchFilter case is never reached for this JSON).
+                // Sequencer+ 4 has no Switch Filter +: without this redirect a v3 Switch Filter + loads as
+                // an Unknown instruction.
                 case "NINA.Plugin.SequencerPlus.SwitchFilter, NINA.Plugin.SequencerPlus":
                     json["$type"] = "NINA.Sequencer.SequenceItem.FilterWheel.SwitchFilter, NINA.Sequencer";
                     RewriteSwitchFilterShape(json);
@@ -878,15 +872,6 @@ namespace NINA.Plugin.SequencerPlus {
             v.OriginalExpr = new NinaExpression(definition ?? "", (ISequenceEntity)(object)parent, (UserSymbol)(object)v);
         }
 
-        private static T CreateNewItem<T>(ISequenceItem item) {
-            T obj = (T)((object)Factory).GetType().GetMethod("GetItem").MakeGenericMethod(typeof(T))
-                .Invoke(Factory, null);
-            ISequenceItem newItem = (ISequenceItem)(object)obj;
-            newItem.Attempts = item.Attempts;
-            newItem.ErrorBehavior = item.ErrorBehavior;
-            return obj;
-        }
-
         /// <summary>
         /// Reads a v3 Expr serialization directly from the original JSON.
         /// Used by migration cases where the target class has dropped the
@@ -1001,21 +986,11 @@ namespace NINA.Plugin.SequencerPlus {
                     //   SlewDomeAzimuth, WaitForTimeSpan, LoopWhile, WaitUntil, SmartExposure,
                     //   TrainedDarkFlatExposure, TrainedFlatExposure, TakeManyExposures, TakeExposure,
                     //   SetConstant, SetGlobalVariable, SetVariable, ResetVariable, ResetVariableToDate,
-                    //   Log, RelaxedLoop, IfConstant
+                    //   Log, RelaxedLoop, IfConstant, SwitchFilter
                     // are gone — Stage 1 (BeforeCreate) now rewrites those v3 JSON shapes to
                     // NINA-native v4 shape and NINA's standard Create + Populate produces the
                     // v4 instance directly.  The namespace early-out at the top of this method
                     // skips them here when Stage 8 runs.
-                    //
-                    // SwitchFilter remains a Stage 8 case because the plugin still ships a
-                    // deprecated v3 shell class so old JSON deserializes; Stage 8 redirects
-                    // the resulting instance to NINA's native SwitchFilter.
-                    case "SwitchFilter": {
-                        NinaSwitchFilter newItem = CreateNewItem<NinaSwitchFilter>(item);
-                        newItem.ComboBoxText = ((object)json["FilterExpr"])?.ToString();
-                        ((SequenceItem)(object)newItem).AttachNewParent(((IDroppable)item).Parent);
-                        return newItem;
-                    }
                     case "AddImagePattern":
                         // v4: Expr is now [IsExpression] partial string → generated ExprExpression.
                         // Source class no longer has iExpr property; read v3 Expr directly from JSON.
