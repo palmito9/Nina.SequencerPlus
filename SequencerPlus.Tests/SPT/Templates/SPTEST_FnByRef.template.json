@@ -1,0 +1,72 @@
+{
+  "$id": "1",
+  "$type": "NINA.Plugin.SequencerPlus.DefineFunction, NINA.Plugin.SequencerPlus",
+  "ShowConditionsAndTriggers": false,
+  "FunctionName": "SPTEST_FnByRef",
+  "Arguments": {
+    "$id": "2",
+    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Plugin.SequencerPlus.ArgumentItem, NINA.Plugin.SequencerPlus]], System.ObjectModel",
+    "$values": [
+      {
+        "$id": "3",
+        "$type": "NINA.Plugin.SequencerPlus.ArgumentItem, NINA.Plugin.SequencerPlus",
+        "Name": "v"
+      }
+    ]
+  },
+  "Strategy": {
+    "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+  },
+  "Name": "SPTEST_FnByRef",
+  "Conditions": {
+    "$id": "4",
+    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+    "$values": []
+  },
+  "IsExpanded": true,
+  "Items": {
+    "$id": "5",
+    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+    "$values": [
+      {
+        "$id": "6",
+        "$type": "NINA.Sequencer.SequenceItem.Expressions.ResetVariable, NINA.Sequencer",
+        "Expr": {
+          "$id": "7",
+          "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+          "Definition": "v + 1"
+        },
+        "Variable": "v",
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1
+      },
+      {
+        "$id": "8",
+        "$type": "NINA.Plugin.SequencerPlus.ReturnFunction, NINA.Plugin.SequencerPlus",
+        "ReturnExpr": {
+          "$id": "9",
+          "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+          "Definition": "v"
+        },
+        "Parent": {
+          "$ref": "1"
+        },
+        "ErrorBehavior": 0,
+        "Attempts": 1,
+        "ReturnValue": "NaN",
+        "ReturnValueDefinition": "v"
+      }
+    ]
+  },
+  "Triggers": {
+    "$id": "10",
+    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+    "$values": []
+  },
+  "Parent": null,
+  "ErrorBehavior": 0,
+  "Attempts": 1
+}

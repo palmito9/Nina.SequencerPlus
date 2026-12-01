@@ -2388,6 +2388,62 @@
           "minBuild": null
         },
         {
+          "id": "FT-09",
+          "title": "An argument written _name is passed by reference, a plain argument by value",
+          "area": "functions",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.CallFunction"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.CallFunction",
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": "As documented (section 9.2 of the documentation, decision D3): an argument that is '_' and a variable name binds the parameter to that variable, so the function's Set Variable on its parameter changes the caller's variable.",
+          "minBuild": null
+        },
+        {
+          "id": "FT-10",
+          "title": "A reference passed on to a nested Call Function reaches the caller's variable",
+          "area": "functions",
+          "kind": "auto",
+          "passes": 1,
+          "canary": false,
+          "expectObs": [],
+          "expectLog": [],
+          "xerrAllow": [],
+          "xerrRequire": [],
+          "invalidatedBy": [],
+          "knownIssue": null,
+          "focus": [
+            "NINA.Plugin.SequencerPlus.CallFunction"
+          ],
+          "uses": [
+            "NINA.Plugin.SequencerPlus.CallFunction",
+            "NINA.Plugin.SequencerPlus.ElseContainer",
+            "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.Variable",
+            "NINA.Sequencer.SequenceItem.Utility.Annotation"
+          ],
+          "expect": null,
+          "notes": null,
+          "minBuild": null
+        },
+        {
           "id": "FT-T01",
           "title": "Template by Reference runs the template, its nested reference and sees outer variables",
           "area": "templates",
@@ -4525,6 +4581,18 @@
       "file": "SPTEST_FnCaller.template.json",
       "group": "SequencerPlus Tests",
       "description": "Reads the caller's variable ftCaller (FT-07, dynamic scope)."
+    },
+    {
+      "name": "SPTEST_FnByRef",
+      "file": "SPTEST_FnByRef.template.json",
+      "group": "SequencerPlus Tests",
+      "description": "Adds 1 to its argument v with Set Variable and returns v; called with '_x', v is the caller's x (FT-09, FT-10)."
+    },
+    {
+      "name": "SPTEST_FnByRefOuter",
+      "file": "SPTEST_FnByRefOuter.template.json",
+      "group": "SequencerPlus Tests",
+      "description": "Passes its argument w on to SPTEST_FnByRef as '_w' and returns w (FT-10, a reference passed on)."
     },
     {
       "name": "SPTEST_TbrLeaf",

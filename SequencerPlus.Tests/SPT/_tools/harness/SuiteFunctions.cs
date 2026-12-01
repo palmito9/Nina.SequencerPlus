@@ -67,6 +67,12 @@ namespace SPTestHarness {
                 .Description = "Calls SPTEST_FnAdd(n, 1) and returns the result (FT-06, nested call).";
             NewTemplate("SPTEST_FnCaller", TplGroup, DefFn("SPTEST_FnCaller", new string[0], Return("ftCaller + 1")))
                 .Description = "Reads the caller's variable ftCaller (FT-07, dynamic scope).";
+            NewTemplate("SPTEST_FnByRef", TplGroup, DefFn("SPTEST_FnByRef", new[] { "v" }, Inc("v"), Return("v")))
+                .Description = "Adds 1 to its argument v with Set Variable and returns v; called with '_x', v is the caller's x (FT-09, FT-10).";
+            NewTemplate("SPTEST_FnByRefOuter", TplGroup, DefFn("SPTEST_FnByRefOuter", new[] { "w" },
+                    Call("SPTEST_FnByRef", "", "v", "_w"),
+                    Return("w")))
+                .Description = "Passes its argument w on to SPTEST_FnByRef as '_w' and returns w (FT-10, a reference passed on).";
             NewTemplate("SPTEST_TbrLeaf", TplGroup, Seq("SPTEST_TbrLeaf", Inc("ftTbrLeaf")))
                 .Description = "Increments the caller's ftTbrLeaf (nested Template by Reference).";
             NewTemplate("SPTEST_TbrBasic", TplGroup, Seq("SPTEST_TbrBasic", Inc("ftTbr"), TBR("SPTEST_TbrLeaf")))
@@ -143,6 +149,17 @@ namespace SPTestHarness {
                 .Known("S+ CallFunction: a second Call Function with the same '_name' Result in the same instruction set cannot return its value " +
                        "(ReturnFunction: 'Result Variable ... is not defined'; CallFunction.Execute creates the '_name' Variable again on every execution)")
                 .Note("Judged by the log checker: ftAuto8 does not exist before the first call, so an If predicate on it would put an 'Undefined' issue in NINA's pre-run checklist.");
+            Case("FT-09", "An argument written _name is passed by reference, a plain argument by value", "functions", CF)
+                .With(DefVar("ftRef9", "4"), DefVar("ftVal9", "4"), DefVar("ftR9a", "-1"), DefVar("ftR9b", "-1"),
+                      Call("SPTEST_FnByRef", "ftR9a", "v", "_ftRef9"),
+                      Call("SPTEST_FnByRef", "ftR9b", "v", "ftVal9"),
+                      Assert("FT-09", "ftRef9 == 5 && ftR9a == 5 && ftVal9 == 4 && ftR9b == 5",
+                          "by reference ftRef9={ftRef9} result={ftR9a} (expected 5 and 5; 4 = passed by value), by value ftVal9={ftVal9} result={ftR9b} (expected 4 and 5)"))
+                .Note("As documented (section 9.2 of the documentation, decision D3): an argument that is '_' and a variable name binds the parameter to that variable, so the function's Set Variable on its parameter changes the caller's variable.");
+            Case("FT-10", "A reference passed on to a nested Call Function reaches the caller's variable", "functions", CF)
+                .With(DefVar("ftRef10", "7"), DefVar("ftR10", "-1"),
+                      Call("SPTEST_FnByRefOuter", "ftR10", "w", "_ftRef10"),
+                      Assert("FT-10", "ftRef10 == 8 && ftR10 == 8", "ftRef10={ftRef10} result={ftR10} (expected 8 and 8; 7 = the reference did not reach the caller)"));
             Case("FT-T01", "Template by Reference runs the template, its nested reference and sees outer variables", "templates", TB)
                 .With(DefVar("ftTbr", "0"), DefVar("ftTbrLeaf", "0"),
                       TBR("SPTEST_TbrBasic"),

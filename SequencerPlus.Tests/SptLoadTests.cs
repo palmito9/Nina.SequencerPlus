@@ -113,7 +113,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             var sequences = Directory.GetFiles(spt, "SPT-*.json");
             var templates = Directory.GetFiles(Path.Combine(spt, "Templates"), "*.template.json");
             sequences.Should().HaveCount(14);
-            templates.Should().HaveCount(8);
+            templates.Should().HaveCount(10);
 
             var factory = new SptFactory();
             factory.Upgraders.Add(new SequencerPlusUpgrader { Name = "SequencerPlus", AssemblyName = "NINA.Plugin.SequencerPlus" });

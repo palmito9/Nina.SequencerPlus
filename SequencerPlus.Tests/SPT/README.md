@@ -23,7 +23,7 @@ NOT v3-format files for the upgrader (see "Not covered").
 |---|---|---|---|---|
 | `SPT-00 Catalogue - every item once (DO NOT RUN).json` | n/a | **never** | - | Every S+ type once and every NINA mapping target once. Load / inspect / save-as / compare. |
 | `SPT-01 Logic and expressions (no equipment).json` | none | yes, unattended | ~30 s (before 1066), ~1.7 min (1066+: loop pacing), plus LG-XS01..XS03 (3 x 46 s on the development PC until 7524840) | If/Then/Else, If Fails, If Timed Out, Repeat Until All Succeed, End Instruction Set, Breakpoint, Wait Indefinitely, CV container, arrays, For Each, S+ functions, NINA variables, C4, A2/A3 observations, External Script + exit codes |
-| `SPT-02 Functions and templates (no equipment).json` | none | yes, unattended | ~15 s (incl. a 10 s template wait) | Define/Call Function, Return, Template by Reference, "argument already defined", `_result` auto-variable, nested call, C6 |
+| `SPT-02 Functions and templates (no equipment).json` | none | yes, unattended | ~15 s (incl. a 10 s template wait) | Define/Call Function, Return, Template by Reference, "argument already defined", `_result` auto-variable, nested call, arguments by reference (`_x`), C6 |
 | `SPT-03 Triggers (no equipment).json` | none | yes, unattended | ~25 s | When, Conditional Trigger, DIY Trigger, Interrupt Trigger, Autofocus Trigger (custom body), Relaxed Loop |
 | `SPT-04 End Sequence (no equipment).json` | none | yes, unattended | <5 s | End Sequence (own file: it ends the Target area) |
 | `SPT-05 Safety logic via SAFE variable (no equipment).json` | none | yes, unattended | ~15 s | When Becomes Unsafe / Once Safe / Wait Until Safe + driven by the S+ `SAFE` variable |
