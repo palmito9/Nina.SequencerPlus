@@ -124,7 +124,7 @@ namespace SPTestHarness {
             Case("FT-06", "A nested Call Function passes its arguments", "functions", CF)
                 .With(DefVar("ftR6", "-1"),
                       XErr("FT-06", Call("SPTEST_FnOuter", "ftR6", "n", "3")),
-                      Assert("FT-06", "string_concat(ftR6, '') == '4'", "ftR6={ftR6} (expected 4 = 3 + 1)"))
+                      Assert("FT-06", "SequencerPlus.string_concat(ftR6, '') == '4'", "ftR6={ftR6} (expected 4 = 3 + 1)"))
                 .XAllow(FnErrors)
                 .Known("S+ CallFunction.Clone drops argument expressions, so calls inside a function body pass '{0}'");
             Case("FT-07", "A function body sees the caller's variables", "functions", CF)

@@ -239,7 +239,7 @@ namespace SPTestHarness {
                           .With(Build.Create("NINA.Sequencer.Trigger.Guider.DitherAfterExposures"))),
                       Obs("DC-07", "two exposures with Dither after Exposures done; check the log for the dither"));
             Case("DC-08", "Add Image Pattern (S+) registers $$SPTID$$ (manual file-name check)", "camera", SP + "AddImagePattern").AsObs()
-                .With(AddImagePattern("SPTID", "string_concat('SPT', 42)", "SPTEST image pattern"),
+                .With(AddImagePattern("SPTID", "SequencerPlus.string_concat('SPT', 42)", "SPTEST image pattern"),
                       Expose(0.1, "SNAPSHOT"),
                       Obs("DC-08", "frame saved; if the profile file pattern contains $$SPTID$$ its file name contains SPT42"))
                 .Note("Manual: add $$SPTID$$ to Options > Imaging > File pattern (a profile change; revert afterwards) and check the saved file name.");

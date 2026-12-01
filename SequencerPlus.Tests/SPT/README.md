@@ -53,13 +53,15 @@ by file name anywhere under that folder, so they show up in the template list un
    (>= 1066), F1 (>= 1057), F3 (>= 1068), A2 null symbols (>= 1050) and dotted A3 names (>= 1066). The deployed `develop` S+ build does not load
    on >= 1051 (SymbolFunction signature change d3196f566): build the S+ tree retargeted to 1069 (the parent session's `s1069`, PostBuild
    disabled) and put its `NINA.Plugin.SequencerPlus.dll` into `%LOCALAPPDATA%\NINA\Plugins\3.0.0\Sequencer Plus\` while using 1069. That folder
-   is shared by every 3.x install, so back up the `develop` DLL first and restore it before starting 1045 again. Also move
-   `%LOCALAPPDATA%\NINA\Plugins\3.0.0\Sequencer Powerups` out of the plugin folder while using >= 1058 (see the next item); a cloned profile is
-   recommended for Environment B.
-2. **Sequencer Powerups must not be loaded.** Powerups 4.0.0.128 is installed; it fails to load on 1045 (it needs 1058) but will load on
-   >= 1058, register its own `array_length/array_sum/array_average`, and make S+ flag the unqualified names in a pre-run checklist issue
-   (LG-F07 then stops SPT-01 at the checklist; SPT-30 VP-A3c shows the conflict on purpose). All other array tests use the qualified
-   `SequencerPlus_array_*` names. With Powerups loaded the sidebar also shows duplicate When / If-Then-Else items during C1-C3.
+   is shared by every 3.x install, so back up the `develop` DLL first and restore it before starting 1045 again. Sequencer Powerups can stay
+   in `%LOCALAPPDATA%\NINA\Plugins\3.0.0\Sequencer Powerups` (see the next item); a cloned profile is recommended for Environment B.
+2. **Sequencer Powerups can stay loaded.** Powerups 4.0.0.128 is installed; it fails to load on 1045 (it needs 1058) but loads on >= 1058
+   and registers the same five functions as S+ (`array_length`, `array_sum`, `array_average`, `string_concat`, `format`). While both are
+   loaded, NINA finds these only with a prefix, and S+ warns at NINA's start and flags plain calls in the pre-run checklist. The suite calls
+   them as `SequencerPlus.<name>` (the array tests LG-Q01 and LG-A01..A07 as `SequencerPlus_array_*`); only SPT-30 VP-A3c calls
+   `array_length` without the prefix, to show the conflict on purpose. Checked on 2026-12-01 in the harness with Powerups' functions
+   registered: SPT-01, 02, 03 and 05 give the same results as without Powerups, and no other file has a Powerups checklist issue. With
+   Powerups loaded the sidebar also shows duplicate When / If-Then-Else items during C1-C3.
 3. Load one `SPT-*.json` (Sequencer > Load, or `NINA.exe -s "<file>"`; never `-r`). **Reload the file before every run**: Interrupt and
    Autofocus triggers fire once per loaded instance, OnceOnly Whens stay disabled, and a Call Function instance that already ran fails its next
    run. The `<suite>-RELOAD` test detects a stale file and marks the whole run UNTRUSTED.

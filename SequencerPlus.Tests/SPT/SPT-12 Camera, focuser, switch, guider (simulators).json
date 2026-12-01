@@ -2308,15 +2308,15 @@
                           "ExprExpression": {
                             "$id": "300",
                             "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
-                            "Definition": "string_concat('SPT', 42)"
+                            "Definition": "SequencerPlus.string_concat('SPT', 42)"
                           },
                           "Parent": {
                             "$ref": "296"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1,
-                          "Expr": "string_concat('SPT', 42)",
-                          "ExprDefinition": "string_concat('SPT', 42)"
+                          "Expr": "SequencerPlus.string_concat('SPT', 42)",
+                          "ExprDefinition": "SequencerPlus.string_concat('SPT', 42)"
                         },
                         {
                           "$id": "301",

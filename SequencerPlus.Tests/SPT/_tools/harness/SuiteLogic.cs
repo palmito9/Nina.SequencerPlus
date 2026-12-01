@@ -90,7 +90,7 @@ namespace SPTestHarness {
                       DefConst("lgV03k", "3"));
             Case("LG-V04", "String variables and string_concat", "variables", "NINA.Sequencer.SequenceItem.Expressions.ResetVariable")
                 .With(DefVar("lgV04", "'ab'"),
-                      SetVar("lgV04", "string_concat(lgV04, 'cd')"),
+                      SetVar("lgV04", "SequencerPlus.string_concat(lgV04, 'cd')"),
                       Assert("LG-V04", "lgV04 == 'abcd'", "lgV04={lgV04} (expected abcd)"));
             Case("LG-V05", "Set Variable to Date/Time with a fixed time (12:00:00 today)", "variables", "NINA.Sequencer.SequenceItem.Expressions.ResetVariableToDate")
                 .With(DefVar("lgV05", "0"),
@@ -113,23 +113,23 @@ namespace SPTestHarness {
 
         static void Functions() {
             Case("LG-F01", "string_concat joins strings and numbers (under NINA's invariant culture)", "functions")
-                .With(Assert("LG-F01", "string_concat('a', 'b') == 'ab' && string_concat('x', 1, 2.5) == 'x12.5'",
-                    "concat1=[{string_concat('[', string_concat('a', 'b'), ']')}] concat2={string_concat('[', string_concat('x', 1, 2.5), ']')}"));
+                .With(Assert("LG-F01", "SequencerPlus.string_concat('a', 'b') == 'ab' && SequencerPlus.string_concat('x', 1, 2.5) == 'x12.5'",
+                    "concat1=[{SequencerPlus.string_concat('[', SequencerPlus.string_concat('a', 'b'), ']')}] concat2={SequencerPlus.string_concat('[', SequencerPlus.string_concat('x', 1, 2.5), ']')}"));
             Case("LG-F02", "string_concat accepts 10 arguments", "functions")
-                .With(Assert("LG-F02", "string_concat('a','b','c','d','e','f','g','h','i','j') == 'abcdefghij'",
-                    "got={string_concat('a','b','c','d','e','f','g','h','i','j')}"));
+                .With(Assert("LG-F02", "SequencerPlus.string_concat('a','b','c','d','e','f','g','h','i','j') == 'abcdefghij'",
+                    "got={SequencerPlus.string_concat('a','b','c','d','e','f','g','h','i','j')}"));
             Case("LG-F03", "format with an integer literal: format(5, 'D3') == '005'", "functions")
-                .With(Assert("LG-F03", "format(5, 'D3') == '005'", "got={string_concat('[', format(5, 'D3'), ']')}"));
+                .With(Assert("LG-F03", "SequencerPlus.format(5, 'D3') == '005'", "got={SequencerPlus.string_concat('[', SequencerPlus.format(5, 'D3'), ']')}"));
             Case("LG-F04", "format with a double: format(3.14159, 'F2') == '3.14'", "functions")
-                .With(Assert("LG-F04", "format(3.14159, 'F2') == '3.14'", "got={string_concat('[', format(3.14159, 'F2'), ']')}"));
+                .With(Assert("LG-F04", "SequencerPlus.format(3.14159, 'F2') == '3.14'", "got={SequencerPlus.string_concat('[', SequencerPlus.format(3.14159, 'F2'), ']')}"));
             Case("LG-F05", "format N1 under NINA's invariant culture: format(1234.5, 'N1') == '1,234.5'", "functions")
-                .With(Assert("LG-F05", "format(1234.5, 'N1') == '1,234.5'", "got={string_concat('[', format(1234.5, 'N1'), ']')}"));
+                .With(Assert("LG-F05", "SequencerPlus.format(1234.5, 'N1') == '1,234.5'", "got={SequencerPlus.string_concat('[', SequencerPlus.format(1234.5, 'N1'), ']')}"));
             Case("LG-F06", "format with an invalid format string returns an 'ERROR...' text, no exception", "functions")
-                .With(Obs("LG-F06", "format(1.5,'Q') gives: {format(1.5, 'Q')}"),
-                      Assert("LG-F06", "StartsWith(format(1.5, 'Q'), 'ERROR')", "got={string_concat('[', format(1.5, 'Q'), ']')}"));
+                .With(Obs("LG-F06", "SequencerPlus.format(1.5,'Q') gives: {SequencerPlus.format(1.5, 'Q')}"),
+                      Assert("LG-F06", "StartsWith(SequencerPlus.format(1.5, 'Q'), 'ERROR')", "got={SequencerPlus.string_concat('[', SequencerPlus.format(1.5, 'Q'), ']')}"));
             Case("LG-F07", "array_length/array_sum/array_average (unqualified) return -1 for a missing array", "functions")
-                .With(Assert("LG-F07", "array_length('sptNoSuchArray') == -1 && array_sum('sptNoSuchArray') == -1 && array_average('sptNoSuchArray') == -1",
-                    "len={array_length('sptNoSuchArray')} sum={array_sum('sptNoSuchArray')} avg={array_average('sptNoSuchArray')}"))
+                .With(Assert("LG-F07", "SequencerPlus.array_length('sptNoSuchArray') == -1 && SequencerPlus.array_sum('sptNoSuchArray') == -1 && SequencerPlus.array_average('sptNoSuchArray') == -1",
+                    "len={SequencerPlus.array_length('sptNoSuchArray')} sum={SequencerPlus.array_sum('sptNoSuchArray')} avg={SequencerPlus.array_average('sptNoSuchArray')}"))
                 .Note("Uses the unqualified names on purpose. With Sequencer Powerups loaded (NINA >= 1058) they are ambiguous: see README prerequisites.");
             Case("LG-Q01", "Qualified function name SequencerPlus_array_length works (A3, all builds)", "A3")
                 .With(InitArray("sptArrQ"), PutArray("sptArrQ", "0", "4"), PutArray("sptArrQ", "1", "5"), PutArray("sptArrQ", "2", "6"),

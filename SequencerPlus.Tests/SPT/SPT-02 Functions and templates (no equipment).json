@@ -2193,7 +2193,7 @@
                           "PredicateExpression": {
                             "$id": "296",
                             "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
-                            "Definition": "string_concat(ftR6, '') == '4'"
+                            "Definition": "SequencerPlus.string_concat(ftR6, '') == '4'"
                           },
                           "Strategy": {
                             "$type": "NINA.Sequencer.Container.ExecutionStrategy.ConditionalStrategy, NINA.Sequencer"
@@ -2232,7 +2232,7 @@
                           "ErrorBehavior": 0,
                           "Attempts": 1,
                           "Predicate": "NaN",
-                          "PredicateDefinition": "string_concat(ftR6, '') == '4'"
+                          "PredicateDefinition": "SequencerPlus.string_concat(ftR6, '') == '4'"
                         }
                       ]
                     },

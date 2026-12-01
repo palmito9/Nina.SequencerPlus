@@ -2482,7 +2482,7 @@
                           "Expr": {
                             "$id": "326",
                             "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
-                            "Definition": "string_concat(lgV04, 'cd')"
+                            "Definition": "SequencerPlus.string_concat(lgV04, 'cd')"
                           },
                           "Variable": "lgV04",
                           "Parent": {
@@ -3337,7 +3337,7 @@
                                 {
                                   "$id": "437",
                                   "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                                  "Text": "SPTEST FAIL LG-F01 concat1=[{string_concat('[', string_concat('a', 'b'), ']')}] concat2={string_concat('[', string_concat('x', 1, 2.5), ']')}",
+                                  "Text": "SPTEST FAIL LG-F01 concat1=[{SequencerPlus.string_concat('[', SequencerPlus.string_concat('a', 'b'), ']')}] concat2={SequencerPlus.string_concat('[', SequencerPlus.string_concat('x', 1, 2.5), ']')}",
                                   "Parent": {
                                     "$ref": "434"
                                   },
@@ -3360,7 +3360,7 @@
                           "PredicateExpression": {
                             "$id": "439",
                             "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
-                            "Definition": "string_concat('a', 'b') == 'ab' && string_concat('x', 1, 2.5) == 'x12.5'"
+                            "Definition": "SequencerPlus.string_concat('a', 'b') == 'ab' && SequencerPlus.string_concat('x', 1, 2.5) == 'x12.5'"
                           },
                           "Strategy": {
                             "$type": "NINA.Sequencer.Container.ExecutionStrategy.ConditionalStrategy, NINA.Sequencer"
@@ -3399,7 +3399,7 @@
                           "ErrorBehavior": 0,
                           "Attempts": 1,
                           "Predicate": 1.0,
-                          "PredicateDefinition": "string_concat('a', 'b') == 'ab' && string_concat('x', 1, 2.5) == 'x12.5'"
+                          "PredicateDefinition": "SequencerPlus.string_concat('a', 'b') == 'ab' && SequencerPlus.string_concat('x', 1, 2.5) == 'x12.5'"
                         }
                       ]
                     },
@@ -3454,7 +3454,7 @@
                                 {
                                   "$id": "452",
                                   "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                                  "Text": "SPTEST FAIL LG-F02 got={string_concat('a','b','c','d','e','f','g','h','i','j')}",
+                                  "Text": "SPTEST FAIL LG-F02 got={SequencerPlus.string_concat('a','b','c','d','e','f','g','h','i','j')}",
                                   "Parent": {
                                     "$ref": "449"
                                   },
@@ -3477,7 +3477,7 @@
                           "PredicateExpression": {
                             "$id": "454",
                             "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
-                            "Definition": "string_concat('a','b','c','d','e','f','g','h','i','j') == 'abcdefghij'"
+                            "Definition": "SequencerPlus.string_concat('a','b','c','d','e','f','g','h','i','j') == 'abcdefghij'"
                           },
                           "Strategy": {
                             "$type": "NINA.Sequencer.Container.ExecutionStrategy.ConditionalStrategy, NINA.Sequencer"
@@ -3516,7 +3516,7 @@
                           "ErrorBehavior": 0,
                           "Attempts": 1,
                           "Predicate": 1.0,
-                          "PredicateDefinition": "string_concat('a','b','c','d','e','f','g','h','i','j') == 'abcdefghij'"
+                          "PredicateDefinition": "SequencerPlus.string_concat('a','b','c','d','e','f','g','h','i','j') == 'abcdefghij'"
                         }
                       ]
                     },
@@ -3571,7 +3571,7 @@
                                 {
                                   "$id": "467",
                                   "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                                  "Text": "SPTEST FAIL LG-F03 got={string_concat('[', format(5, 'D3'), ']')}",
+                                  "Text": "SPTEST FAIL LG-F03 got={SequencerPlus.string_concat('[', SequencerPlus.format(5, 'D3'), ']')}",
                                   "Parent": {
                                     "$ref": "464"
                                   },
@@ -3594,7 +3594,7 @@
                           "PredicateExpression": {
                             "$id": "469",
                             "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
-                            "Definition": "format(5, 'D3') == '005'"
+                            "Definition": "SequencerPlus.format(5, 'D3') == '005'"
                           },
                           "Strategy": {
                             "$type": "NINA.Sequencer.Container.ExecutionStrategy.ConditionalStrategy, NINA.Sequencer"
@@ -3633,7 +3633,7 @@
                           "ErrorBehavior": 0,
                           "Attempts": 1,
                           "Predicate": 1.0,
-                          "PredicateDefinition": "format(5, 'D3') == '005'"
+                          "PredicateDefinition": "SequencerPlus.format(5, 'D3') == '005'"
                         }
                       ]
                     },
@@ -3688,7 +3688,7 @@
                                 {
                                   "$id": "482",
                                   "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                                  "Text": "SPTEST FAIL LG-F04 got={string_concat('[', format(3.14159, 'F2'), ']')}",
+                                  "Text": "SPTEST FAIL LG-F04 got={SequencerPlus.string_concat('[', SequencerPlus.format(3.14159, 'F2'), ']')}",
                                   "Parent": {
                                     "$ref": "479"
                                   },
@@ -3711,7 +3711,7 @@
                           "PredicateExpression": {
                             "$id": "484",
                             "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
-                            "Definition": "format(3.14159, 'F2') == '3.14'"
+                            "Definition": "SequencerPlus.format(3.14159, 'F2') == '3.14'"
                           },
                           "Strategy": {
                             "$type": "NINA.Sequencer.Container.ExecutionStrategy.ConditionalStrategy, NINA.Sequencer"
@@ -3750,7 +3750,7 @@
                           "ErrorBehavior": 0,
                           "Attempts": 1,
                           "Predicate": 1.0,
-                          "PredicateDefinition": "format(3.14159, 'F2') == '3.14'"
+                          "PredicateDefinition": "SequencerPlus.format(3.14159, 'F2') == '3.14'"
                         }
                       ]
                     },
@@ -3805,7 +3805,7 @@
                                 {
                                   "$id": "497",
                                   "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                                  "Text": "SPTEST FAIL LG-F05 got={string_concat('[', format(1234.5, 'N1'), ']')}",
+                                  "Text": "SPTEST FAIL LG-F05 got={SequencerPlus.string_concat('[', SequencerPlus.format(1234.5, 'N1'), ']')}",
                                   "Parent": {
                                     "$ref": "494"
                                   },
@@ -3828,7 +3828,7 @@
                           "PredicateExpression": {
                             "$id": "499",
                             "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
-                            "Definition": "format(1234.5, 'N1') == '1,234.5'"
+                            "Definition": "SequencerPlus.format(1234.5, 'N1') == '1,234.5'"
                           },
                           "Strategy": {
                             "$type": "NINA.Sequencer.Container.ExecutionStrategy.ConditionalStrategy, NINA.Sequencer"
@@ -3867,7 +3867,7 @@
                           "ErrorBehavior": 0,
                           "Attempts": 1,
                           "Predicate": 1.0,
-                          "PredicateDefinition": "format(1234.5, 'N1') == '1,234.5'"
+                          "PredicateDefinition": "SequencerPlus.format(1234.5, 'N1') == '1,234.5'"
                         }
                       ]
                     },
@@ -3902,7 +3902,7 @@
                         {
                           "$id": "508",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "SPTEST OBS LG-F06 format(1.5,'Q') gives: {format(1.5, 'Q')}",
+                          "Text": "SPTEST OBS LG-F06 SequencerPlus.format(1.5,'Q') gives: {SequencerPlus.format(1.5, 'Q')}",
                           "Parent": {
                             "$ref": "505"
                           },
@@ -3932,7 +3932,7 @@
                                 {
                                   "$id": "513",
                                   "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                                  "Text": "SPTEST FAIL LG-F06 got={string_concat('[', format(1.5, 'Q'), ']')}",
+                                  "Text": "SPTEST FAIL LG-F06 got={SequencerPlus.string_concat('[', SequencerPlus.format(1.5, 'Q'), ']')}",
                                   "Parent": {
                                     "$ref": "510"
                                   },
@@ -3955,7 +3955,7 @@
                           "PredicateExpression": {
                             "$id": "515",
                             "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
-                            "Definition": "StartsWith(format(1.5, 'Q'), 'ERROR')"
+                            "Definition": "StartsWith(SequencerPlus.format(1.5, 'Q'), 'ERROR')"
                           },
                           "Strategy": {
                             "$type": "NINA.Sequencer.Container.ExecutionStrategy.ConditionalStrategy, NINA.Sequencer"
@@ -3994,7 +3994,7 @@
                           "ErrorBehavior": 0,
                           "Attempts": 1,
                           "Predicate": 1.0,
-                          "PredicateDefinition": "StartsWith(format(1.5, 'Q'), 'ERROR')"
+                          "PredicateDefinition": "StartsWith(SequencerPlus.format(1.5, 'Q'), 'ERROR')"
                         }
                       ]
                     },
@@ -4049,7 +4049,7 @@
                                 {
                                   "$id": "528",
                                   "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                                  "Text": "SPTEST FAIL LG-F07 len={array_length('sptNoSuchArray')} sum={array_sum('sptNoSuchArray')} avg={array_average('sptNoSuchArray')}",
+                                  "Text": "SPTEST FAIL LG-F07 len={SequencerPlus.array_length('sptNoSuchArray')} sum={SequencerPlus.array_sum('sptNoSuchArray')} avg={SequencerPlus.array_average('sptNoSuchArray')}",
                                   "Parent": {
                                     "$ref": "525"
                                   },
@@ -4072,7 +4072,7 @@
                           "PredicateExpression": {
                             "$id": "530",
                             "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
-                            "Definition": "array_length('sptNoSuchArray') == -1 && array_sum('sptNoSuchArray') == -1 && array_average('sptNoSuchArray') == -1"
+                            "Definition": "SequencerPlus.array_length('sptNoSuchArray') == -1 && SequencerPlus.array_sum('sptNoSuchArray') == -1 && SequencerPlus.array_average('sptNoSuchArray') == -1"
                           },
                           "Strategy": {
                             "$type": "NINA.Sequencer.Container.ExecutionStrategy.ConditionalStrategy, NINA.Sequencer"
@@ -4111,7 +4111,7 @@
                           "ErrorBehavior": 0,
                           "Attempts": 1,
                           "Predicate": 1.0,
-                          "PredicateDefinition": "array_length('sptNoSuchArray') == -1 && array_sum('sptNoSuchArray') == -1 && array_average('sptNoSuchArray') == -1"
+                          "PredicateDefinition": "SequencerPlus.array_length('sptNoSuchArray') == -1 && SequencerPlus.array_sum('sptNoSuchArray') == -1 && SequencerPlus.array_average('sptNoSuchArray') == -1"
                         }
                       ]
                     },
