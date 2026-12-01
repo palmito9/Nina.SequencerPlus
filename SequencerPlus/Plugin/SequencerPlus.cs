@@ -57,6 +57,7 @@ namespace NINA.Plugin.SequencerPlus {
         private static bool environmentRefreshOnStart;
         private static NINA.Sequencer.Conditions.ConditionWatchdog roofWatchdog;
         private static NINA.Sequencer.Conditions.ConditionWatchdog powerupsWatchdog;
+        private readonly IImageSaveMediator imageSaveMediator;
 
         public ObservableCollection<ProfileVariable> ProfileGlobalVariables { get; } = new ObservableCollection<ProfileVariable>();
 
@@ -91,6 +92,7 @@ namespace NINA.Plugin.SequencerPlus {
             FilterWheelMediator = filterWheelMediator;
             SymbolBrokerVM = symbolBroker;
 
+            this.imageSaveMediator = imageSaveMediator;
             imageSaveMediator.BeforeFinalizeImageSaved += ImageSaveMediator_BeforeFinalizeImageSaved;
 
             OpenRoofFilePathDiagCommand = new RelayCommand(OpenRoofFilePathDiag);
@@ -146,6 +148,7 @@ namespace NINA.Plugin.SequencerPlus {
 
         public override Task Teardown() {
             ProfileService.ProfileChanged -= ProfileService_ProfileChanged;
+            imageSaveMediator.BeforeFinalizeImageSaved -= ImageSaveMediator_BeforeFinalizeImageSaved;
             environmentWatchdog?.Cancel();
             if (environmentRefreshOnStart && s2vm != null) {
                 s2vm.SequenceStarting -= RefreshEnvironmentSymbolsOnStart;
