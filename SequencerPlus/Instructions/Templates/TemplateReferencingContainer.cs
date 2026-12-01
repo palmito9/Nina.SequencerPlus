@@ -8,9 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using NINA.Core.Model;
-using NINA.Core.MyMessageBox;
 using NINA.Core.Utility;
-using NINA.Core.Utility.Notification;
 using NINA.Sequencer;
 using NINA.Sequencer.Container;
 using NINA.Sequencer.DragDrop;
@@ -278,36 +276,6 @@ namespace NINA.Plugin.SequencerPlus {
 
         public override async Task Execute(IProgress<ApplicationStatus> progress, CancellationToken token) {
             await base.Execute(progress, token);
-        }
-
-        private void UpdateChangedTemplates(string name) {
-            if (name == null) return;
-            for (ISequenceContainer parent = Parent; parent != null; parent = parent.Parent) {
-                if (parent is SequenceRootContainer root) {
-                    try {
-                        UpdateChangedTemplate(root, name.Split('.')[0]);
-                    } catch (Exception ex) {
-                        Logger.Warning("Exception trying to parse template file name: " + name + " Error: " + ex.Message);
-                    }
-                    break;
-                }
-            }
-        }
-
-        private void UpdateChangedTemplate(ISequenceContainer p, string name) {
-            foreach (var item in p.Items) {
-                if (item is ISequenceContainer container) {
-                    UpdateChangedTemplate(container, name);
-                } else if (item is TemplateReferencingContainer trc && trc.TemplateName != null && trc.TemplateName.Equals(name)) {
-                    if (MyMessageBox.Show(
-                        $"An instruction set named '{trc.Parent?.Name}' includes a reference to template '{name}', which has just been changed.  Do you want this instruction set to be updated as well?",
-                        "Update instruction set?", MessageBoxButton.YesNo, MessageBoxResult.No) == MessageBoxResult.Yes) {
-                        trc.SelectedTemplate = FindTemplate(name);
-                        Logger.Info("Updated due to '" + name + "' changed, " + trc.SelectedTemplate?.Container?.Name);
-                        Notification.ShowSuccess($"The instruction set '{trc.Parent?.Name}' has been updated.");
-                    }
-                }
-            }
         }
 
         public override bool Validate() {
