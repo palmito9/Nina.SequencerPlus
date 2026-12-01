@@ -65,6 +65,10 @@ namespace NINA.Plugin.SequencerPlus {
         private CancellationTokenSource cts;
         private CancellationTokenSource linkedCts;
 
+        // How Execute creates its timeout watchdog; a test replaces it to run the first check as the watchdog starts.
+        internal Func<Func<Task>, TimeSpan, NINA.Sequencer.Interfaces.IConditionWatchdog> CreateWatchdog { get; set; } =
+            (check, interval) => new ConditionWatchdog(check, interval);
+
         private IProgress<ApplicationStatus> progress;
 
 
@@ -126,7 +130,7 @@ namespace NINA.Plugin.SequencerPlus {
             TimedOut = false;
 
             // Started last: the watchdog runs CheckTimer at once, which must see this run's StartTime and tokens.
-            ConditionWatchdog watch = new ConditionWatchdog(CheckTimer, TimeSpan.FromSeconds(5));
+            NINA.Sequencer.Interfaces.IConditionWatchdog watch = CreateWatchdog(CheckTimer, TimeSpan.FromSeconds(5));
             _ = watch.Start();
 
             try {
