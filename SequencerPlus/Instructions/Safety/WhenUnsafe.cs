@@ -72,10 +72,12 @@ namespace NINA.Plugin.SequencerPlus {
         public static bool CheckSafe(ISequenceEntity item, ISafetyMonitorMediator safetyMediator) {
             var info = safetyMediator.GetInfo();
 
-            bool safe = !info.Connected || info.IsSafe;
+            // NINA has no information until its safety monitor panel has registered; that counts as not connected.
+            bool connected = info?.Connected == true;
+            bool safe = !connected || info.IsSafe;
 
             if (!safe && WasSafe) {
-                Logger.Info("IsSafe is now FALSE; connected = " + info.Connected + ", IsSafe = " + info.IsSafe);
+                Logger.Info("IsSafe is now FALSE; connected = " + connected + ", IsSafe = " + info.IsSafe);
             } else if (safe && !WasSafe) {
                 Logger.Info("IsSafe is TRUE");
             }

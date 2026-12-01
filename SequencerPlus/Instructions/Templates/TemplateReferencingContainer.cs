@@ -63,7 +63,18 @@ namespace NINA.Plugin.SequencerPlus {
         }
 
         public TemplatedSequenceContainer SelectedTemplate {
-            get => selectedTemplate;
+            get {
+                // NINA replaces every template object when it reloads its templates. As in Call Function, return the
+                // current one of the same name, so that a rebuilt drop-down still shows it; the expanded content stays.
+                if (selectedTemplate != null && TemplateName != null && ninaTemplateController != null
+                        && !ninaTemplateController.Templates.Contains(selectedTemplate)) {
+                    TemplatedSequenceContainer current = FindTemplate(TemplateName);
+                    if (current != null) {
+                        selectedTemplate = current;
+                    }
+                }
+                return selectedTemplate;
+            }
             set {
                 if (value == null) {
                     value = FindTemplate(TemplateName);
