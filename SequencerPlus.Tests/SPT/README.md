@@ -126,6 +126,15 @@ Re-measured on 2026-12-01 for SPT-01 with LG-F08..F13 (the same setup, the S+ tr
 **LG 62 / 3 / 0 / 0 / 4**, 0 unexpected ERRORs, checker exit code 3. The six new tests pass; LG-F10's OBS line shows the harness's site
 (latitude 0, so the pole at altitude 0), a sin^2 sum of 1 and an opposite-point sum of 0.
 
+Re-measured on 2026-12-01 with the test-suite corrections of `review/p3` (row 43; headless on 1069, the S+ tree of `review/p3` with
+them, the harness's `run` naming the real `sptest_exit.cmd`): **LG 62 / 3 / 0 / 0 / 4, FT 15 / 0 / 0 / 0 / 0, TR 15 / 0 / 0 / 0 / 0,
+SF 7 / 0 / 0 / 0 / 0**, 0 unexpected ERRORs and no known log error, checker exit code 3 for LG (LG-P01..P03, C4) and 0 for the
+others; the same with Sequencer Powerups 4.0.0.128's functions registered. LG-R01, LG-R01B and LG-XS01..XS03 pass (`NINAESRC` was
+-2147483648 before and after); the new FT-09 and FT-10 (arguments by reference) pass; SF-O01 checks Once Safe's documented behaviour
+and passes. TR-W01..W04, TR-D01 and TR-CT01/02 lost their KNOWN labels, so a lost When or Conditional Trigger predicate is a FAIL now
+(with every predicate removed from SPT-03: TR-W01..W03, TR-D01 and TR-CT01/02). The S+ upgrader logs no Stage 8 error any more, and
+the checker no longer excuses one.
+
 Every judged log window was clean (0 unexpected ERRORs), every canary and RELOAD test passed, and the checker ended with exit code 3
 ("only documented known issues") for LG, FT, TR and SF, 0 for the others. Every KNOWN is a real S+ v4 or NINA behaviour, not a test fault:
 
@@ -261,8 +270,8 @@ Succeed react.
   checklist issue. Until 83680e1 (`review/validation-issues`), LG-XS03's would add one even with the real path: External Script + evaluates
   its `{lgXS03n * 2 + 1}` placeholder when it validates and reports "Not Evaluated: lgXS03n", because that Variable has not run yet; from
   83680e1 on, a Variable that has not run is no issue.) Regenerate with `--exit-script` (see
-  "Regenerating"), or edit those instructions. LG-XS02 needs the `sptest_exit.cmd` of 30 Nov or later: an older copy ignores the NINAESRC
-  argument.
+  "Regenerating"), or edit those instructions. The harness's `run` names the real path by itself (see "Regenerating"), so its runs execute
+  the script and write NINAESRC. LG-XS02 needs the `sptest_exit.cmd` of 30 Nov or later: an older copy ignores the NINAESRC argument.
 - External Script + resets the user environment variable `NINAESRC` (`HKCU\Environment`) to -2147483648 before every run, as Sequencer+
   always does, and reads it back afterwards. LG-XS02's script sets it to 42 (`reg add`), and LG-XS03's run resets it, so a complete run of
   SPT-01 leaves -2147483648 there. The variable stays defined until it is deleted. The reset goes through .NET's
@@ -354,6 +363,8 @@ user profile.
 as given. Without it `gen` writes `%USERPROFILE%\Documents\N.I.N.A\SequencerPlus Tests\_tools\sptest_exit.cmd`, as the shipped files do, so a
 plain `gen` reproduces them (SPT-11 apart: the cached Ra of its sidereal-time expressions follows the clock). For an SPT-01 whose LG-R01 runs,
 pass the script's full path, e.g. `--exit-script "$env:USERPROFILE\Documents\N.I.N.A\SequencerPlus Tests\_tools\sptest_exit.cmd"` in PowerShell.
+`run` needs no regenerated file: it loads a copy of the sequence (in the `--appdata` folder) in which that literal path names
+`_tools\sptest_exit.cmd` next to the sequence file, or the script given with `run --exit-script <path>`, and prints how many it replaced.
 
 `hx.ps1` (runs the harness), `runall.ps1` (headless runs + checker), `checkall.ps1` (checker over a log folder) and `smoke.ps1` /
 `smoke-multi.ps1` (in-app NINA load test: refuses to start if NINA is already running, never uses `-r`, aborts if any device connects,
