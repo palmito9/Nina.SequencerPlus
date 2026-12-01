@@ -245,9 +245,7 @@ namespace NINA.Plugin.SequencerPlus {
                         json.Remove("Script");
                     }
                     // As for External Script +: upgrade the symbols in the {expression} placeholders.
-                    if (json["Text"] is JValue text && text.Type == JTokenType.String && text.ToString().Length > 0) {
-                        json["Text"] = Regex.Replace(text.ToString(), "\\{([^}]+)\\}", m => "{" + UpdateSymbols(m.Groups[1].Value) + "}");
-                    }
+                    UpgradePlaceholders(json, "Text");
                     return json;
 
                 // ─── Conditions ───────────────────────────────────────────
@@ -304,17 +302,7 @@ namespace NINA.Plugin.SequencerPlus {
                 case "NINA.Plugin.SequencerPlus.ExternalScript, NINA.Plugin.SequencerPlus": {
                     // Plugin "External Script +" stays an S+ External Script +; upgrade
                     // symbol names in any {expression} placeholders of its Script.
-                    JToken scriptTok = json["Script"];
-                    if (scriptTok != null && scriptTok.Type == JTokenType.String) {
-                        string scriptVal = scriptTok.ToString();
-                        if (!string.IsNullOrEmpty(scriptVal)) {
-                            scriptVal = Regex.Replace(scriptVal, "\\{([^}]+)\\}", m => {
-                                string upgraded = UpdateSymbols(m.Groups[1].Value);
-                                return "{" + upgraded + "}";
-                            });
-                            json["Script"] = scriptVal;
-                        }
-                    }
+                    UpgradePlaceholders(json, "Script");
                     return json;
                 }
                 case "NINA.Plugin.SequencerPlus.IfConstant, NINA.Plugin.SequencerPlus": {
@@ -575,6 +563,12 @@ namespace NINA.Plugin.SequencerPlus {
             ["$type"]      = "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
             ["Definition"] = UpdateSymbols(definition)
         };
+
+        // Upgrades the v3 symbols inside the {expression} placeholders of a text: External Script +'s Script, Log's Text.
+        private static void UpgradePlaceholders(JObject json, string key) {
+            if (json[key] is JValue text && text.Type == JTokenType.String && text.ToString().Length > 0)
+                json[key] = Regex.Replace(text.ToString(), "\\{([^}]+)\\}", m => "{" + UpdateSymbols(m.Groups[1].Value) + "}");
+        }
 
         // ──────────────────────────────────────────────────────────────────
         // Reshape a v3 `Expr` JSON object {Expression, Type} into a v4 NINA
