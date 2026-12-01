@@ -21,22 +21,6 @@ namespace SPTestHarness {
             "NINA.Sequencer.SequenceItem.Utility.WaitUntil", "NINA.Sequencer.Trigger.Guider.DitherAfterExposures", "NINA.Sequencer.SequenceItem.FilterWheel.SwitchFilter"
         };
 
-        static readonly (string fn, string[] ids)[] Functions = {
-            ("array_length", new[] { "LG-A01", "LG-A02", "LG-A05", "LG-A06", "LG-A07", "LG-F07", "LG-Q01" }),
-            ("array_sum", new[] { "LG-A01", "LG-A02", "LG-A05", "LG-A06", "LG-F07" }),
-            ("array_average", new[] { "LG-A01", "LG-A02", "LG-F07" }),
-            ("string_concat", new[] { "LG-F01", "LG-F02", "LG-V04", "FT-06" }),
-            ("format", new[] { "LG-F03", "LG-F04", "LG-F05", "LG-F06" }),
-            ("CtoF", new[] { "LG-F08" }),
-            ("MStoMPH", new[] { "LG-F09" }),
-            ("KPHtoMPH", new[] { "LG-F09" }),
-            ("altitude", new[] { "LG-F10" }),
-            ("length", new[] { "LG-F11", "LG-F12" }),
-            ("sumOfValues", new[] { "LG-F11", "LG-F12" }),
-            ("averageOfValues", new[] { "LG-F11", "LG-F12" }),
-            ("dateTime", new[] { "LG-F13" }),
-        };
-
         public static int Run(string[] args) {
             var gen = Program.GetArg(args, "--gen");
             var outPath = Program.GetArg(args, "--out") ?? Path.Combine(gen, "COVERAGE.md");
@@ -116,12 +100,41 @@ namespace SPTestHarness {
             sb.AppendLine();
             sb.AppendLine("## S+ expression functions (registered in Plugin/SequencerPlus.cs)");
             sb.AppendLine();
+            sb.AppendLine("Derived: every function the plugin registers with NINA's symbol broker under its own provider, and the tests whose files call it,");
+            sb.AppendLine("plain or with the `SequencerPlus.` or `SequencerPlus_` prefix (a call outside any test is listed by its file).");
+            sb.AppendLine();
             sb.AppendLine("| Function | Tests |");
             sb.AppendLine("|---|---|");
-            foreach (var (fn, ids) in Functions) sb.AppendLine($"| `{fn}` | {string.Join(", ", ids)} |");
+            var functions = FunctionTests(files);
+            foreach (var (fn, ids) in functions) sb.AppendLine($"| `{fn}` | {(ids.Count == 0 ? "**none**" : string.Join(", ", ids))} |");
             File.WriteAllText(outPath, sb.ToString());
-            Console.WriteLine($"[coverage] S+ {present}/{sp.Count}, mapping targets {mpresent}/{MappingTargets.Length} -> {outPath}");
+            Console.WriteLine($"[coverage] S+ {present}/{sp.Count}, mapping targets {mpresent}/{MappingTargets.Length}, functions with tests {functions.Count(x => x.ids.Count > 0)}/{functions.Count} -> {outPath}");
             return 0;
+        }
+
+        // The plugin's own functions (NINA's broker lists them with the provider as their category), each with the tests that call it.
+        static List<(string fn, List<string> ids)> FunctionTests(List<string> files) {
+            var names = Env.Broker.GetFunctions()
+                .Where(f => f.Category == NINA.Plugin.SequencerPlus.SequencerPlusPlugin.SymbolProviderName)
+                .Select(f => f.Key).Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
+            // Each test is a container named "<id> <title>" (Gen.Case), and its Name comes before its Items in the JSON.
+            var begin = new Regex(@"""Name"": ""([A-Z][A-Z0-9]*-[A-Z0-9]+)[ ""]");
+            var texts = files.Select(f => (name: Path.GetFileNameWithoutExtension(f), text: File.ReadAllText(f))).ToList();
+            var result = new List<(string, List<string>)>();
+            foreach (var fn in names) {
+                var call = new Regex(@"(?<![\w.])(?:SequencerPlus[._])?" + Regex.Escape(fn) + @"\(", RegexOptions.IgnoreCase);
+                var ids = new SortedSet<string>(StringComparer.Ordinal);
+                foreach (var (name, text) in texts) {
+                    var cases = begin.Matches(text).Cast<Match>().ToList();
+                    foreach (Match m in call.Matches(text)) {
+                        var owner = cases.LastOrDefault(c => c.Index < m.Index);
+                        ids.Add(owner != null ? owner.Groups[1].Value : name + " (no test)");
+                    }
+                }
+                result.Add((fn, ids.ToList()));
+            }
+            return result;
         }
 
         static void Add(Dictionary<string, SortedSet<string>> d, string k, string v) {

@@ -86,18 +86,21 @@ Present in the files: **25 / 25**.
 
 ## S+ expression functions (registered in Plugin/SequencerPlus.cs)
 
+Derived: every function the plugin registers with NINA's symbol broker under its own provider, and the tests whose files call it,
+plain or with the `SequencerPlus.` or `SequencerPlus_` prefix (a call outside any test is listed by its file).
+
 | Function | Tests |
 |---|---|
-| `array_length` | LG-A01, LG-A02, LG-A05, LG-A06, LG-A07, LG-F07, LG-Q01 |
-| `array_sum` | LG-A01, LG-A02, LG-A05, LG-A06, LG-F07 |
-| `array_average` | LG-A01, LG-A02, LG-F07 |
-| `string_concat` | LG-F01, LG-F02, LG-V04, FT-06 |
-| `format` | LG-F03, LG-F04, LG-F05, LG-F06 |
-| `CtoF` | LG-F08 |
-| `MStoMPH` | LG-F09 |
-| `KPHtoMPH` | LG-F09 |
 | `altitude` | LG-F10 |
-| `length` | LG-F11, LG-F12 |
-| `sumOfValues` | LG-F11, LG-F12 |
+| `array_average` | LG-A01, LG-A02, LG-F07 |
+| `array_length` | LG-A01, LG-A02, LG-A05, LG-A06, LG-A07, LG-F07, LG-Q01, VP-EIS |
+| `array_sum` | LG-A01, LG-A02, LG-A05, LG-A06, LG-F07, LG-Q01 |
 | `averageOfValues` | LG-F11, LG-F12 |
+| `CtoF` | LG-F08 |
 | `dateTime` | LG-F13 |
+| `format` | LG-F03, LG-F04, LG-F05, LG-F06 |
+| `KPHtoMPH` | LG-F09 |
+| `length` | LG-F11, LG-F12 |
+| `MStoMPH` | LG-F09 |
+| `string_concat` | DC-08, FT-06, LG-F01, LG-F02, LG-F03, LG-F04, LG-F05, LG-F06, LG-V04 |
+| `sumOfValues` | LG-F11, LG-F12 |
