@@ -34,6 +34,14 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             }
         }
 
+        public IReadOnlyList<string> Warnings {
+            get {
+                lock (events) {
+                    return events.Where(e => e.Level == LogEventLevel.Warning).Select(e => e.RenderMessage()).ToList();
+                }
+            }
+        }
+
         public void Dispose() {
             Log.Logger = previous;
         }

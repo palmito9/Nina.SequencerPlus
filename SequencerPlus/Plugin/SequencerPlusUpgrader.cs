@@ -343,6 +343,15 @@ namespace NINA.Plugin.SequencerPlus {
                 case "NINA.Plugin.SequencerPlus.IfThenElse, NINA.Plugin.SequencerPlus":
                     return RewritePowerups4IfThenElse(json) ?? RewriteIfThenElse(json);
 
+                // ─── Sequencer Powerups 4 shapes ──────────────────────────
+                case "NINA.Plugin.SequencerPlus.OnceSafe, NINA.Plugin.SequencerPlus":
+                case "NINA.Plugin.SequencerPlus.IfFailed, NINA.Plugin.SequencerPlus":
+                case "NINA.Plugin.SequencerPlus.IfTimeout, NINA.Plugin.SequencerPlus":
+                case "NINA.Plugin.SequencerPlus.RepeatUntilAllSucceed, NINA.Plugin.SequencerPlus":
+                case "NINA.Plugin.SequencerPlus.GNSSend, NINA.Plugin.SequencerPlus":
+                case "NINA.Plugin.SequencerPlus.GSSend, NINA.Plugin.SequencerPlus":
+                    return RewritePowerups4Container(TypeName(originalType), json);
+
                 // ─── Functions ────────────────────────────────────────────
                 case "NINA.Plugin.SequencerPlus.Call, NINA.Plugin.SequencerPlus":
                     return RewriteV3Call(json);
@@ -443,6 +452,7 @@ namespace NINA.Plugin.SequencerPlus {
         // Sequencer+ 4 saves.  Each is recognized by a Powerups 4 feature that no Sequencer+ file has.  Powerups 4's
         // expressions are NINA 3.3 expressions already, so their symbols are kept as they are.
         // ──────────────────────────────────────────────────────────────────
+        private const string IfContainerType = "NINA.Plugin.SequencerPlus.IfContainer, NINA.Plugin.SequencerPlus";
         private const string SequentialContainerType = "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer";
         private const string Powerups4BranchType = "NINA.Plugin.SequencerPlus.IfThenElseBranchContainer, NINA.Plugin.SequencerPlus";
 
@@ -459,6 +469,33 @@ namespace NINA.Plugin.SequencerPlus {
         private static void Reparent(JToken collection, string containerId) {
             if (containerId == null || Values(collection) is not JArray values) return;
             foreach (JObject entry in values.OfType<JObject>()) entry["Parent"] = new JObject { ["$ref"] = containerId };
+        }
+
+        // A container as NINA saves one; its conditions, items and triggers are pointed at it.
+        private static JObject SavedContainer(string type, string id, JToken name, JToken parent, bool isExpanded,
+                IEnumerable<JToken> conditions, IEnumerable<JToken> items, IEnumerable<JToken> triggers) {
+            var container = new JObject();
+            if (id != null) container["$id"] = id;
+            container["$type"]      = type;
+            container["Strategy"]   = new JObject { ["$type"] = "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer" };
+            container["Name"]       = name?.DeepClone() ?? JValue.CreateNull();
+            container["Conditions"] = Collection("NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer", conditions);
+            container["IsExpanded"] = isExpanded;
+            container["Items"]      = Collection("NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer", items);
+            container["Triggers"]   = Collection("NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer", triggers);
+            container["Parent"]     = parent?.DeepClone() ?? JValue.CreateNull();
+            container["ErrorBehavior"] = 0;
+            container["Attempts"]   = 1;
+            Reparent(container["Conditions"], id);
+            Reparent(container["Items"], id);
+            Reparent(container["Triggers"], id);
+            return container;
+        }
+
+        // "NINA.Plugin.SequencerPlus.OnceSafe, NINA.Plugin.SequencerPlus" → "OnceSafe"
+        private static string TypeName(string assemblyQualifiedType) {
+            string fullName = assemblyQualifiedType.Split(',')[0];
+            return fullName.Substring(fullName.LastIndexOf('.') + 1);
         }
 
         private static bool IsPowerups4Branch(JToken token) =>
@@ -520,6 +557,100 @@ namespace NINA.Plugin.SequencerPlus {
             json.Remove("ShowConditionsAndTriggers");
             json.Remove("ShowThenBranchConditionsAndTriggers");
             json.Remove("ShowElseBranchConditionsAndTriggers");
+            return json;
+        }
+
+        // ──────────────────────────────────────────────────────────────────
+        // Powerups 4 saves Once Safe, If Fails, If Timed Out, Repeat Until All Succeed, Send via GNS and Send via Ground
+        // Station as containers (Strategy, Conditions, Items, Triggers).  Sequencer+ 4's are instructions that hold their
+        // instructions in an If container (Instructions) and the instruction they watch or send in another (Condition):
+        //   • Items become Instructions' items; when the container has conditions or triggers of its own, they go with
+        //     those items into a Sequential Instruction Set inside Instructions, where they keep acting on them;
+        //   • Once Safe's Instructions get the Loop (1) and Safety Monitor conditions Sequencer+ 4 gives a new Once Safe;
+        //   • If Fails and If Timed Out: the watched instruction (CheckInstruction) goes into Condition;
+        //   • Send via GNS and Send via Ground Station: Powerups 4 keeps the instruction to send in Items (Send via GNS
+        //     also saves a Condition of its own, which follows them), Sequencer+ 4 in Condition; their own conditions and
+        //     triggers stay on Instructions;
+        //   • Repeat Until All Succeed's wait and If Timed Out's Time carry the same names in both.
+        // ──────────────────────────────────────────────────────────────────
+        public static JObject RewritePowerups4Container(string typeName, JObject json) {
+            if (json["Strategy"] == null || json["Items"] is not JObject || json["Instructions"] is JObject) return null;
+            string selfId = json["$id"]?.ToString();
+            string instructionsId = selfId == null ? null : selfId + ".Instructions";
+            string conditionId = selfId == null ? null : selfId + ".Condition";
+            JToken parent = json["Parent"];
+            bool isExpanded = json["IsExpanded"]?.Type == JTokenType.Boolean ? (bool)json["IsExpanded"] : true;
+            List<JToken> items = Entries(json["Items"]);
+            List<JToken> conditions = Entries(json["Conditions"]);
+            List<JToken> triggers = Entries(json["Triggers"]);
+
+            bool sends = typeName == "GSSend" || typeName == "GNSSend";
+            var watched = new List<JToken>();
+            var instructionItems = new List<JToken>();
+            var instructionConditions = new List<JToken>();
+            var instructionTriggers = new List<JToken>();
+            if (sends) {
+                watched.AddRange(items);
+                if (json["Condition"] is JObject ownCondition) watched.AddRange(Entries(ownCondition["Items"]));
+                instructionConditions.AddRange(conditions);
+                instructionTriggers.AddRange(triggers);
+            } else {
+                if (json["CheckInstruction"] is JObject checkInstruction) watched.Add(checkInstruction);
+                if (conditions.Count > 0 || triggers.Count > 0) {
+                    instructionItems.Add(SavedContainer(SequentialContainerType, selfId == null ? null : selfId + ".Set", json["Name"],
+                        null, isExpanded, conditions, items, triggers));
+                } else {
+                    instructionItems.AddRange(items);
+                }
+            }
+            if (typeName == "OnceSafe") {
+                instructionConditions.InsertRange(0, new JToken[] {
+                    new JObject {
+                        ["$type"]                = "NINA.Sequencer.Conditions.LoopCondition, NINA.Sequencer",
+                        ["CompletedIterations"]  = 0,
+                        ["IterationsExpression"] = new JObject { ["$type"] = "NINA.Sequencer.Logic.Expression, NINA.Sequencer", ["Definition"] = "1" },
+                        ["Iterations"]           = 1,
+                        ["IterationsDefinition"] = "1"
+                    },
+                    new JObject { ["$type"] = "NINA.Sequencer.Conditions.SafetyMonitorCondition, NINA.Sequencer" }
+                });
+            }
+
+            bool hasCondition = sends || typeName == "IfFailed" || typeName == "IfTimeout";
+            JObject condition = hasCondition
+                ? SavedContainer(IfContainerType, conditionId, null, parent, true, new JToken[0], watched, new JToken[0])
+                : null;
+            JObject instructions = SavedContainer(IfContainerType, instructionsId, null, parent, isExpanded,
+                instructionConditions, instructionItems, instructionTriggers);
+
+            if (typeName == "IfTimeout" && json["TimeDefinition"]?.ToString() is string timeDefinition && timeDefinition.Length > 0
+                    && timeDefinition.Trim() != json["Time"]?.ToString()) {
+                Logger.Warning($"Powerups 4 If Timed Out: Sequencer+ 4 takes the time in seconds as a number; the expression '{timeDefinition}' is not kept, the time stays {json["Time"]}");
+            }
+
+            // Rebuilt in the order Sequencer+ 4 saves: the instruction's own values, Condition, Instructions, Parent, ...
+            var dropped = new HashSet<string>(StringComparer.Ordinal) {
+                "$id", "$type", "Condition", "Instructions", "Parent", "Strategy", "Name", "Conditions", "IsExpanded", "Items",
+                "Triggers", "ShowConditionsAndTriggers", "CheckInstruction", "TimeExpression", "TimeDefinition", "iWaitExpr"
+            };
+            var first = new List<JProperty>();
+            var rest = new List<JProperty>();
+            foreach (JProperty property in json.Properties().ToList()) {
+                if (dropped.Contains(property.Name)) continue;
+                if (property.Name == "Time" || property.Name == "WaitExpression") first.Add(new JProperty(property.Name, property.Value.DeepClone()));
+                else rest.Add(new JProperty(property.Name, property.Value.DeepClone()));
+            }
+            JToken id = json["$id"]?.DeepClone();
+            JToken type = json["$type"].DeepClone();
+            JToken parentRef = parent?.DeepClone() ?? JValue.CreateNull();
+            json.RemoveAll();
+            if (id != null) json.Add("$id", id);
+            json.Add("$type", type);
+            foreach (JProperty property in first) json.Add(property);
+            json.Add("Condition", (JToken)condition ?? JValue.CreateNull());
+            json.Add("Instructions", instructions);
+            json.Add("Parent", parentRef);
+            foreach (JProperty property in rest) json.Add(property);
             return json;
         }
 

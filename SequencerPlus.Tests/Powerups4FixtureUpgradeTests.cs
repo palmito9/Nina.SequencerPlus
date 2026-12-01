@@ -72,6 +72,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             public required JObject Converted { get; init; }
             public required JObject Saved { get; init; }
             public required IReadOnlyList<string> Errors { get; init; }
+            public required IReadOnlyList<string> Warnings { get; init; }
         }
 
         // The catalogue with only the given instruction sets in its target area (all of them when none is given), so that a
@@ -96,7 +97,8 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             return new Loaded {
                 Converted = JObject.Parse(converted),
                 Saved = JObject.Parse(converter.Serialize(root)),
-                Errors = log.Errors
+                Errors = log.Errors,
+                Warnings = log.Warnings
             };
         }
 
@@ -153,6 +155,76 @@ namespace NINA.Plugin.SequencerPlus.Tests {
                 Texts(saved["ElseInstructions"], "Items").Should().Equal("pu4child IfThenElse+.Items[1]");
                 Definition(Values(saved["ElseInstructions"], "Conditions").Single()["IterationsExpression"]).Should().Be("pu4cond_IfThenElse_Branch1");
                 Definition(Values(saved["ElseInstructions"], "Triggers").Single()["AfterExposuresExpression"]).Should().Be("pu4trig_IfThenElse_Branch1");
+                loaded.Errors.Should().BeEmpty();
+            }
+        }
+
+        [Test]
+        public void OnceSafeHoldingInstructionsOnlyKeepsThemBesideItsSafetyConditions() {
+            var loaded = Load("PU4 OnceSafe (instructions only)");
+            var saved = Entity(loaded.Saved, "PU4 OnceSafe (instructions only)");
+
+            using (new AssertionScope()) {
+                ShortType(saved).Should().Be("OnceSafe");
+                Texts(saved["Instructions"], "Items").Should().Equal("pu4child OnceSafe+.Items[0]", "pu4child OnceSafe+.Items[1]");
+                Values(saved["Instructions"], "Conditions").Select(ShortType).Should().Equal("LoopCondition", "SafetyMonitorCondition");
+                Definition(Values(saved["Instructions"], "Conditions")[0]["IterationsExpression"]).Should().Be("1");
+                loaded.Errors.Should().BeEmpty();
+            }
+        }
+
+        [TestCase("OnceSafe")]
+        [TestCase("IfFailed")]
+        [TestCase("IfTimeout")]
+        [TestCase("RepeatUntilAllSucceed")]
+        public void ContainerShapedInstructionKeepsItsInstructionsWithTheirConditionsAndTriggers(string type) {
+            var loaded = Load("PU4 " + type);
+            var saved = Entity(loaded.Saved, "PU4 " + type);
+            var set = Values(saved["Instructions"], "Items").OfType<JObject>().Single();
+
+            using (new AssertionScope()) {
+                ShortType(saved).Should().Be(type);
+                Values(saved["Instructions"], "Conditions").Select(ShortType)
+                    .Should().Equal(type == "OnceSafe" ? new[] { "LoopCondition", "SafetyMonitorCondition" } : new string[0]);
+                ShortType(set).Should().Be("SequentialContainer", "the container's own conditions and triggers keep acting on its instructions");
+                Texts(set, "Items").Should().Equal($"pu4child {type}.Items");
+                Definition(Values(set, "Triggers").Single()["AfterExposuresExpression"]).Should().Be($"pu4trig_{type}");
+                Markers(Entity(loaded.Converted, "PU4 " + type)).Except(new[] { "pu4_TimeDefinition" }).Should().BeSubsetOf(Markers(saved));
+                loaded.Errors.Should().BeEmpty();
+            }
+        }
+
+        [TestCase("IfFailed")]
+        [TestCase("IfTimeout")]
+        public void IfFailsAndIfTimedOutWatchTheInstructionPowerups4Watched(string type) {
+            Texts(Entity(Load("PU4 " + type).Saved, "PU4 " + type)["Condition"], "Items").Should().Equal($"pu4child {type}.CheckInstruction");
+        }
+
+        [Test]
+        public void IfTimedOutKeepsItsTimeAndLogsTheExpressionItCannotKeep() {
+            var loaded = Load("PU4 IfTimeout");
+
+            using (new AssertionScope()) {
+                ((int?)Entity(loaded.Saved, "PU4 IfTimeout")["Time"]).Should().Be(7);
+                loaded.Warnings.Should().ContainMatch("*If Timed Out*'pu4_TimeDefinition'*");
+            }
+        }
+
+        [Test]
+        public void RepeatUntilAllSucceedKeepsItsWait() {
+            Definition(Entity(Load("PU4 RepeatUntilAllSucceed").Saved, "PU4 RepeatUntilAllSucceed")["WaitExpression"]).Should().Be("pu4_WaitDefinition");
+        }
+
+        [TestCase("GSSend")]
+        [TestCase("GNSSend")]
+        public void SendInstructionSendsTheInstructionPowerups4Held(string type) {
+            var loaded = Load("PU4 " + type);
+            var saved = Entity(loaded.Saved, "PU4 " + type);
+
+            using (new AssertionScope()) {
+                ShortType(saved).Should().Be(type);
+                Texts(saved["Condition"], "Items").First().Should().Be($"pu4child {type}.Items", "Sequencer+ 4 sends the first instruction of Condition");
+                Markers(Entity(loaded.Converted, "PU4 " + type)).Should().BeSubsetOf(Markers(saved));
                 loaded.Errors.Should().BeEmpty();
             }
         }
