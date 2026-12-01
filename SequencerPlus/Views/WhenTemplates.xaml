@@ -354,7 +354,7 @@
 	<DataTemplate DataType="{x:Type local:DIYTrigger}">
 		<nina:SequenceBlockView DataContext="{Binding}">
 			<nina:SequenceBlockView.SequenceItemContent>
-				<ninactrl:DetachingExpander>
+				<ninactrl:DetachingExpander IsExpanded="{Binding IsExpanded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
 					<ninactrl:DetachingExpander.Header>
 						<Border
                                MinHeight="35"
@@ -512,7 +512,7 @@
             <i:Interaction.Behaviors>
                 <behaviors:DragOverBehavior AllowDragCenter="False" DragAboveSize="25" DragBelowSize="15" />
             </i:Interaction.Behaviors>
-            <ninactrl:DetachingExpander>
+            <ninactrl:DetachingExpander IsExpanded="{Binding IsExpanded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                 <ninactrl:DetachingExpander.Header>
                     <Grid
                         MinHeight="35"
@@ -647,7 +647,7 @@
             <i:Interaction.Behaviors>
                 <behaviors:DragOverBehavior AllowDragCenter="False" DragAboveSize="25" DragBelowSize="15" />
             </i:Interaction.Behaviors>
-            <ninactrl:DetachingExpander>
+            <ninactrl:DetachingExpander IsExpanded="{Binding IsExpanded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                 <ninactrl:DetachingExpander.Header>
                     <Grid
                         MinHeight="35"
@@ -747,7 +747,7 @@
     <DataTemplate DataType="{x:Type local:InterruptTrigger}">
         <nina:SequenceBlockView DataContext="{Binding}">
             <nina:SequenceBlockView.SequenceItemContent>
-                <ninactrl:DetachingExpander>
+                <ninactrl:DetachingExpander IsExpanded="{Binding IsExpanded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -928,7 +928,7 @@
     <DataTemplate DataType="{x:Type local:RepeatUntilAllSucceed}">
         <nina:SequenceBlockView DataContext="{Binding}">
             <nina:SequenceBlockView.SequenceItemContent>
-                <ninactrl:DetachingExpander>
+                <ninactrl:DetachingExpander IsExpanded="{Binding IsExpanded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                     <ninactrl:DetachingExpander.Header>
                         <StackPanel Orientation="Horizontal">
                             <logic:ExprControl
@@ -982,7 +982,7 @@
                     DragAboveSize="25"
                     DragBelowSize="15" />
             </i:Interaction.Behaviors>
-            <ninactrl:DetachingExpander>
+            <ninactrl:DetachingExpander IsExpanded="{Binding IsExpanded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                 <ninactrl:DetachingExpander.Header>
                     <Grid
                         MinHeight="35"
@@ -1060,7 +1060,7 @@
                    DragAboveSize="25"
                    DragBelowSize="15" />
             </i:Interaction.Behaviors>
-            <ninactrl:DetachingExpander>
+            <ninactrl:DetachingExpander IsExpanded="{Binding IsExpanded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                 <ninactrl:DetachingExpander.Header>
                     <Grid
                        MinHeight="35"
@@ -1156,7 +1156,7 @@
                 DragAboveSize="25"
                 DragBelowSize="15" />
             </i:Interaction.Behaviors>
-            <ninactrl:DetachingExpander>
+            <ninactrl:DetachingExpander IsExpanded="{Binding IsExpanded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                 <ninactrl:DetachingExpander.Header>
                     <Grid
                     MinHeight="35"
@@ -1257,7 +1257,7 @@
                 DragAboveSize="25"
                 DragBelowSize="15" />
             </i:Interaction.Behaviors>
-            <ninactrl:DetachingExpander>
+            <ninactrl:DetachingExpander IsExpanded="{Binding IsExpanded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                 <ninactrl:DetachingExpander.Header>
                     <Grid
                     MinHeight="35"
@@ -1358,7 +1358,7 @@
                  DragAboveSize="25"
                  DragBelowSize="15" />
             </i:Interaction.Behaviors>
-            <ninactrl:DetachingExpander>
+            <ninactrl:DetachingExpander IsExpanded="{Binding IsExpanded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                 <ninactrl:DetachingExpander.Header>
                     <Grid
                      MinHeight="35"
@@ -1483,7 +1483,7 @@
                  DragAboveSize="25"
                  DragBelowSize="15" />
             </i:Interaction.Behaviors>
-            <ninactrl:DetachingExpander>
+            <ninactrl:DetachingExpander IsExpanded="{Binding IsExpanded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                 <ninactrl:DetachingExpander.Header>
                     <Grid
                      MinHeight="35"
@@ -1611,7 +1611,7 @@
                   DragAboveSize="25"
                   DragBelowSize="15" />
             </i:Interaction.Behaviors>
-            <ninactrl:DetachingExpander>
+            <ninactrl:DetachingExpander IsExpanded="{Binding IsExpanded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                 <ninactrl:DetachingExpander.Header>
                     <Grid
                       MinHeight="45"
@@ -1732,7 +1732,7 @@
                  DragAboveSize="25"
                  DragBelowSize="15" />
             </i:Interaction.Behaviors>
-            <ninactrl:DetachingExpander>
+            <ninactrl:DetachingExpander IsExpanded="{Binding IsExpanded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                 <ninactrl:DetachingExpander.Header>
                     <Grid
                      MinHeight="45"
@@ -1859,7 +1859,7 @@
                   DragAboveSize="25"
                   DragBelowSize="15" />
             </i:Interaction.Behaviors>
-            <ninactrl:DetachingExpander>
+            <ninactrl:DetachingExpander IsExpanded="{Binding IsExpanded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                 <ninactrl:DetachingExpander.Header>
                     <Grid
                       MinHeight="35"
@@ -2085,7 +2085,7 @@
                    DragAboveSize="25"
                    DragBelowSize="15" />
             </i:Interaction.Behaviors>
-            <ninactrl:DetachingExpander>
+            <ninactrl:DetachingExpander IsExpanded="{Binding IsExpanded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                 <ninactrl:DetachingExpander.Header>
                     <Grid
                        MinHeight="35"
@@ -2432,7 +2432,7 @@
                    DragAboveSize="25"
                    DragBelowSize="15" />
             </i:Interaction.Behaviors>
-            <ninactrl:DetachingExpander>
+            <ninactrl:DetachingExpander IsExpanded="{Binding IsExpanded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                 <ninactrl:DetachingExpander.Header>
                     <Grid
                        MinHeight="35"
@@ -2547,7 +2547,7 @@
                    DragAboveSize="25"
                    DragBelowSize="15" />
             </i:Interaction.Behaviors>
-            <ninactrl:DetachingExpander>
+            <ninactrl:DetachingExpander IsExpanded="{Binding IsExpanded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                 <ninactrl:DetachingExpander.Header>
                     <Grid
                        MinHeight="35"
@@ -2938,7 +2938,7 @@
                   DragAboveSize="25"
                   DragBelowSize="15" />
             </i:Interaction.Behaviors>
-            <ninactrl:DetachingExpander>
+            <ninactrl:DetachingExpander IsExpanded="{Binding IsExpanded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                 <ninactrl:DetachingExpander.Header>
                     <Grid
                       MinHeight="35"

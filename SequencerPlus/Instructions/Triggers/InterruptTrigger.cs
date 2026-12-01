@@ -36,6 +36,18 @@ namespace NINA.Plugin.SequencerPlus {
         [JsonProperty]
         public IfContainer Runner { get; set; }
 
+        private bool isExpanded = true;
+
+        // Open or closed in the editor, saved as NINA's Trigger On Unsafe saves it.
+        [JsonProperty]
+        public bool IsExpanded {
+            get => isExpanded;
+            set {
+                isExpanded = value;
+                RaisePropertyChanged();
+            }
+        }
+
         // NINA's edit history (1058+): the instructions run on an interrupt sit in Runner, outside
         // TriggerRunner, so they are declared here, as NINA's Programmable Meridian Flip does.
         IEnumerable<ISequenceContainer> ISequenceTriggerEditor.GetAdditionalEditorContainers() {
@@ -59,6 +71,7 @@ namespace NINA.Plugin.SequencerPlus {
             CopyMetaData(copyMe);
             Name = copyMe.Name;
             Icon = copyMe.Icon;
+            IsExpanded = copyMe.IsExpanded;
             Runner = (IfContainer)copyMe.Runner.Clone();
             Runner.AttachNewParent(Parent);
             Runner.PseudoParent = this;

@@ -268,7 +268,8 @@ namespace NINA.Plugin.SequencerPlus {
             Application.Current.Dispatcher.Invoke(() => Items.Add((ISequenceItem)(object)clone));
             foreach (var item in Items) item.AttachNewParent(this);
 
-            IsExpanded = false;
+            // The body opens when the function runs and stays open, as v3's Call left it; Reset Progress closes it.
+            IsExpanded = true;
             RaisePropertyChanged(nameof(IsExpanded));
 
             // Pre-declare the result Variable in the caller's scope so ReturnFunction.Execute()

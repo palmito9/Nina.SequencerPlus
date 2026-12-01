@@ -19,8 +19,23 @@ namespace NINA.Plugin.SequencerPlus {
         [JsonProperty]
         public IfContainer Condition { get; protected set; }
         
+        private IfContainer instructions;
+
         [JsonProperty]
-        public IfContainer Instructions { get; protected set; }
+        public IfContainer Instructions {
+            get => instructions;
+            protected set {
+                if (instructions != null) instructions.PropertyChanged -= InstructionsPropertyChanged;
+                instructions = value;
+                if (instructions != null) instructions.PropertyChanged += InstructionsPropertyChanged;
+            }
+        }
+
+        // IsExpanded is kept by Instructions; NINA's views (the expander, the Imaging tab's mini sequencer)
+        // follow it through this instruction's change notice.
+        private void InstructionsPropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e) {
+            if (e.PropertyName == nameof(IsExpanded)) RaisePropertyChanged(nameof(IsExpanded));
+        }
 
         public IList<string> issues = new List<string>();
 

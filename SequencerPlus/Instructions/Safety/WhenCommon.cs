@@ -89,6 +89,7 @@ namespace NINA.Plugin.SequencerPlus {
         protected When(When cloneMe) : this(cloneMe.safetyMediator, cloneMe.sequenceMediator, cloneMe.applicationStatusMediator, cloneMe.switchMediator, cloneMe.weatherMediator, cloneMe.cameraMediator, cloneMe.telescopeMediator) {
             if (cloneMe != null) {
                 CopyMetaData(cloneMe);
+                IsExpanded = cloneMe.IsExpanded;
                 Instructions = (IfContainer)cloneMe.Instructions.Clone();
                 Instructions.AttachNewParent(Parent);
                 Instructions.PseudoParent = this;
@@ -128,6 +129,18 @@ namespace NINA.Plugin.SequencerPlus {
 
         [JsonProperty]
         public IfContainer Instructions { get; protected set; }
+
+        private bool isExpanded = true;
+
+        // Open or closed in the editor, saved as NINA's Trigger On Unsafe saves it.
+        [JsonProperty]
+        public bool IsExpanded {
+            get => isExpanded;
+            set {
+                isExpanded = value;
+                RaisePropertyChanged();
+            }
+        }
 
         // NINA's edit history (1058+): the instructions run when the trigger fires sit outside its
         // TriggerRunner, so they are declared here, as NINA's Programmable Meridian Flip does.

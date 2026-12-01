@@ -60,6 +60,7 @@ namespace NINA.Plugin.SequencerPlus {
                 Instructions.Icon = cloneMe.Icon;
                 OnceOnly = cloneMe.OnceOnly;
                 Interrupt = cloneMe.Interrupt;
+                IsExpanded = cloneMe.IsExpanded;
             }
         }
 

@@ -49,6 +49,7 @@ namespace NINA.Plugin.SequencerPlus {
                 Instructions.PseudoParent = this;
                 Instructions.Name = cloneMe.Name;
                 Instructions.Icon = cloneMe.Icon;
+                IsExpanded = cloneMe.IsExpanded;
             }
         }
 

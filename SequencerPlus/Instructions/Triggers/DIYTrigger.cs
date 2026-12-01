@@ -35,12 +35,25 @@ namespace NINA.Plugin.SequencerPlus {
 
         public ICommand DropIntoDIYTriggersCommand { get; set; }
 
+        private bool isExpanded = true;
+
+        // Open or closed in the editor, saved as NINA's Trigger On Unsafe saves it.
+        [JsonProperty]
+        public bool IsExpanded {
+            get => isExpanded;
+            set {
+                isExpanded = value;
+                RaisePropertyChanged();
+            }
+        }
+
         public override object Clone() {
             var clone = new DIYTrigger() {
                 Icon = Icon,
                 Name = Name,
                 Category = Category,
                 Description = Description,
+                IsExpanded = IsExpanded,
                 TriggerRunner = (SequentialContainer)TriggerRunner.Clone()
             };
 

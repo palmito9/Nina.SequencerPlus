@@ -154,6 +154,7 @@ namespace NINA.Plugin.SequencerPlus {
             CopyMetaData(copyMe);
             Name = copyMe.Name;
             Icon = copyMe.Icon;
+            IsExpanded = copyMe.IsExpanded;
             FlipStatus = copyMe.FlipStatus;
             // Fix for crash; unsure how we get here...
             TriggerRunner = (IfContainer)copyMe.TriggerRunner.Clone();
@@ -172,6 +173,18 @@ namespace NINA.Plugin.SequencerPlus {
 
         [JsonProperty]
         public String FlipStatus { get; set; }
+
+        private bool isExpanded = true;
+
+        // Open or closed in the editor, saved as NINA's Trigger On Unsafe saves it.
+        [JsonProperty]
+        public bool IsExpanded {
+            get => isExpanded;
+            set {
+                isExpanded = value;
+                RaisePropertyChanged();
+            }
+        }
 
         public bool InFlight { get; set; }
 
