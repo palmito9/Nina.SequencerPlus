@@ -703,6 +703,45 @@ namespace NINA.Plugin.SequencerPlus {
         }
 
         // ──────────────────────────────────────────────────────────────────
+        // Powerups 4 saves an array instruction's name, index and value as NINA expressions (NameExprExpression,
+        // IExprExpression, VExprExpression, each with its Definition, repeated in NameExpr, IExpr, VExpr and
+        // NameExprDefinition, ...).  Sequencer+ 4 keeps the name as a plain Identifier (a quoted name loses its quotes, as
+        // from v3), the index and Put Array's value as its own expressions (IndexExpression, ValueExpression), and Get
+        // Array's result variable as ResultVariable.
+        // ──────────────────────────────────────────────────────────────────
+        private static bool RewritePowerups4Array(string originalType, JObject json) {
+            if (json["NameExprExpression"] is not JObject nameExpression || nameExpression["Definition"] == null) return false;
+            string name = nameExpression["Definition"]?.ToString();
+            string index = (json["IExprExpression"] as JObject)?["Definition"]?.ToString();
+            string value = (json["VExprExpression"] as JObject)?["Definition"]?.ToString();
+            bool getArray = originalType == "NINA.Plugin.SequencerPlus.GetArray, NINA.Plugin.SequencerPlus";
+            bool putArray = originalType == "NINA.Plugin.SequencerPlus.PutArray, NINA.Plugin.SequencerPlus";
+
+            if (!string.IsNullOrEmpty(name)) SetBeforeParent(json, "Identifier", V3ArrayName(name));
+            if ((getArray || putArray) && !string.IsNullOrEmpty(index)) {
+                SetBeforeParent(json, "IndexExpression", new JObject { ["$type"] = "NINA.Sequencer.Logic.Expression, NINA.Sequencer", ["Definition"] = index });
+                SetBeforeParent(json, "IndexDefinition", index);
+            }
+            if (putArray && !string.IsNullOrEmpty(value)) {
+                SetBeforeParent(json, "ValueExpression", new JObject { ["$type"] = "NINA.Sequencer.Logic.Expression, NINA.Sequencer", ["Definition"] = value });
+                SetBeforeParent(json, "ValueDefinition", value);
+            }
+            if (getArray && !string.IsNullOrEmpty(value)) SetBeforeParent(json, "ResultVariable", value);
+            foreach (string key in new[] { "NameExpr", "IExpr", "VExpr", "NameExprExpression", "IExprExpression", "VExprExpression",
+                                           "NameExprDefinition", "IExprDefinition", "VExprDefinition" }) {
+                json.Remove(key);
+            }
+            return true;
+        }
+
+        // Sets a value where NINA writes it: an existing key keeps its place, a new one goes before Parent.
+        private static void SetBeforeParent(JObject json, string key, JToken value) {
+            if (json.Property(key) is JProperty existing) { existing.Value = value; return; }
+            if (json.Property("Parent") is JProperty parent) parent.AddBeforeSelf(new JProperty(key, value));
+            else json.Add(key, value);
+        }
+
+        // ──────────────────────────────────────────────────────────────────
         // v3 Switch Filter + serialized only FilterExpr: a filter name, an expression giving the filter
         // position, or "(Current)", which v3 also assumed for an empty value.  NINA's Switch Filter takes
         // the same text in ComboBoxText, but knows the current filter only by its localized name.
@@ -1027,6 +1066,7 @@ namespace NINA.Plugin.SequencerPlus {
             switch (originalType) {
                 case "NINA.Plugin.SequencerPlus.GetArray, NINA.Plugin.SequencerPlus":
                 case "NINA.Plugin.SequencerPlus.PutArray, NINA.Plugin.SequencerPlus":
+                    if (RewritePowerups4Array(originalType, jObject)) break;
                     if (jObject.ContainsKey("NameExpr") && !jObject.ContainsKey("NameExprExpression")) {
                         jObject.Add("iNameExpr", jObject["NameExpr"]); jObject.Remove("NameExpr");
                         jObject.Add("iIExpr",    jObject["IExpr"]);    jObject.Remove("IExpr");
@@ -1040,6 +1080,7 @@ namespace NINA.Plugin.SequencerPlus {
                     break;
                 case "NINA.Plugin.SequencerPlus.InitializeArray, NINA.Plugin.SequencerPlus":
                 case "NINA.Plugin.SequencerPlus.ForEachInArray, NINA.Plugin.SequencerPlus":
+                    if (RewritePowerups4Array(originalType, jObject)) break;
                     if (jObject.ContainsKey("NameExpr") && !jObject.ContainsKey("NameExprExpression")) {
                         jObject.Add("iNameExpr", jObject["NameExpr"]); jObject.Remove("NameExpr");
                     }

@@ -270,5 +270,57 @@ namespace NINA.Plugin.SequencerPlus.Tests {
                 loaded.Errors.Should().BeEmpty();
             }
         }
+
+        [Test]
+        public void GetArrayKeepsItsArrayIndexAndResultVariable() {
+            var saved = Entity(Load("PU4 GetArray").Saved, "PU4 GetArray");
+
+            using (new AssertionScope()) {
+                ((string?)saved["Identifier"]).Should().Be("pu4_NameExprDefinition");
+                Definition(saved["IndexExpression"]).Should().Be("pu4_IExprDefinition");
+                ((string?)saved["ResultVariable"]).Should().Be("pu4_VExprDefinition");
+            }
+        }
+
+        [Test]
+        public void PutArrayKeepsItsArrayIndexAndValue() {
+            var saved = Entity(Load("PU4 PutArray").Saved, "PU4 PutArray");
+
+            using (new AssertionScope()) {
+                ((string?)saved["Identifier"]).Should().Be("pu4_NameExprDefinition");
+                Definition(saved["IndexExpression"]).Should().Be("pu4_IExprDefinition");
+                Definition(saved["ValueExpression"]).Should().Be("pu4_VExprDefinition");
+            }
+        }
+
+        [TestCase("InitializeArray")]
+        [TestCase("ForEachInArray")]
+        public void ArrayInstructionKeepsItsArrayName(string type) {
+            ((string?)Entity(Load("PU4 " + type).Saved, "PU4 " + type)["Identifier"]).Should().Be("pu4_NameExprDefinition");
+        }
+
+        // Every holder: its entity loads as Sequencer+ 4's and keeps every marker, apart from Set Profile Variable, which
+        // Sequencer+ 4 does not have, and If Timed Out's time expression, which it takes as a number only.
+        [Test]
+        public void EveryPowerups4TypeLoadsAsSequencerPlus4sWithItsMarkers() {
+            var loaded = Load();
+            var holders = loaded.Converted.Descendants().OfType<JObject>()
+                .Select(o => o["Name"]?.Type == JTokenType.String ? (string)o["Name"]! : null)
+                .OfType<string>().Where(name => name.StartsWith("PU4 ", StringComparison.Ordinal)).ToList();
+
+            holders.Should().HaveCount(41, "the catalogue holds Powerups 4.0.0.128's 38 sequence entities and 3 variants");
+            using (new AssertionScope()) {
+                foreach (string holder in holders) {
+                    var saved = Entity(loaded.Saved, holder);
+                    if (holder == "PU4 SetProfileVariable") {
+                        ShortType(saved).Should().Be("UnknownSequenceItem", "Sequencer+ 4 has no Set Profile Variable");
+                        continue;
+                    }
+                    ShortType(saved).Should().NotStartWith("Unknown", holder);
+                    Markers(Entity(loaded.Converted, holder)).Except(new[] { "pu4_TimeDefinition" }).Should().BeSubsetOf(Markers(saved), holder);
+                }
+                loaded.Errors.Should().BeEmpty();
+            }
+        }
     }
 }
