@@ -240,6 +240,7 @@ namespace NINA.Plugin.SequencerPlus {
                     return json;
                 case "NINA.Plugin.SequencerPlus.WaitUntil, NINA.Plugin.SequencerPlus":
                     json["$type"] = "NINA.Sequencer.SequenceItem.Utility.WaitUntil, NINA.Sequencer";
+                    UseV3PredicateText(json, "PredicateExpr");
                     ReshapeV3Expr(json, "PredicateExpr", "PredicateExpression");
                     return json;
                 case "NINA.Plugin.SequencerPlus.Log, NINA.Plugin.SequencerPlus":
@@ -258,6 +259,7 @@ namespace NINA.Plugin.SequencerPlus {
                 // ─── Conditions ───────────────────────────────────────────
                 case "NINA.Plugin.SequencerPlus.LoopWhile, NINA.Plugin.SequencerPlus":
                     json["$type"] = "NINA.Sequencer.Conditions.LoopWhile, NINA.Sequencer";
+                    UseV3PredicateText(json, "PredicateExpr");
                     ReshapeV3Expr(json, "PredicateExpr", "PredicateExpression");
                     return json;
 
@@ -325,6 +327,7 @@ namespace NINA.Plugin.SequencerPlus {
                     // Plugin "If" (IfConstant : IfCommand : SequenceItem) →
                     // NINA ConditionalContainer (SequenceContainer).
                     json["$type"] = "NINA.Sequencer.Container.ConditionalContainer, NINA.Sequencer";
+                    UseV3PredicateText(json, "IfExpr");
                     // v3 format carries IfExpr; v4 already has PredicateExpression in NINA shape.
                     if (json["IfExpr"] is JObject ifExpr && json["PredicateExpression"] == null) {
                         string def = ifExpr["Expression"]?.ToString();
@@ -423,6 +426,7 @@ namespace NINA.Plugin.SequencerPlus {
         public static JObject RewriteIfThenElse(JObject json) {
             if (json["IfExpr"] == null && json["Instructions"] == null) return null;
 
+            UseV3PredicateText(json, "IfExpr");
             string def = (json["IfExpr"] as JObject)?["Expression"]?.ToString();
             if (!string.IsNullOrEmpty(def) && json["PredicateExpression"] == null) {
                 json["PredicateExpression"] = new JObject {
@@ -834,14 +838,32 @@ namespace NINA.Plugin.SequencerPlus {
             }
         }
 
-        // v3 wrote `Predicate` as null (WhenSwitch proxy) or as an expression string; the v4 generator
-        // writes the evaluated double, as a number or as "NaN" / "Infinity" / "-Infinity".
+        // v3 wrote `Predicate` as null (WhenSwitch proxy) or as an expression string (Powerups 3.5 to 3.11: any text,
+        // a bare number too); the v4 generator writes the evaluated double, as a number or as "NaN" / "Infinity" / "-Infinity".
         private static bool IsV3PredicateScalar(JToken token) {
             if (token == null) return false;
             if (token.Type == JTokenType.Null) return true;
             if (token.Type != JTokenType.String) return false;
-            return !double.TryParse(token.ToString(), System.Globalization.NumberStyles.Float,
-                System.Globalization.CultureInfo.InvariantCulture, out _);
+            string text = token.ToString();
+            return text != "NaN" && text != "Infinity" && text != "-Infinity";
+        }
+
+        // The expression in v3's or Powerups' Predicate text, or null.
+        private static string V3PredicateText(JToken token) =>
+            token != null && token.Type == JTokenType.String && IsV3PredicateScalar(token) && token.ToString().Length > 0
+                ? token.ToString() : null;
+
+        // Sequencer Powerups 3.5 to 3.11 saved the predicate of When, If, If/Then/Else and Loop While only as Predicate
+        // text. v3's write-only Predicate setter put it into the item's Expr before the Expr itself was read, so an Expr
+        // holding an Expression wins; a NINA PredicateExpression (Powerups 4) is kept.
+        private static void UseV3PredicateText(JObject json, string exprKey) {
+            string text = V3PredicateText(json["Predicate"]);
+            if (text == null || json["PredicateExpression"] != null) return;
+            if (json[exprKey] is JObject expr) {
+                if (expr["Expression"] == null) expr["Expression"] = text;
+            } else {
+                json[exprKey] = new JObject { ["Expression"] = text };
+            }
         }
 
         /// <summary>
@@ -1092,6 +1114,10 @@ namespace NINA.Plugin.SequencerPlus {
                         JToken src = json["iIfExpr"] ?? json["IfExpr"];
                         if (predExpr != null && src != null && src["Expression"] != null)
                             predExpr.Definition = UpdateSymbols(((object)src["Expression"]).ToString());
+                        // Powerups 3.5 to 3.11 saved only Predicate text, captured as iPredicate; v3's write-only Predicate
+                        // setter put it into IfExpr, so an IfExpr holding an Expression wins.
+                        else if (predExpr != null && V3PredicateText(json["iPredicate"]) is string predicateText)
+                            predExpr.Definition = UpdateSymbols(predicateText);
                         break;
                     }
                     case "GSSend":
