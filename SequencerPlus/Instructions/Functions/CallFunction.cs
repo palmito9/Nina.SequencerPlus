@@ -255,6 +255,16 @@ namespace NINA.Plugin.SequencerPlus {
 
         public override object Clone() => new CallFunction(this);
 
+        // NINA releases the expressions of a detached container's items; the arguments' expressions are this
+        // instruction's own.
+        public override void ReleaseExpressionConsumers() {
+            base.ReleaseExpressionConsumers();
+            if (Arguments == null) return;
+            foreach (var arg in Arguments) {
+                arg.Expression?.ReleaseConsumers();
+            }
+        }
+
         public override async Task Execute(IProgress<ApplicationStatus> progress, CancellationToken token) {
             var template = SelectedTemplate ?? FindTemplate(TemplateName)
                 ?? throw new SequenceEntityFailedException("Selected Function not found: " + TemplateName);
@@ -315,7 +325,7 @@ namespace NINA.Plugin.SequencerPlus {
                     boundReferences[arg.Label] = target;
                     continue;
                 }
-                var evalExpr = new NinaExpression(arg.Expression.Definition, (ISequenceEntity)(object)this);
+                using var evalExpr = new NinaExpression(arg.Expression.Definition, (ISequenceEntity)(object)this);
                 evalExpr.Type = arg.Expression.Type ?? "Double";
                 evalExpr.SymbolBroker = broker;
                 evalExpr.Evaluate();

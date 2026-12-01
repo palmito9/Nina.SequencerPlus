@@ -15,7 +15,11 @@ namespace NINA.Plugin.SequencerPlus {
         [JsonProperty]
         public Expression Expression {
             get => expression;
-            set { expression = value; RaisePropertyChanged(); }
+            set {
+                if (!ReferenceEquals(expression, value)) expression?.ReleaseConsumers();
+                expression = value;
+                RaisePropertyChanged();
+            }
         }
 
         [JsonProperty]

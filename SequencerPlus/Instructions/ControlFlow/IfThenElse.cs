@@ -95,6 +95,12 @@ namespace NINA.Plugin.SequencerPlus {
             ElseInstructions?.AfterParentChanged();
         }
 
+        // NINA releases the expressions of a detached container's own lists; the Else instructions are not among them.
+        public override void ReleaseExpressionConsumers() {
+            base.ReleaseExpressionConsumers();
+            ElseInstructions?.ReleaseExpressionConsumers();
+        }
+
         public override bool Validate() {
             var valid = base.Validate();
             var conflicts = new System.Collections.Generic.List<string>();

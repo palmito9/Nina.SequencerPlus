@@ -61,6 +61,7 @@ namespace NINA.Plugin.SequencerPlus {
                 return returnExpr;
             }
             set {
+                if (!ReferenceEquals(returnExpr, value)) returnExpr?.ReleaseConsumers();
                 returnExpr = value;
                 if (value != null) RaisePropertyChanged();
             }
@@ -94,6 +95,12 @@ namespace NINA.Plugin.SequencerPlus {
                 }
             }
             Validate();
+        }
+
+        // NINA releases the expressions it generates for an item; this one is written by hand.
+        public override void ReleaseExpressionConsumers() {
+            base.ReleaseExpressionConsumers();
+            returnExpr?.ReleaseConsumers();
         }
 
         public override Task Execute(IProgress<ApplicationStatus> progress, CancellationToken token) {

@@ -164,6 +164,14 @@ namespace NINA.Plugin.SequencerPlus {
             Instructions.Initialize();
         }
 
+        // NINA releases the expressions of a detached item; its instructions and the instruction it watches are kept
+        // outside the lists NINA walks.
+        public override void ReleaseExpressionConsumers() {
+            base.ReleaseExpressionConsumers();
+            Instructions?.ReleaseExpressionConsumers();
+            Condition?.ReleaseExpressionConsumers();
+        }
+
         public virtual bool Validate() {
             CommonValidate();
 

@@ -230,6 +230,12 @@ namespace NINA.Plugin.SequencerPlus {
             }
         }
 
+        // NINA releases the expressions of a detached trigger; its instructions are kept outside the lists NINA walks.
+        public override void ReleaseExpressionConsumers() {
+            base.ReleaseExpressionConsumers();
+            Instructions?.ReleaseExpressionConsumers();
+        }
+
         public override void SequenceBlockTeardown() {
             try { ConditionWatchdog?.Cancel(); } catch { }
         }
