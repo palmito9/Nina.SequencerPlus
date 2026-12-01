@@ -40,8 +40,6 @@ namespace SPTestHarness {
                     })
                 }),
                 knownLogErrors = new[] {
-                    new { regex = @"SequencerPlusUpgrader\.cs\|UpgradeInstruction\|.*NullReferenceException", note = "S+ upgrader Stage 8 NullReferenceException, one per Interrupt Trigger on every load (known defect, no data change)" },
-                    new { regex = @"SequencerPlusUpgrader\.cs\|UpgradeInstruction\|", note = "S+ upgrader Stage 8 error on load (known Interrupt Trigger defect)" },
                     new { regex = @"SequenceContainerCreationConverter\.cs\|Create\|Encountered unknown sequence container: NINA\.Sequencer\.Container\.UnknownSequenceContainer,", note = "a saved target or template that already contains an unknown container (not an SPT file: the SPT files were verified to contain none)" }
                 },
                 templates = G.Suites.Where(s => s.Template).Select(s => new { name = s.Id, file = s.File, group = s.TemplateGroup, description = s.Description })
