@@ -228,5 +228,47 @@ namespace NINA.Plugin.SequencerPlus.Tests {
                 loaded.Errors.Should().BeEmpty();
             }
         }
+
+        [Test]
+        public void DIYTriggerKeepsItsInstructionsAndTheTriggerItWraps() {
+            var loaded = Load("PU4 DIYTrigger", "PU4 DIYTrigger (wrapped trigger)");
+            var saved = Entity(loaded.Saved, "PU4 DIYTrigger (wrapped trigger)");
+
+            using (new AssertionScope()) {
+                ShortType(saved).Should().Be("DIYTrigger");
+                Texts(saved["TriggerRunner"], "Items").Should().Equal("pu4child DIYTrigger+.Instructions");
+                Definition(Values(saved["TriggerRunner"], "Triggers").Single()["AfterExposuresExpression"]).Should().Be("pu4trig_DIYTrigger_Wrapped");
+                Markers(Entity(loaded.Converted, "PU4 DIYTrigger")).Should().BeSubsetOf(Markers(Entity(loaded.Saved, "PU4 DIYTrigger")));
+                loaded.Errors.Should().BeEmpty();
+            }
+        }
+
+        [Test]
+        public void DIYMeridianFlipTriggerKeepsItsFlipSteps() {
+            var loaded = Load("PU4 DIYMeridianFlipTrigger");
+            var converted = Entity(loaded.Converted, "PU4 DIYMeridianFlipTrigger");
+            var saved = Entity(loaded.Saved, "PU4 DIYMeridianFlipTrigger");
+
+            using (new AssertionScope()) {
+                Values(converted["Instructions"], "Items").Should().HaveCount(9, "Powerups 4's eight flip steps and the marker");
+                Values(saved["TriggerRunner"], "Items").Select(ShortType).Should().StartWith(Values(converted["Instructions"], "Items").Select(ShortType));
+                Markers(converted).Should().BeSubsetOf(Markers(saved));
+                loaded.Errors.Should().BeEmpty();
+            }
+        }
+
+        [Test]
+        public void InterruptTriggerKeepsItsInstructions() {
+            var loaded = Load("PU4 InterruptTrigger");
+            var converted = Entity(loaded.Converted, "PU4 InterruptTrigger");
+            var saved = Entity(loaded.Saved, "PU4 InterruptTrigger");
+
+            using (new AssertionScope()) {
+                Values(saved["Runner"], "Items").Select(ShortType).Should().Equal(Values(converted["Instructions"], "Items").Select(ShortType));
+                Texts(saved["Runner"], "Items").Should().Equal("pu4child InterruptTrigger.Instructions");
+                Markers(converted).Should().BeSubsetOf(Markers(saved));
+                loaded.Errors.Should().BeEmpty();
+            }
+        }
     }
 }

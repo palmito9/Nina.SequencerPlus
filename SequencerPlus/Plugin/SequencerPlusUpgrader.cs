@@ -351,6 +351,10 @@ namespace NINA.Plugin.SequencerPlus {
                 case "NINA.Plugin.SequencerPlus.GNSSend, NINA.Plugin.SequencerPlus":
                 case "NINA.Plugin.SequencerPlus.GSSend, NINA.Plugin.SequencerPlus":
                     return RewritePowerups4Container(TypeName(originalType), json);
+                case "NINA.Plugin.SequencerPlus.DIYTrigger, NINA.Plugin.SequencerPlus":
+                case "NINA.Plugin.SequencerPlus.DIYMeridianFlipTrigger, NINA.Plugin.SequencerPlus":
+                case "NINA.Plugin.SequencerPlus.InterruptTrigger, NINA.Plugin.SequencerPlus":
+                    return RewritePowerups4TriggerInstructions(TypeName(originalType), json);
 
                 // ─── Functions ────────────────────────────────────────────
                 case "NINA.Plugin.SequencerPlus.Call, NINA.Plugin.SequencerPlus":
@@ -651,6 +655,50 @@ namespace NINA.Plugin.SequencerPlus {
             json.Add("Instructions", instructions);
             json.Add("Parent", parentRef);
             foreach (JProperty property in rest) json.Add(property);
+            return json;
+        }
+
+        // ──────────────────────────────────────────────────────────────────
+        // Powerups 4's DIY Trigger, DIY Meridian Flip Trigger and Interrupt Trigger keep their instructions in
+        // Instructions (an If container).  Sequencer+ 4's keep them in TriggerRunner (Interrupt Trigger: in Runner), and
+        // DIY Trigger keeps the trigger it wraps there too, which Powerups 4 keeps in Runner.  The Instructions container
+        // moves to that place; what the place held (NINA's TriggerRunner, empty in Powerups 4 files) follows its entries.
+        // ──────────────────────────────────────────────────────────────────
+        public static JObject RewritePowerups4TriggerInstructions(string typeName, JObject json) {
+            if (json["Instructions"] is not JObject instructions) return null;
+            var moved = (JObject)instructions.DeepClone();
+            string id = moved["$id"]?.ToString();
+            string place = typeName == "InterruptTrigger" ? "Runner" : "TriggerRunner";
+
+            var conditions = Entries(moved["Conditions"]);
+            var items = Entries(moved["Items"]);
+            var triggers = Entries(moved["Triggers"]);
+            if (typeName == "DIYTrigger" && json["Runner"] is JObject runner) {
+                triggers.InsertRange(0, Entries(runner["Triggers"]));
+                conditions.AddRange(Entries(runner["Conditions"]));
+                items.AddRange(Entries(runner["Items"]));
+            }
+            if (json[place] is JObject previous) {
+                conditions.AddRange(Entries(previous["Conditions"]));
+                items.AddRange(Entries(previous["Items"]));
+                triggers.AddRange(Entries(previous["Triggers"]));
+            }
+            moved["Conditions"] = Collection("NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer", conditions);
+            moved["Items"] = Collection("NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer", items);
+            moved["Triggers"] = Collection("NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer", triggers);
+            Reparent(moved["Conditions"], id);
+            Reparent(moved["Items"], id);
+            Reparent(moved["Triggers"], id);
+            // Sequencer+ 4's DIY Trigger runs a Sequential Instruction Set; the other two an If container, as Powerups 4's.
+            if (typeName == "DIYTrigger") moved["$type"] = SequentialContainerType;
+
+            if (typeName == "DIYTrigger") json.Remove("Runner");
+            if (json.Property(place) is JProperty existing) {
+                existing.Value = moved;
+                json.Remove("Instructions");
+            } else {
+                json.Property("Instructions").Replace(new JProperty(place, moved));
+            }
             return json;
         }
 
