@@ -478,7 +478,7 @@ namespace NINA.Plugin.SequencerPlus {
             object[] parameters = EvaluateParameters(args);
             if (parameters.Length < 2) throw new ArgumentException("Requires at least two arguments");
             var sb = new StringBuilder();
-            foreach (var p in parameters) { if (p != null) sb.Append(p.ToString()); }
+            foreach (var p in parameters) { if (p != null) sb.Append(Convert.ToString(p, CultureInfo.InvariantCulture)); }
             return sb.ToString();
         }
 
@@ -488,11 +488,12 @@ namespace NINA.Plugin.SequencerPlus {
             if (parameters[0] == null || parameters[1] == null) return "ERROR: null argument";
             try {
                 string fmt = parameters[1].ToString() ?? "G";
-                if (parameters[0] is double d) return d.ToString(fmt);
-                if (parameters[0] is int i) return i.ToString(fmt);
-                if (parameters[0] is long l) return l.ToString(fmt);
-                if (parameters[0] is decimal m) return m.ToString(fmt);
-                return Convert.ToDouble(parameters[0]).ToString(fmt);
+                // NINA reads text that looks like a number back with the invariant culture, so write it with that culture.
+                if (parameters[0] is double d) return d.ToString(fmt, CultureInfo.InvariantCulture);
+                if (parameters[0] is int i) return i.ToString(fmt, CultureInfo.InvariantCulture);
+                if (parameters[0] is long l) return l.ToString(fmt, CultureInfo.InvariantCulture);
+                if (parameters[0] is decimal m) return m.ToString(fmt, CultureInfo.InvariantCulture);
+                return Convert.ToDouble(parameters[0], CultureInfo.InvariantCulture).ToString(fmt, CultureInfo.InvariantCulture);
             } catch (FormatException) {
                 return $"ERROR: Invalid format string '{parameters[1]}'";
             } catch (Exception ex) {
