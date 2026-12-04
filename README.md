@@ -75,7 +75,7 @@ Sequencer+ also introduces **Functions**: templates that can be called with up t
 
 Sequencer+ adds four new **Triggers** to complement NINA's built-in ones:
 
-- **When / When Becomes Unsafe** — unlike standard NINA triggers which only fire between instructions, these react within seconds of a safety condition changing, enabling rapid response to weather or observatory safety events.
+- **When / When Becomes Unsafe** — unlike standard NINA triggers which only fire between instructions, these react within seconds of a condition changing, enabling rapid response to weather or observatory safety events. When Becomes Unsafe also follows the `SAFE` variable; in a sequence that does not use `SAFE`, Sequencer+ 4 turns it into NINA's own Trigger On Unsafe.
 - **DIY Trigger** — lets you separate the *condition* of an existing trigger from its *action*, so you can reuse a trigger's detection logic while substituting your own response instructions.
 - **Autofocus Trigger** — a one-time trigger you can drop into a running sequence to fire an autofocus as soon as the current instruction completes, useful when you spot a problem during an unattended session.
 - **Interrupt Trigger** — similar to Autofocus Trigger but lets you specify any instruction(s) to execute, rather than being limited to autofocus.
