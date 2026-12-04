@@ -39,6 +39,7 @@ using NINA.WPF.Base.Interfaces.Mediator;
 using NINA.Core.Model;
 using NINA.Astrometry;
 using NINA.Equipment.Equipment.MyTelescope;
+using System.Windows.Input;
 
 namespace NINA.Plugin.SequencerPlus {
 
@@ -141,6 +142,10 @@ namespace NINA.Plugin.SequencerPlus {
                 RaisePropertyChanged();
             }
         }
+
+        public ICommand ResetProgressCommand => null;
+
+        public ICommand AddCloneToParentCommand => null;
 
         // NINA's edit history (1058+): the instructions run when the trigger fires sit outside its
         // TriggerRunner, so they are declared here, as NINA's Programmable Meridian Flip does.

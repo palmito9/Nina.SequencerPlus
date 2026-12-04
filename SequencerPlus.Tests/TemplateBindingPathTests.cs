@@ -24,8 +24,8 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         private static readonly string PluginName =
             typeof(SequencerPlusPlugin).Assembly.GetCustomAttribute<AssemblyTitleAttribute>()!.Title;
 
-        private const string TriggerBarButtons = "the shared button bar's Reset and Clone on a trigger: NINA's triggers have "
-            + "no such commands, the same in v3; Carl, 30 Nov: a row of their own";
+        private const string TriggerBarButtons = "the shared button bar's Reset and Clone on DIY Meridian Flip Trigger: NINA's "
+            + "triggers have no such commands, the same in v3; Carl, 4 Dec: the trigger goes, for NINA's Programmable Meridian Flip";
 
         private static readonly string Instructions = Path.Combine("SequencerPlus", "Views", "WhenTemplates.xaml");
 
@@ -33,10 +33,6 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         // reason. A listed binding that is no longer dead fails the test, so the list follows.
         private static readonly IReadOnlyDictionary<(string File, string Context, string Path), string> KnownDead =
             new Dictionary<(string, string, string), string> {
-                [(Instructions, "WhenSwitch", "ResetProgressCommand")] = TriggerBarButtons,
-                [(Instructions, "WhenSwitch", "AddCloneToParentCommand")] = TriggerBarButtons,
-                [(Instructions, "WhenUnsafe", "ResetProgressCommand")] = TriggerBarButtons,
-                [(Instructions, "WhenUnsafe", "AddCloneToParentCommand")] = TriggerBarButtons,
                 [(Instructions, "DIYMeridianFlipTrigger", "ResetProgressCommand")] = TriggerBarButtons,
                 [(Instructions, "DIYMeridianFlipTrigger", "AddCloneToParentCommand")] = TriggerBarButtons,
             };

@@ -52,7 +52,7 @@
                    VerticalAlignment="Center"
                    Command="{Binding ResetProgressCommand}"
                    Style="{StaticResource SecondaryBackgroundButton}"
-                   Visibility="{Binding DetachCommand, Converter={StaticResource NullToVisibilityCollapsedConverter}}">
+                   Visibility="{Binding ResetProgressCommand, Converter={StaticResource NullToVisibilityCollapsedConverter}}">
                 <Grid>
                     <Path
                            Margin="5"
