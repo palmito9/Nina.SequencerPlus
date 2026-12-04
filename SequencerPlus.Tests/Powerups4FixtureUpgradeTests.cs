@@ -31,8 +31,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         private bool createdApplication;
         private IProfileService? savedProfileService;
 
-        // DIY Meridian Flip, Autofocus and Interrupt Trigger read icons from Application.Current when they are built, as in
-        // V3FixtureUpgradeTests.
+        // Autofocus and Interrupt Trigger read icons from Application.Current when they are built, as in V3FixtureUpgradeTests.
         [OneTimeSetUp]
         public void ProvideApplicationAndProfile() {
             var thread = new Thread(() => {
@@ -243,16 +242,25 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             }
         }
 
+        // Sequencer+ 4 has no DIY Meridian Flip: it becomes NINA's Programmable Meridian Flip. The steps before Wait to Pass
+        // Meridian run before the flip, the ones after Flip Scope after it; those two steps, the trigger's own timing and its
+        // status text are left out.
         [Test]
-        public void DIYMeridianFlipTriggerKeepsItsFlipSteps() {
+        public void DIYMeridianFlipTriggerBecomesNinasProgrammableMeridianFlip() {
             var loaded = Load("PU4 DIYMeridianFlipTrigger");
             var converted = Entity(loaded.Converted, "PU4 DIYMeridianFlipTrigger");
             var saved = Entity(loaded.Saved, "PU4 DIYMeridianFlipTrigger");
 
             using (new AssertionScope()) {
-                Values(converted["Instructions"], "Items").Should().HaveCount(9, "Powerups 4's eight flip steps and the marker");
-                Values(saved["TriggerRunner"], "Items").Select(ShortType).Should().StartWith(Values(converted["Instructions"], "Items").Select(ShortType));
-                Markers(converted).Should().BeSubsetOf(Markers(saved));
+                Values(converted["Instructions"], "Items").Select(ShortType).Should().Equal(
+                    new[] { "StopGuiding", "PassMeridian", "DoFlip", "WaitForTimeSpan", "RunAutofocus", "Center", "StartGuiding", "WaitForTimeSpan", "Annotation" },
+                    "Powerups 4's eight flip steps and the marker");
+                ShortType(saved).Should().Be("ProgrammableMeridianFlipTrigger");
+                Values(saved["BeforeFlipActions"], "Items").Select(ShortType).Should().Equal("StopGuiding");
+                Values(saved["AfterFlipActions"], "Items").Select(ShortType).Should().Equal(
+                    "WaitForTimeSpan", "RunAutofocus", "Center", "StartGuiding", "WaitForTimeSpan", "Annotation", "Annotation");
+                Texts(saved["AfterFlipActions"], "Items").Should().Equal("pu4child DIYMeridianFlipTrigger.Instructions", "pu4child DIYMeridianFlipTrigger.TriggerRunner");
+                Markers(converted).Except(new[] { "pu4_FlipStatus" }).Should().BeSubsetOf(Markers(saved));
                 loaded.Errors.Should().BeEmpty();
             }
         }
@@ -323,7 +331,8 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         }
 
         // Every holder: its entity loads as Sequencer+ 4's and keeps every marker, apart from Set Profile Variable, which
-        // Sequencer+ 4 does not have, and If Timed Out's time expression, which it takes as a number only.
+        // Sequencer+ 4 does not have, If Timed Out's time expression, which it takes as a number only, and the status text of
+        // DIY Meridian Flip, which becomes NINA's Programmable Meridian Flip.
         [Test]
         public void EveryPowerups4TypeLoadsAsSequencerPlus4sWithItsMarkers() {
             var loaded = Load();
@@ -340,7 +349,8 @@ namespace NINA.Plugin.SequencerPlus.Tests {
                         continue;
                     }
                     ShortType(saved).Should().NotStartWith("Unknown", holder);
-                    Markers(Entity(loaded.Converted, holder)).Except(new[] { "pu4_TimeDefinition" }).Should().BeSubsetOf(Markers(saved), holder);
+                    var dropped = holder == "PU4 DIYMeridianFlipTrigger" ? new[] { "pu4_TimeDefinition", "pu4_FlipStatus" } : new[] { "pu4_TimeDefinition" };
+                    Markers(Entity(loaded.Converted, holder)).Except(dropped).Should().BeSubsetOf(Markers(saved), holder);
                 }
                 loaded.Errors.Should().BeEmpty();
             }

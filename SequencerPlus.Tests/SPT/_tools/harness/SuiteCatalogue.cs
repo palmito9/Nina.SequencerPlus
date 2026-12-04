@@ -75,6 +75,8 @@ namespace SPTestHarness {
                 GsSend(Ann("CAT GS text")),
                 Make(SP + "FlipRotator"),
                 Make(SP + "RotateImage"),
+                Make(SP + "PassMeridian"),
+                Make(SP + "DoFlip"),
                 EndSeq());
 
             // When Becomes Unsafe stays one only in a sequence that uses SAFE; without it, opening the file converts it.
@@ -86,7 +88,6 @@ namespace SPTestHarness {
                       Diy(Interrupt(), Ann("CAT DIY body")),
                       CondTrigger("catV1 == 1", Interrupt(Ann("CAT conditional inner"))),
                       SafeTrigger(Interrupt(Ann("CAT safe inner"))),
-                      (ISequenceTrigger)Build.Create(SP + "DIYMeridianFlipTrigger"),
                       RelaxedLoop(LoopWhile("catV1 < 0")));
 
             var nina = Seq("NINA 3.3 targets of the S+ v3-to-v4 mapping",
@@ -114,6 +115,7 @@ namespace SPTestHarness {
                 Build.Create(NS + "FlatDevice.TrainedDarkFlatExposure"),
                 Seq("NINA dither scope", Ann("dither scope")).With(Build.Create("NINA.Sequencer.Trigger.Guider.DitherAfterExposures")),
                 Seq("NINA trigger on unsafe scope", Ann("trigger on unsafe scope")).With(TriggerOnUnsafe(new object[] { Ann("NINA before waiting until safe") }, Ann("NINA after waiting until safe"))),
+                Seq("NINA programmable meridian flip scope", Ann("programmable meridian flip scope")).With(ProgrammableMeridianFlip(new object[] { Ann("NINA before the flip") }, Ann("NINA after the flip"))),
                 Core(NS + "Telescope.SetTracking", ("TrackingMode", 0)),
                 Core(NS + "Camera.WarmCamera"),
                 GuardMessageBox("NINA Message Box (catalogue entry)"),

@@ -3628,7 +3628,7 @@
       "equipment": "telescope, rotator, dome",
       "runnable": true,
       "expectDone": true,
-      "description": "Slew to Alt/Az, Slew to Ra/Dec, the S+ DIY Meridian Flip Trigger (custom body, no flip), Flip Rotator, Rotate Image, Move Rotator, Slew Dome.",
+      "description": "Slew to Alt/Az, Slew to Ra/Dec, the S+ Wait to Pass Meridian and Flip Scope on their own, Flip Rotator, Rotate Image, Move Rotator, Slew Dome.",
       "runNotes": "PREREQUISITE: connect ONLY the DEMO simulators (ScopeSim.Telescope, ASCOM.Simulator.Rotator, DomeSim.Dome), mount unparked. Profile settings as in DEMO: rotator range type FULL (with HALF, Flip Rotator's 190 deg target is mapped to 10 deg), dome 'follow telescope' and 'sync dome when mount slews' OFF (otherwise the dome follower moves the dome during DM-06). Never run this with real equipment: it slews the mount, rotates the rotator and the dome. The End area stops tracking. Takes about 2-3 minutes.",
       "cases": [
         {
@@ -3718,7 +3718,7 @@
         },
         {
           "id": "DM-03A",
-          "title": "F2: DIY Meridian Flip Trigger does not fire far from the meridian (HA -3 h)",
+          "title": "Wait to Pass Meridian (S+) returns at once when the scope is already past the meridian (HA +0.5 h, 10 min after)",
           "area": "meridian",
           "kind": "auto",
           "passes": 1,
@@ -3730,13 +3730,14 @@
           "invalidatedBy": [],
           "knownIssue": null,
           "focus": [
-            "NINA.Plugin.SequencerPlus.DIYMeridianFlipTrigger"
+            "NINA.Plugin.SequencerPlus.PassMeridian"
           ],
           "uses": [
-            "NINA.Plugin.SequencerPlus.DIYMeridianFlipTrigger",
             "NINA.Plugin.SequencerPlus.ElseContainer",
-            "NINA.Plugin.SequencerPlus.IfContainer",
             "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.PassMeridian",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Conditions.TimeSpanCondition",
             "NINA.Sequencer.Container.SequentialContainer",
             "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
             "NINA.Sequencer.SequenceItem.Expressions.Variable",
@@ -3750,7 +3751,7 @@
         },
         {
           "id": "DM-03B",
-          "title": "F2: DIY Meridian Flip Trigger fires past the meridian (HA +0.5 h, Pause 0)",
+          "title": "Wait to Pass Meridian (S+) waits, tracking off, until the scope is past the meridian (HA about -40 s, 0 min after)",
           "area": "meridian",
           "kind": "auto",
           "passes": 1,
@@ -3762,13 +3763,14 @@
           "invalidatedBy": [],
           "knownIssue": null,
           "focus": [
-            "NINA.Plugin.SequencerPlus.DIYMeridianFlipTrigger"
+            "NINA.Plugin.SequencerPlus.PassMeridian"
           ],
           "uses": [
-            "NINA.Plugin.SequencerPlus.DIYMeridianFlipTrigger",
             "NINA.Plugin.SequencerPlus.ElseContainer",
-            "NINA.Plugin.SequencerPlus.IfContainer",
             "NINA.Plugin.SequencerPlus.IfThenElse",
+            "NINA.Plugin.SequencerPlus.PassMeridian",
+            "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Conditions.TimeSpanCondition",
             "NINA.Sequencer.Container.SequentialContainer",
             "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
             "NINA.Sequencer.SequenceItem.Expressions.Variable",
@@ -3777,12 +3779,12 @@
             "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
           ],
           "expect": null,
-          "notes": "Window Min 0 / Max 120 min / Pause 0. With NINA's default 'Use side of pier' ON a body that does not flip may legitimately fire before every instruction (up to 3 here); the 'already flipped' guard that F2 is about is only consulted with that option OFF (manual check DM-03E in README).",
+          "notes": "Added on 2026-12-04, when DIY Meridian Flip became NINA's Programmable Meridian Flip and its two steps began to work on their own. Not yet run.",
           "minBuild": null
         },
         {
           "id": "DM-03C",
-          "title": "F2: DIY Meridian Flip Trigger with Pause 5 min (observation)",
+          "title": "Flip Scope (S+) flips to where the scope pointed before Wait to Pass Meridian stopped tracking (observation)",
           "area": "meridian",
           "kind": "obs",
           "passes": 1,
@@ -3794,19 +3796,16 @@
           "invalidatedBy": [],
           "knownIssue": null,
           "focus": [
-            "NINA.Plugin.SequencerPlus.DIYMeridianFlipTrigger"
+            "NINA.Plugin.SequencerPlus.DoFlip"
           ],
           "uses": [
-            "NINA.Plugin.SequencerPlus.DIYMeridianFlipTrigger",
-            "NINA.Plugin.SequencerPlus.IfContainer",
+            "NINA.Plugin.SequencerPlus.DoFlip",
             "NINA.Sequencer.Container.SequentialContainer",
-            "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
-            "NINA.Sequencer.SequenceItem.Expressions.Variable",
             "NINA.Sequencer.SequenceItem.Utility.Annotation",
             "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
           ],
           "expect": null,
-          "notes": null,
+          "notes": "Runs right after DM-03B, outside any target container: it flips to DM-03B's position. Added on 2026-12-04. Not yet run.",
           "minBuild": null
         },
         {

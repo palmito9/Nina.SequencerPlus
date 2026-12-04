@@ -24,17 +24,10 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         private static readonly string PluginName =
             typeof(SequencerPlusPlugin).Assembly.GetCustomAttribute<AssemblyTitleAttribute>()!.Title;
 
-        private const string TriggerBarButtons = "the shared button bar's Reset and Clone on DIY Meridian Flip Trigger: NINA's "
-            + "triggers have no such commands, the same in v3; Carl, 4 Dec: the trigger goes, for NINA's Programmable Meridian Flip";
-
-        private static readonly string Instructions = Path.Combine("SequencerPlus", "Views", "WhenTemplates.xaml");
-
         // Dead bindings that stay until a row of their own fixes them, by file, data-context type and path, each with its
         // reason. A listed binding that is no longer dead fails the test, so the list follows.
         private static readonly IReadOnlyDictionary<(string File, string Context, string Path), string> KnownDead =
             new Dictionary<(string, string, string), string> {
-                [(Instructions, "DIYMeridianFlipTrigger", "ResetProgressCommand")] = TriggerBarButtons,
-                [(Instructions, "DIYMeridianFlipTrigger", "AddCloneToParentCommand")] = TriggerBarButtons,
             };
 
         public static IEnumerable<string> XamlFiles() =>

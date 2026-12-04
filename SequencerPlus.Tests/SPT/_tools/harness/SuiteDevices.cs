@@ -25,18 +25,9 @@ namespace SPTestHarness {
             return c;
         }
 
-        public static ISequenceTrigger DiyMeridianFlip(double minAfter, double maxAfter, double pause, params object[] runner) {
-            var t = (ISequenceTrigger)Build.Create(SP + "DIYMeridianFlipTrigger");
-            Build.Set(t, "MinutesAfterMeridian", minAfter);
-            Build.Set(t, "MaxMinutesAfterMeridian", maxAfter);
-            Build.Set(t, "PauseTimeBeforeMeridian", pause);
-            if (runner != null && runner.Length > 0) {
-                var r = Slot(t, "TriggerRunner");
-                ClearItems(r);
-                Fill(r, runner);
-            }
-            return t;
-        }
+        // Sequencer+'s Wait to Pass Meridian with its own 'Minutes after meridian'.
+        public static object PassMeridianWith(double minutesAfterMeridian) =>
+            Make(SP + "PassMeridian", p => Build.Set(p, "MinutesAfterMeridian", minutesAfterMeridian));
 
         public static ISequenceTrigger Cad() {
             var t = (ISequenceTrigger)Build.Create("NINA.Sequencer.Trigger.Platesolving.CenterAfterDriftTrigger");
@@ -132,7 +123,7 @@ namespace SPTestHarness {
 
         static void Mount() {
             var s = NewSuite("DM", "SPT-11 Mount, rotator, dome (simulators).json", "Mount, rotator and dome (ASCOM simulators)", "telescope, rotator, dome",
-                "Slew to Alt/Az, Slew to Ra/Dec, the S+ DIY Meridian Flip Trigger (custom body, no flip), Flip Rotator, Rotate Image, Move Rotator, Slew Dome.");
+                "Slew to Alt/Az, Slew to Ra/Dec, the S+ Wait to Pass Meridian and Flip Scope on their own, Flip Rotator, Rotate Image, Move Rotator, Slew Dome.");
             s.RunNotes = "PREREQUISITE: connect ONLY the DEMO simulators (ScopeSim.Telescope, ASCOM.Simulator.Rotator, DomeSim.Dome), mount unparked. Profile settings as " +
                          "in DEMO: rotator range type FULL (with HALF, Flip Rotator's 190 deg target is mapped to 10 deg), dome 'follow telescope' and 'sync dome when " +
                          "mount slews' OFF (otherwise the dome follower moves the dome during DM-06). Never run this with real equipment: it slews the mount, " +
@@ -149,25 +140,25 @@ namespace SPTestHarness {
                       Obs("DM-02", "LST={LocalSiderealTime} RA(J2000)={Mount_RightAscensionJ2000} Dec={Mount_DeclinationJ2000} pier={Mount_SideOfPier}"),
                       Assert("DM-02", HourAngleNear(0.5) + " && Abs(Mount_DeclinationJ2000) < 1",
                           "HA={(LocalSiderealTime - Mount_RightAscensionJ2000 + 48) % 24} h Dec={Mount_DeclinationJ2000} (expected HA about 0.5 h and Dec about 0)"));
-            Case("DM-03A", "F2: DIY Meridian Flip Trigger does not fire far from the meridian (HA -3 h)", "meridian", SP + "DIYMeridianFlipTrigger")
-                .With(DefVar("dmA", "0"),
-                      Core(NS + "Telescope.SlewScopeToRaDec", ("RaExpression", "(LocalSiderealTime + 3) % 24"), ("DecExpression", "0")),
-                      WaitS(3),
-                      Seq("DM-03A C", WaitS(1), WaitS(1)).With(DiyMeridianFlip(0, 120, 0, Inc("dmA"))),
-                      Assert("DM-03A", HourAngleNear(21) + " && dmA == 0", "HA={(LocalSiderealTime - Mount_RightAscensionJ2000 + 48) % 24} h, body ran {dmA} times (expected HA about 21 h = -3 h and 0)"));
-            Case("DM-03B", "F2: DIY Meridian Flip Trigger fires past the meridian (HA +0.5 h, Pause 0)", "meridian", SP + "DIYMeridianFlipTrigger")
-                .With(DefVar("dmB", "0"),
+            Case("DM-03A", "Wait to Pass Meridian (S+) returns at once when the scope is already past the meridian (HA +0.5 h, 10 min after)", "meridian", SP + "PassMeridian")
+                .With(DefVar("dmA0", "0"), DefVar("dmA1", "0"),
                       Core(NS + "Telescope.SlewScopeToRaDec", ("RaExpression", "(LocalSiderealTime + 23.5) % 24"), ("DecExpression", "0")),
                       WaitS(3),
-                      Seq("DM-03B C", WaitS(1), WaitS(1), WaitS(1)).With(DiyMeridianFlip(0, 120, 0, Inc("dmB"), Ann("SPTEST INFO DM-03B DIY flip body"))),
-                      Obs("DM-03B", "DIY Meridian Flip body ran {dmB} times, pier={Mount_SideOfPier}"),
-                      Assert("DM-03B", HourAngleNear(0.5) + " && dmB >= 1", "HA={(LocalSiderealTime - Mount_RightAscensionJ2000 + 48) % 24} h, body ran {dmB} times (expected HA about 0.5 h and at least 1)"))
-                .Note("Window Min 0 / Max 120 min / Pause 0. With NINA's default 'Use side of pier' ON a body that does not flip may legitimately fire before every instruction " +
-                      "(up to 3 here); the 'already flipped' guard that F2 is about is only consulted with that option OFF (manual check DM-03E in README).");
-            Case("DM-03C", "F2: DIY Meridian Flip Trigger with Pause 5 min (observation)", "meridian", SP + "DIYMeridianFlipTrigger").AsObs()
-                .With(DefVar("dmC", "0"),
-                      Seq("DM-03C C", WaitS(1), WaitS(1), WaitS(1)).With(DiyMeridianFlip(0, 120, 5, Inc("dmC"))),
-                      Obs("DM-03C", "fired={dmC} pier={Mount_SideOfPier} HA={(LocalSiderealTime - Mount_RightAscensionJ2000 + 48) % 24}"));
+                      SnapNow("dmA0"), Bound("DM-03A bound 60 s", 60, PassMeridianWith(10)), SnapNow("dmA1"),
+                      Assert("DM-03A", "dmA0 > 0 && dmA1 - dmA0 < 5", "Wait to Pass Meridian took {dmA1 - dmA0} s (expected < 5 s: the scope was already 30 min past)"));
+            Case("DM-03B", "Wait to Pass Meridian (S+) waits, tracking off, until the scope is past the meridian (HA about -40 s, 0 min after)", "meridian", SP + "PassMeridian")
+                .With(DefVar("dmB0", "0"), DefVar("dmB1", "0"),
+                      Core(NS + "Telescope.SlewScopeToRaDec", ("RaExpression", "(LocalSiderealTime + 40.0 / 3600.0) % 24"), ("DecExpression", "0")),
+                      WaitS(3),
+                      SnapNow("dmB0"), Bound("DM-03B bound 120 s", 120, PassMeridianWith(0)), SnapNow("dmB1"),
+                      Obs("DM-03B", "waited {dmB1 - dmB0} s, pier={Mount_SideOfPier} HA={(LocalSiderealTime - Mount_RightAscensionJ2000 + 48) % 24}"),
+                      Assert("DM-03B", "dmB0 > 0 && dmB1 - dmB0 > 10 && dmB1 - dmB0 < 60", "waited {dmB1 - dmB0} s (expected about 30 s: 40 s less the slew and the 3 s settle)"))
+                .Note("Added on 2026-12-04, when DIY Meridian Flip became NINA's Programmable Meridian Flip and its two steps began to work on their own. Not yet run.");
+            Case("DM-03C", "Flip Scope (S+) flips to where the scope pointed before Wait to Pass Meridian stopped tracking (observation)", "meridian", SP + "DoFlip").AsObs()
+                .With(Make(SP + "DoFlip"),
+                      WaitS(3),
+                      Obs("DM-03C", "pier={Mount_SideOfPier} RA(J2000)={Mount_RightAscensionJ2000} HA={(LocalSiderealTime - Mount_RightAscensionJ2000 + 48) % 24}"))
+                .Note("Runs right after DM-03B, outside any target container: it flips to DM-03B's position. Added on 2026-12-04. Not yet run.");
             Case("DM-04", "Move Rotator (NINA) then Flip Rotator (S+) turns the rotator by 180 degrees", "rotator", NS + "Rotator.MoveRotatorMechanical", SP + "FlipRotator")
                 .With(Core(NS + "Rotator.MoveRotatorMechanical", ("MechanicalPositionExpression", "10")),
                       Make(SP + "FlipRotator"),

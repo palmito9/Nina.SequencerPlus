@@ -1,37 +1,38 @@
 ﻿using Newtonsoft.Json;
 using NINA.Astrometry;
+using NINA.Core.Enum;
 using NINA.Core.Locale;
 using NINA.Core.Model;
 using NINA.Core.Utility;
+using NINA.Equipment.Equipment.MyTelescope;
 using NINA.Equipment.Interfaces.Mediator;
 using NINA.Profile.Interfaces;
-using NINA.Sequencer.Container;
 using NINA.Sequencer.SequenceItem;
-using NINA.Sequencer.Trigger;
 using NINA.Sequencer.Utility;
 using NINA.Sequencer.Validations;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.Composition;
 using System.Globalization;
-using System.Text.RegularExpressions;
+using System.Runtime.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Media;
 
 namespace NINA.Plugin.SequencerPlus {
     [ExportMetadata("Name", "Wait to Pass Meridian")]
-    [ExportMetadata("Description", "Waits until the scope has passed the meridian by the amount specified as 'Minutes after Meridian' in the Meridian Flip Settings (in Options -> Imaging).")]
+    [ExportMetadata("Description", "Stops tracking and waits until the scope is 'Minutes after meridian' past the meridian, then resumes tracking. It does not wait when the scope is already that far past.")]
     [ExportMetadata("Icon", "MeridianFlipSVG")]
     [ExportMetadata("Category", "Sequencer+ (Meridian Flip)")]
     [Export(typeof(ISequenceItem))]
 
     [JsonObject(MemberSerialization.OptIn)]
 
-    public class PassMeridian : DIYMFOnly, IValidatable {
+    public class PassMeridian : SequenceItem, IValidatable {
 
         private ITelescopeMediator telescopeMediator;
         private IProfileService profileService;
+        // A new instruction takes the profile's 'Minutes after meridian' when it is added; a loaded or copied one keeps its own.
+        private bool takeProfileSetting = true;
 
         [ImportingConstructor]
         public PassMeridian(ITelescopeMediator telescopeMediator, IProfileService profileService) {
@@ -41,6 +42,7 @@ namespace NINA.Plugin.SequencerPlus {
             Icon = Icon;
             Waiting = false;
             FlipStatus = "Waiting...";
+            minutesAfterMeridian = ProfileMinutesAfterMeridian();
         }
 
         public PassMeridian(PassMeridian copyMe) : this(copyMe.telescopeMediator, copyMe.profileService) {
@@ -50,15 +52,35 @@ namespace NINA.Plugin.SequencerPlus {
                 Icon = copyMe.Icon;
                 Waiting = false;
                 FlipStatus = copyMe.FlipStatus;
+                MinutesAfterMeridian = copyMe.MinutesAfterMeridian;
+                takeProfileSetting = copyMe.takeProfileSetting;
             }
-        } 
-        
+        }
+
         [JsonProperty]
-        public override String FlipStatus { get; set; }
+        public String FlipStatus { get; set; }
+
+        private double minutesAfterMeridian;
+
+        // How far past the meridian the scope has to be before the instruction ends. Once set, it is no longer taken from
+        // the profile.
+        [JsonProperty]
+        public virtual double MinutesAfterMeridian {
+            get => minutesAfterMeridian;
+            set {
+                minutesAfterMeridian = value;
+                takeProfileSetting = false;
+                RaisePropertyChanged();
+            }
+        }
+
+        // Where the scope pointed before this instruction stopped tracking, during the run. Flip Scope flips there when it
+        // has no target.
+        public Coordinates PositionBeforeWaiting { get; private set; }
 
         private IList<string> issues = new List<string>();
 
-        public override IList<string> Issues {
+        public IList<string> Issues {
             get => issues;
             set {
                 issues = value;
@@ -68,73 +90,55 @@ namespace NINA.Plugin.SequencerPlus {
 
         private bool Waiting { get; set; }
 
-        private DIYMeridianFlipTrigger FindTrigger() {
-            ISequenceContainer p = Parent;
-            while (p != null) {
-                if (p is SequenceContainer c) {
-                    // Found the DSO container; look at triggers
-                    foreach (SequenceTrigger t in c.Triggers) {
-                        if (t is DIYMeridianFlipTrigger diyTrigger) {
-                            return diyTrigger;
-                        }
-                    }
-                }
-                p = p.Parent;
-            }
-            return null;
-        }
-    
+        private double ProfileMinutesAfterMeridian() => profileService?.ActiveProfile?.MeridianFlipSettings?.MinutesAfterMeridian ?? 0;
 
-        public virtual double PauseTimeBeforeMeridian {
-            get {
-                return FindTrigger()?.PauseTimeBeforeMeridian ?? 0;
-            }
-            set { }
+        [OnDeserialized]
+        public void OnDeserialized(StreamingContext context) {
+            takeProfileSetting = false;
         }
 
-        public virtual double MinutesAfterMeridian {
-            get {
-                return FindTrigger()?.MinutesAfterMeridian ?? 0;
+        public override void AfterParentChanged() {
+            if (takeProfileSetting && Parent != null) {
+                MinutesAfterMeridian = ProfileMinutesAfterMeridian();
             }
-            set { }
+            Validate();
         }
 
-        public virtual double MaxMinutesAfterMeridian {
-            get {
-                return FindTrigger()?.MaxMinutesAfterMeridian ?? 0;
-            }
-            set { }
+        public override void ResetProgress() {
+            base.ResetProgress();
+            PositionBeforeWaiting = null;
         }
 
-        public virtual double TimeToMeridianFlip {
-            get {
-                DIYMeridianFlipTrigger diymf = FindTrigger();
-                if (diymf != null) {
-                    return diymf.TimeToMeridianFlip;
-                }
-                Logger.Error("Can't find DIYMF");
-                return 0;
-            }
-            set { }
-        
-        }
-        protected virtual TimeSpan CalculateMaximumTimeRemainaing() {
-            return TimeSpan.FromHours(TimeToMeridianFlip);
+        // The time until a scope pointing at the position is MinutesAfterMeridian past the meridian, zero when it already
+        // is. Its hour angle grows by one sidereal hour every 0.99727 hours.
+        private TimeSpan TimeToPass(Coordinates position, double siderealTime) {
+            if (position == null || double.IsNaN(siderealTime)) return TimeSpan.Zero;
+            double hourAngle = AstroUtil.EuclidianModulus(siderealTime - position.Transform(Epoch.JNOW).RA + 12, 24) - 12;
+            double siderealHours = MinutesAfterMeridian / 60 - hourAngle;
+            return siderealHours <= 0 ? TimeSpan.Zero : TimeSpan.FromHours(siderealHours / SiderealShiftTrackingRate.SIDEREAL_SEC_PER_SI_SEC);
         }
 
+        // The wait, from where the scope pointed before tracking stopped.
         protected virtual TimeSpan CalculateMinimumTimeRemaining() {
-            //Substract delta from maximum to get minimum time
-            var delta = MaxMinutesAfterMeridian - MinutesAfterMeridian;
-            var time = CalculateMaximumTimeRemainaing() - TimeSpan.FromMinutes(delta);
-            if (time < TimeSpan.Zero) {
-                time = TimeSpan.Zero;
-            }
-            return time;
+            TelescopeInfo info = telescopeMediator.GetInfo();
+            return TimeToPass(PositionBeforeWaiting ?? info?.Coordinates, info?.SiderealTime ?? double.NaN);
         }
+
         public async override Task Execute(IProgress<ApplicationStatus> progress, CancellationToken token) {
             Logger.Trace("Meridian Flip - Passing meridian");
 
+            TelescopeInfo info = telescopeMediator.GetInfo();
+            if (info == null || !info.Connected) {
+                throw new SequenceEntityFailedException(Loc.Instance["LblTelescopeNotConnected"]);
+            }
+            PositionBeforeWaiting = info.Coordinates;
             TimeSpan remainingTime = CalculateMinimumTimeRemaining();
+            if (remainingTime <= TimeSpan.Zero) {
+                Logger.Info($"Meridian Flip - The scope is already {MinutesAfterMeridian} minutes or more past the meridian; not waiting");
+                FlipStatus = $"Already {MinutesAfterMeridian} minutes or more past the meridian";
+                RaisePropertyChanged(nameof(FlipStatus));
+                return;
+            }
 
             progress.Report(new ApplicationStatus() { Status = Loc.Instance["LblStopTracking"] });
 
@@ -193,44 +197,32 @@ namespace NINA.Plugin.SequencerPlus {
         }
         private string TimeString(TimeSpan min) {
             return (DateTime.Now + min).ToString("T", CultureInfo.CurrentCulture);
-            
+
         }
 
-        public override bool Validate() {
+        public bool Validate() {
             var i = new List<string>();
 
-            if (!(IsInsideMeridianFlipEvent())) {
-                return false;
-            }
-
             var telescopeInfo = telescopeMediator.GetInfo();
-            if (Status == NINA.Core.Enum.SequenceEntityStatus.FINISHED) {
+            if (Status == SequenceEntityStatus.FINISHED) {
                 FlipStatus = "Completed";
-            } else if (!telescopeInfo.Connected) {
+            } else if (telescopeInfo == null || !telescopeInfo.Connected) {
                 i.Add(Loc.Instance["LblTelescopeNotConnected"]);
                 FlipStatus = "";
-            } else {
-                Coordinates target;
-                var t = ItemUtility.RetrieveContextCoordinates(Parent);
-                if (t != null) {
-                    target = t.Coordinates;
-                    if (target.RADegrees == 0 && target.Dec == 0) {
-                        target = telescopeInfo.Coordinates;
-                    }
-                } else {
+            } else if (!Waiting) {
+                Coordinates target = ItemUtility.RetrieveContextCoordinates(Parent)?.Coordinates;
+                if (target == null || (target.RADegrees == 0 && target.Dec == 0)) {
                     target = telescopeInfo.Coordinates;
                 }
-
-                if (!Waiting && target != null) {
-                    TimeSpan ttm = NINA.Astrometry.MeridianFlip.TimeToMeridian(target, Angle.ByHours(AstroUtil.GetLocalSiderealTimeNow(profileService.ActiveProfile.AstrometrySettings.Longitude)));
-                    TimeSpan plusMinutes = TimeSpan.FromMinutes(Math.Max(MinutesAfterMeridian, MaxMinutesAfterMeridian));
-                    if (plusMinutes == TimeSpan.Zero) {
-                        FlipStatus = $"Expected at {TimeString(ttm)}.";
-                    } else if (MinutesAfterMeridian == MaxMinutesAfterMeridian) {
-                        FlipStatus = $"Expected at {TimeString(ttm + TimeSpan.FromMinutes(MinutesAfterMeridian))}, {plusMinutes.Minutes} minutes after transit.";
-                    } else {
-                        FlipStatus = $"Expected {TimeString(ttm + TimeSpan.FromMinutes(MinutesAfterMeridian))} - {TimeString(ttm + plusMinutes)}, up to {plusMinutes.Minutes} minutes after transit.";
-                    }
+                TimeSpan wait = TimeToPass(target, telescopeInfo.SiderealTime);
+                if (target == null) {
+                    FlipStatus = "";
+                } else if (wait == TimeSpan.Zero) {
+                    FlipStatus = $"Already {MinutesAfterMeridian} minutes or more past the meridian; will not wait.";
+                } else if (MinutesAfterMeridian == 0) {
+                    FlipStatus = $"Expected at {TimeString(wait)}.";
+                } else {
+                    FlipStatus = $"Expected at {TimeString(wait)}, {MinutesAfterMeridian} minutes after transit.";
                 }
             }
             RaisePropertyChanged("FlipStatus");

@@ -352,9 +352,10 @@ namespace NINA.Plugin.SequencerPlus {
                 case "NINA.Plugin.SequencerPlus.GSSend, NINA.Plugin.SequencerPlus":
                     return RewritePowerups4Container(TypeName(originalType), json);
                 case "NINA.Plugin.SequencerPlus.DIYTrigger, NINA.Plugin.SequencerPlus":
-                case "NINA.Plugin.SequencerPlus.DIYMeridianFlipTrigger, NINA.Plugin.SequencerPlus":
                 case "NINA.Plugin.SequencerPlus.InterruptTrigger, NINA.Plugin.SequencerPlus":
                     return RewritePowerups4TriggerInstructions(TypeName(originalType), json);
+                case MeridianFlipConversion.DIYMeridianFlipType:
+                    return MeridianFlipConversion.Convert(json, null);
 
                 // ─── Functions ────────────────────────────────────────────
                 case "NINA.Plugin.SequencerPlus.Call, NINA.Plugin.SequencerPlus":
@@ -1019,6 +1020,9 @@ namespace NINA.Plugin.SequencerPlus {
                     if (text == WhenUnsafeConversion.WhenUnsafeType && context.Json != null) {
                         return WhenUnsafeConversion.Convert(context.Json, context.Serializer?.Context.Context as string) ?? current;
                     }
+                    if (text == MeridianFlipConversion.DIYMeridianFlipType && context.Json != null) {
+                        return MeridianFlipConversion.Convert(context.Json, context.Serializer?.Context.Context as string);
+                    }
                     return Stage1TypeRedirect(text, context.Json) ?? current;
 
                 case 2:
@@ -1451,22 +1455,6 @@ namespace NINA.Plugin.SequencerPlus {
                                 ((IDroppable)clonedItem).AttachNewParent(instructions);
                             }
                             runner.Items.Clear();
-                        }
-                        break;
-                    }
-                    case "DIYMeridianFlipTrigger": {
-                        ISequenceContainer triggerRunner = (ISequenceContainer)(object)((SequenceTrigger)(DIYMeridianFlipTrigger)trigger).TriggerRunner;
-                        object instrRaw = ((object)trigger).GetType().GetProperty("Instructions")?.GetValue(trigger, null);
-                        ISequenceContainer instructions  = instrRaw as ISequenceContainer;
-                        if (triggerRunner != null && instructions != null && triggerRunner.Items.Count > 0) {
-                            instructions.Items.Clear();
-                            for (int i = 0; i < triggerRunner.Items.Count; i++) {
-                                object cloned = ((ICloneable)triggerRunner.Items[i]).Clone();
-                                ISequenceItem clonedItem = cloned as ISequenceItem;
-                                instructions.Add(clonedItem);
-                                ((IDroppable)clonedItem).AttachNewParent(instructions);
-                            }
-                            triggerRunner.Items.Clear();
                         }
                         break;
                     }

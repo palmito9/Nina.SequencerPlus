@@ -44,7 +44,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             var xaml = XDocument.Load(Path.Combine(RepositoryRoot(), "SequencerPlus", "Views", "WhenTemplates.xaml"));
             var expanders = xaml.Descendants().Where(e => e.Name.LocalName == "DetachingExpander").ToList();
 
-            expanders.Should().HaveCount(17);
+            expanders.Should().HaveCount(16);
             foreach (var expander in expanders) {
                 string dataType = (string?)expander.Ancestors().First(e => e.Name.LocalName == "DataTemplate").Attribute("DataType") ?? "";
                 ((string?)expander.Attribute("IsExpanded")).Should().Be("{Binding IsExpanded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}", dataType);
@@ -87,7 +87,6 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         [TestCase(typeof(DIYTrigger))]
         [TestCase(typeof(InterruptTrigger))]
         [TestCase(typeof(When))]
-        [TestCase(typeof(DIYMeridianFlipTrigger))]
         public void TriggerWithABody_SavesIsExpanded(Type type) {
             var property = type.GetProperty("IsExpanded", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly);
 

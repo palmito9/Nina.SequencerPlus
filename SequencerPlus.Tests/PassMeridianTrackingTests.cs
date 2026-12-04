@@ -1,6 +1,8 @@
 ﻿using FluentAssertions;
 using Moq;
+using NINA.Astrometry;
 using NINA.Core.Model;
+using NINA.Equipment.Equipment.MyTelescope;
 using NINA.Equipment.Interfaces.Mediator;
 using NINA.Profile.Interfaces;
 using NUnit.Framework;
@@ -34,6 +36,11 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         [SetUp]
         public void SetUp() {
             telescope = new Mock<ITelescopeMediator>();
+            telescope.Setup(m => m.GetInfo()).Returns(new TelescopeInfo {
+                Connected = true,
+                Coordinates = new Coordinates(Angle.ByHours(10), Angle.ByDegree(20), Epoch.JNOW),
+                SiderealTime = 9.5
+            });
             profile = new Mock<IProfileService>();
         }
 
@@ -66,13 +73,34 @@ namespace NINA.Plugin.SequencerPlus.Tests {
 
         [Test]
         public async Task WaitCompletes_ResumesTrackingOnce() {
-            var sut = Create(TimeSpan.Zero);
+            var sut = Create(TimeSpan.FromMilliseconds(1100));
 
             await sut.Execute(new Progress<ApplicationStatus>(), CancellationToken.None);
 
             telescope.Verify(m => m.SetTrackingEnabled(false), Times.Once);
             telescope.Verify(m => m.SetTrackingEnabled(true), Times.Once);
             IsWaiting(sut).Should().BeFalse();
+        }
+
+        [Test]
+        public async Task ScopeAlreadyPast_LeavesTrackingAlone() {
+            var sut = Create(TimeSpan.Zero);
+
+            await sut.Execute(new Progress<ApplicationStatus>(), CancellationToken.None);
+
+            telescope.Verify(m => m.SetTrackingEnabled(It.IsAny<bool>()), Times.Never);
+            IsWaiting(sut).Should().BeFalse();
+        }
+
+        [Test]
+        public async Task TelescopeNotConnected_FailsWithoutTouchingTracking() {
+            telescope.Setup(m => m.GetInfo()).Returns(new TelescopeInfo { Connected = false });
+            var sut = Create(TimeSpan.FromMinutes(10));
+
+            await FluentActions.Awaiting(() => sut.Execute(new Progress<ApplicationStatus>(), CancellationToken.None))
+                .Should().ThrowAsync<SequenceEntityFailedException>();
+
+            telescope.Verify(m => m.SetTrackingEnabled(It.IsAny<bool>()), Times.Never);
         }
 
         [Test]

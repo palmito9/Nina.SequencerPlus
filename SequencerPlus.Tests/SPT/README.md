@@ -22,9 +22,13 @@ as NINA 3.3's Trigger On Unsafe (`WhenUnsafeConversion.cs`): SPT-10's DS-05/DS-0
 its lists see only global variables; the catalogue defines `SAFE`, so that its When Becomes Unsafe stays one, and holds a Trigger On Unsafe
 among the NINA mapping targets.
 
-**Scope (as interpreted):** (1) 100 % of the S+ v4 MEF exports (39 sequence-entity types) plus the 13 S+ expression functions; (2) each of the 27
-NINA 3.3 target types of `SequencerPlusUpgrader.cs`, `TemplateReferenceConversion.cs` and `WhenUnsafeConversion.cs` at least once, plus any NINA
-item needed to drive an S+ item; (3) NOT NINA's full catalogue and
+Changed again on 2026-12-04 for the removal of DIY Meridian Flip, which opens as NINA 3.3's Programmable Meridian Flip
+(`MeridianFlipConversion.cs`). Its Wait to Pass Meridian and Flip Scope stay and now work on their own: SPT-11's DM-03A/B/C test them that
+way (F2 no longer applies), and the catalogue holds them on their own and a Programmable Meridian Flip among the NINA mapping targets.
+
+**Scope (as interpreted):** (1) 100 % of the S+ v4 MEF exports (38 sequence-entity types) plus the 13 S+ expression functions; (2) each of the 28
+NINA 3.3 target types of `SequencerPlusUpgrader.cs`, `TemplateReferenceConversion.cs`, `WhenUnsafeConversion.cs` and `MeridianFlipConversion.cs`
+at least once, plus any NINA item needed to drive an S+ item; (3) NOT NINA's full catalogue and
 NOT v3-format files for the upgrader (see "Not covered").
 
 ## Contents
@@ -38,7 +42,7 @@ NOT v3-format files for the upgrader (see "Not covered").
 | `SPT-04 End Sequence (no equipment).json` | none | yes, unattended | <5 s | End Sequence (own file: it ends the Target area) |
 | `SPT-05 Safety logic via SAFE variable (no equipment).json` | none | yes, unattended | ~15 s | When Becomes Unsafe / Once Safe / Wait Until Safe + driven by the S+ `SAFE` variable |
 | `SPT-10 Safety monitor (simulator).json` | safety monitor | yes, prerequisites | 1-3 min, DS-06/07 interactive | Once Safe, Safe Trigger, Wait Until Safe, Trigger On Unsafe (what When Becomes Unsafe becomes without `SAFE`) with the real (simulated) monitor, Safety_ symbols |
-| `SPT-11 Mount, rotator, dome (simulators).json` | mount, rotator, dome | yes, **simulators only** | 2-3 min | Slew Alt/Az & Ra/Dec, DIY Meridian Flip Trigger (F2, custom body, no flip), Flip Rotator, Rotate Image, rotator & dome |
+| `SPT-11 Mount, rotator, dome (simulators).json` | mount, rotator, dome | yes, **simulators only** | 2-3 min | Slew Alt/Az & Ra/Dec, Wait to Pass Meridian and Flip Scope on their own (a real flip of the simulator), Flip Rotator, Rotate Image, rotator & dome |
 | `SPT-12 Camera, focuser, switch, guider (simulators).json` | camera, focuser, filter wheel, switch, guider, mount | yes, **simulators only** | 1-2 min | Take (Many/Smart) Exposure, Cool/Warm Camera, focuser, Set Switch Value (F3), Dither, Add Image Pattern, Autofocus Trigger default |
 | `SPT-13 F1 Center After Drift inside S+ triggers (advanced).json` | mount, camera with solvable frames, plate solver | yes, advanced prerequisites | 3-5 min | F1 |
 | `SPT-20 Editor playground C1 C2 C3 D1 (DO NOT RUN).json` | n/a | **never** | - | Manual undo/redo and layout checks |
@@ -245,12 +249,10 @@ unqualified `array_length` gets an "also defined by Sequencer Powerups" issue an
 control (NINA's CAD directly on the target must centre the mount: Dec about -5.391); DF-02 and DF-03 are conclusive only when DF-01 passes.
 Expected: PASS on 1045; KNOWN (F1) on >= 1057, where CAD is gated on its parent being RUNNING (fe5ca093d) and the S+ trigger runner never is.
 
-**F2 - DIY Meridian Flip timing.** `SPT-11`: DM-03A (hour angle -3 h) must not fire; DM-03B (HA +0.5 h, window Min 0 / Max 120 min /
-Pause 0) must fire at least once; DM-03C (Pause 5 min) is an observation. With NINA's default **Use side of pier = ON** (as in DEMO) a body
-that does not flip may legitimately fire before every instruction, because the "already flipped" guard is only consulted with that option
-OFF. **DM-03E (manual)**: set Options > Equipment > Mount "Use side of pier" OFF, run SPT-11 again and read DM-03B's OBS line: exactly 1 fire
-is correct, more fires show the dead guard (DIY never sets the last-flip time that core sets). Revert the option afterwards. NINA 1067 also
-added a sidereal-rate correction to meridian timing (about 0.27 %).
+**F2 - DIY Meridian Flip timing.** No longer applies: on 2026-12-04 DIY Meridian Flip became NINA's Programmable Meridian Flip, which has
+NINA's own timing. `SPT-11`'s DM-03A/B/C now test Wait to Pass Meridian and Flip Scope on their own: DM-03A (scope 30 min past the meridian,
+10 min after) must return at once; DM-03B (scope about 40 s before the meridian, 0 min after) must wait, tracking off, about 30 s; DM-03C
+flips the simulator to DM-03B's position and is an observation. Not yet run.
 
 **F3 - Set Switch Value timeout.** With the ASCOM switch simulator DC-06 only proves the success path (failed=0). No deterministic timeout
 is possible with that simulator. With a genuinely slow **writable** switch (Set Switch Value only addresses writable switches): 1045 logs
@@ -304,8 +306,8 @@ Succeed react.
 
 ## Not covered (and why)
 
-- **Run-time tests of Flip Scope (`DoFlip`) and Wait to Pass Meridian (`PassMeridian`)**: a real (simulated) flip, and waits of 11-24 h by
-  design. They are in the catalogue (inside the DIY Meridian Flip Trigger's default runner); DM-03A/B/C test the DIY trigger with a custom body.
+- **Run-time tests of Flip Scope (`DoFlip`) and Wait to Pass Meridian (`PassMeridian`)** without the simulators: since 2026-12-04 they
+  work on their own and SPT-11's DM-03A/B/C test them with the simulators (not yet run); the catalogue holds both.
 - **Log On Click (`LogThis`)**: it only logs when its UI button is clicked; nothing happens at run time. Catalogue only.
 - **v3's Template by Reference and its `TemplateContainer`**: no longer S+ types (2026-12-04), and no SPT file holds either. When a
   sequence opens, the S+ upgrader turns a Template by Reference into a NINA linked template or a copy (`TemplateReferenceConversion.cs`,
@@ -342,14 +344,17 @@ Succeed react.
    but Switch Filter's `ComboBoxText` (SPT-00, SPT-12) and SPT-11's Ra. Later that day, for When Becomes Unsafe's conversion, all were
    regenerated again (SPT-00 and SPT-10 changed) and verified on 1069 only, with the same result. Loading SPT-00 and SPT-10 logs one NINA
    ERROR "Encountered unknown sequence container: NINA.Sequencer.Utility.TriggerRunnerRootContextContainer" per Trigger On Unsafe (SPT-00: 1,
-   SPT-10: 2): NINA 3.3.0.1070 saves the runtime parent of the trigger's lists, as it does for one made in NINA.
+   SPT-10: 2): NINA 3.3.0.1070 saves the runtime parent of the trigger's lists, as it does for one made in NINA. After the removal of DIY
+   Meridian Flip all were regenerated once more (SPT-00 and SPT-11 changed) and verified on 1069 only, with the same result; SPT-00's
+   Programmable Meridian Flip logs the same NINA ERROR (SPT-00: 2 in all).
 3. **NINA pre-sequence checklist** (NINA's exact `Sequencer.Validate` traversal): **0 issues** for every no-equipment suite (SPT-01..05, 21,
    90) on 1069 and 1037, so they start without the modal. Device suites list only "not connected" / image-folder issues (on pre-1050 builds
    also "Undefined: Safety_/Mount_/Focuser_..." while their devices are not connected, which the prerequisites rule out); `SPT-30` lists
-   exactly the designed probe issues; the catalogue lists equipment issues plus the inherent Send-via-Ground-Station / DIY-flip-runner ones.
-4. **Coverage by reflection** over the built plugin: 39/39 exported S+ sequence-entity types present, 27/27 NINA mapping targets, 13/13 S+
-   functions (measured on 2026-12-04, after When Becomes Unsafe's conversion; after the removal of Template by Reference: 26/26 targets;
-   before it: 41/41, of which 40 survived a load, see `TemplateContainer`, and 25/25). See `COVERAGE.md`.
+   exactly the designed probe issues; the catalogue lists equipment issues plus the inherent Send-via-Ground-Station one.
+4. **Coverage by reflection** over the built plugin: 38/38 exported S+ sequence-entity types present, 28/28 NINA mapping targets, 13/13 S+
+   functions (measured on 2026-12-04, after the removal of DIY Meridian Flip; after When Becomes Unsafe's conversion: 39/39 and 27/27; after
+   the removal of Template by Reference: 26/26 targets; before it: 41/41, of which 40 survived a load, see `TemplateContainer`, and 25/25).
+   See `COVERAGE.md`.
 5. **Executed headlessly** in NINA's real sequencer (1069 packages + S+ `s1069`, and the 1037 binaries + the S+ build output), with the log
    checker run on the resulting NINA logs: results above.
 6. **In-app load on the installed NINA 3.3.0.1045** (DEMO profile, nothing connected, never started), one NINA start per file with

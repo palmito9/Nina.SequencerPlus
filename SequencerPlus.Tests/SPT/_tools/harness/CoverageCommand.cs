@@ -19,7 +19,8 @@ namespace SPTestHarness {
             "NINA.Sequencer.SequenceItem.Switch.SetSwitchValue", "NINA.Sequencer.SequenceItem.Telescope.SlewScopeToAltAz", "NINA.Sequencer.SequenceItem.Telescope.SlewScopeToRaDec",
             "NINA.Sequencer.SequenceItem.Utility.Annotation", "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan",
             "NINA.Sequencer.SequenceItem.Utility.WaitUntil", "NINA.Sequencer.Trigger.Guider.DitherAfterExposures", "NINA.Sequencer.SequenceItem.FilterWheel.SwitchFilter",
-            "NINA.Sequencer.Container.LinkedTemplateContainer", "NINA.Sequencer.Trigger.SafetyMonitor.TriggerOnUnsafe"
+            "NINA.Sequencer.Container.LinkedTemplateContainer", "NINA.Sequencer.Trigger.SafetyMonitor.TriggerOnUnsafe",
+            "NINA.Sequencer.Trigger.MeridianFlip.ProgrammableMeridianFlipTrigger"
         };
 
         public static int Run(string[] args) {
@@ -82,7 +83,7 @@ namespace SPTestHarness {
             sb.AppendLine();
             sb.AppendLine($"Present in the files: **{present} / {sp.Count}**; redirected to another type on load, so in no file: {redirected}.");
             sb.AppendLine();
-            sb.AppendLine("## NINA 3.3 targets of the S+ v3-to-v4 mapping (SequencerPlusUpgrader.cs, TemplateReferenceConversion.cs, WhenUnsafeConversion.cs)");
+            sb.AppendLine("## NINA 3.3 targets of the S+ v3-to-v4 mapping (SequencerPlusUpgrader.cs, TemplateReferenceConversion.cs, WhenUnsafeConversion.cs, MeridianFlipConversion.cs)");
             sb.AppendLine();
             sb.AppendLine("| NINA type | In files | Focus tests | Also used by | No-equipment run |");
             sb.AppendLine("|---|---|---|---|---|");

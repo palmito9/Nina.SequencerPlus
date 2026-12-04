@@ -29,6 +29,14 @@ namespace SPTestHarness {
             return w;
         }
 
+        // NINA's Programmable Meridian Flip, which DIY Meridian Flip becomes. Its instructions see only global variables.
+        public static ISequenceTrigger ProgrammableMeridianFlip(object[] beforeFlipActions, params object[] afterFlipActions) {
+            var t = (ISequenceTrigger)Build.Create("NINA.Sequencer.Trigger.MeridianFlip.ProgrammableMeridianFlipTrigger");
+            Fill(Slot(t, "BeforeFlipActions"), beforeFlipActions);
+            Fill(Slot(t, "AfterFlipActions"), afterFlipActions);
+            return t;
+        }
+
         // NINA's Trigger On Unsafe, which When Becomes Unsafe becomes when its sequence does not use SAFE. Its
         // instructions see only global variables.
         public static ISequenceTrigger TriggerOnUnsafe(object[] beforeWaitForSafe, params object[] afterWaitForSafe) {
