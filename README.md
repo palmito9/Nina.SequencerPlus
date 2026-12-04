@@ -53,15 +53,15 @@ It is particularly valuable for users who want to build sophisticated, reusable,
 
 ### Variables and Constants
 
-At the heart of Sequencer+ is a variable system. You can define **Constants** (fixed key-value pairs) and **Variables** (values that can change during sequence execution) and reference them throughout your sequence using expressions. This means you can define exposure time or gain once at the top of your sequence, and have every instruction that needs it read from that single definition — no more hunting through dozens of instructions to change one value.
+In Sequencer+ 3, **Constants** (fixed key-value pairs) and **Variables** (values that can change during sequence execution) were Sequencer+'s own. NINA 3.3 has its own — **Define Variable**, **Define Scoped Variable** and **Set Variable** — and Sequencer+ 4 converts Sequencer+ 3's Constants and Variables to them when a sequence opens. You reference them throughout your sequence using expressions, so you can define exposure time or gain once at the top of your sequence and have every instruction that needs it read from that single definition — no more hunting through dozens of instructions to change one value. Sequencer+ 4's options page adds **Profile Global Variables**, which replace Sequencer+ 3's Global Constants.
 
 ### Expressions
 
-Most numeric parameters in enhanced instructions accept **Expressions** — mathematical or logical formulas that are evaluated at runtime. Expressions can reference variables, constants, and live NINA data such as current HFR, focuser position, or temperature. This allows sequences to adapt dynamically to conditions as they evolve through the night.
+Most numeric parameters of NINA 3.3's own instructions accept **Expressions** — mathematical or logical formulas that are evaluated at runtime. Expressions can reference variables and live NINA data such as current HFR, focuser position, or temperature, and Sequencer+ 4 adds its own functions and values to them. This allows sequences to adapt dynamically to conditions as they evolve through the night.
 
 ### Enhanced Instructions
 
-Sequencer+ provides enhanced versions of many built-in NINA instructions, identified by a `+` suffix (e.g. `Smart Exposure+`, `Cool Camera+`, `Switch Filter+`, `Wait for Time+`, `Annotation+`). These enhanced versions accept Expressions in their parameter fields, allowing dynamic rather than static configuration. For example, `Cool Camera+` can set the target temperature from a variable rather than a hard-coded value.
+In Sequencer+ 3, enhanced versions of many built-in NINA instructions, identified by a `+` suffix (e.g. `Smart Exposure+`, `Cool Camera+`, `Switch Filter+`, `Annotation+`), accepted Expressions in their parameter fields. NINA 3.3's own instructions take expressions themselves, so Sequencer+ 4 converts these into NINA's own when a sequence opens. `External Script+` and `Wait Until Safe+` remain Sequencer+ instructions.
 
 ### Template by Reference
 
@@ -69,7 +69,7 @@ In Sequencer+ 3, **Template by Reference** kept a single master template and ref
 
 ### Functions
 
-Sequencer+ also introduces **Functions**: templates that can be called with up to six arguments and can return a value by setting a variable. Functions can even be recursive. This makes it possible to build genuinely reusable logic, such as computing a value, making a decision, or encapsulating a complex multi-step procedure that varies based on input.
+Sequencer+ also introduces **Functions**: templates defined with **Define Function** and called with **Call Function**, which passes named arguments and receives the result that **Return** gives back. An argument written as `_name` is passed by reference. This makes it possible to build genuinely reusable logic, such as computing a value, making a decision, or encapsulating a complex multi-step procedure that varies based on input. When a sequence opens, a Sequencer+ 3 Call becomes Call Function, its Arg1 to Arg6 becoming arguments of those names.
 
 ### Triggers
 
@@ -86,7 +86,7 @@ NINA 3.3's Programmable Meridian Flip lets you run your own instructions before 
 
 ### External Script+
 
-An enhanced version of NINA's External Script instruction with two key additions: variable values can be passed into the called batch script, and a single return value can be received back into the sequence via the reserved word `EXITCODE`. This opens the door to integrating external tools, logging systems, or custom hardware control into a NINA sequence.
+An enhanced version of NINA's External Script instruction with two key additions: variable values can be passed into the called batch script, and a non-zero exit code does not fail the instruction, so the script can hand a single value back to the sequence. Like NINA's own External Script, it leaves the exit code in `NINA_LastExternalScriptExitCode`; Sequencer+ 3's reserved word `EXITCODE` is renamed to it when a sequence opens. This opens the door to integrating external tools, logging systems, or custom hardware control into a NINA sequence.
 
 ---
 
