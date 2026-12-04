@@ -26,6 +26,9 @@ Changed again on 2026-12-04 for the removal of DIY Meridian Flip, which opens as
 (`MeridianFlipConversion.cs`). Its Wait to Pass Meridian and Flip Scope stay and now work on their own: SPT-11's DM-03A/B/C test them that
 way (F2 no longer applies), and the catalogue holds them on their own and a Programmable Meridian Flip among the NINA mapping targets.
 
+Changed on 2026-12-05 for SPT-11's DM-03B, whose first run aimed its slew with a J2000 RA, about 83 s below the RA of date that Wait to Pass
+Meridian goes by: its aim, and the HA that DM-03B and DM-03C log, now subtract the precession since J2000 (see F2).
+
 **Scope (as interpreted):** (1) 100 % of the S+ v4 MEF exports (38 sequence-entity types) plus the 13 S+ expression functions; (2) each of the 28
 NINA 3.3 target types of `SequencerPlusUpgrader.cs`, `TemplateReferenceConversion.cs`, `WhenUnsafeConversion.cs` and `MeridianFlipConversion.cs`
 at least once, plus any NINA item needed to drive an S+ item; (3) NOT NINA's full catalogue and
@@ -251,8 +254,13 @@ Expected: PASS on 1045; KNOWN (F1) on >= 1057, where CAD is gated on its parent 
 
 **F2 - DIY Meridian Flip timing.** No longer applies: on 2026-12-04 DIY Meridian Flip became NINA's Programmable Meridian Flip, which has
 NINA's own timing. `SPT-11`'s DM-03A/B/C now test Wait to Pass Meridian and Flip Scope on their own: DM-03A (scope 30 min past the meridian,
-10 min after) must return at once; DM-03B (scope about 40 s before the meridian, 0 min after) must wait, tracking off, about 30 s; DM-03C
-flips the simulator to DM-03B's position and is an observation. Not yet run.
+10 min after) must return at once; DM-03B (scope about 40 s before the meridian, 0 min after) must wait, tracking off, 10 to 60 s (40 s less
+the slew and the 3 s settle); DM-03C flips the simulator to DM-03B's position and is an observation. Slew to Ra/Dec takes a J2000 RA and
+`Mount_RightAscensionJ2000` is one, while `LocalSiderealTime` and Wait to Pass Meridian work in coordinates of date, and NINA has no symbol for
+the mount's RA of date. So DM-03B's aim and the HA that DM-03B/C log subtract the precession in RA since J2000 at Dec 0, 3.075 s a year from
+`Now()` (about 83 s in December 2026). DM-02's HA check keeps the J2000 RA: its 0.25 h tolerance dwarfs the difference. First run on
+2026-12-04 (NINA 1070, simulators, before that correction): DM-03A passed, DM-03C flipped from pier West to pier East, and DM-03B waited
+104 s, because the scope started about 83 s further from the meridian than meant. Not run since the correction.
 
 **F3 - Set Switch Value timeout.** With the ASCOM switch simulator DC-06 only proves the success path (failed=0). No deterministic timeout
 is possible with that simulator. With a genuinely slow **writable** switch (Set Switch Value only addresses writable switches): 1045 logs
@@ -307,7 +315,7 @@ Succeed react.
 ## Not covered (and why)
 
 - **Run-time tests of Flip Scope (`DoFlip`) and Wait to Pass Meridian (`PassMeridian`)** without the simulators: since 2026-12-04 they
-  work on their own and SPT-11's DM-03A/B/C test them with the simulators (not yet run); the catalogue holds both.
+  work on their own and SPT-11's DM-03A/B/C test them with the simulators (first run on 2026-12-04, see F2); the catalogue holds both.
 - **Log On Click (`LogThis`)**: it only logs when its UI button is clicked; nothing happens at run time. Catalogue only.
 - **v3's Template by Reference and its `TemplateContainer`**: no longer S+ types (2026-12-04), and no SPT file holds either. When a
   sequence opens, the S+ upgrader turns a Template by Reference into a NINA linked template or a copy (`TemplateReferenceConversion.cs`,
@@ -346,7 +354,8 @@ Succeed react.
    ERROR "Encountered unknown sequence container: NINA.Sequencer.Utility.TriggerRunnerRootContextContainer" per Trigger On Unsafe (SPT-00: 1,
    SPT-10: 2): NINA 3.3.0.1070 saves the runtime parent of the trigger's lists, as it does for one made in NINA. After the removal of DIY
    Meridian Flip all were regenerated once more (SPT-00 and SPT-11 changed) and verified on 1069 only, with the same result; SPT-00's
-   Programmable Meridian Flip logs the same NINA ERROR (SPT-00: 2 in all).
+   Programmable Meridian Flip logs the same NINA ERROR (SPT-00: 2 in all). On 2026-12-05, for DM-03B's aim, all were regenerated again (only
+   SPT-11 and the manifest changed) and verified on 1069 only, with the same result.
 3. **NINA pre-sequence checklist** (NINA's exact `Sequencer.Validate` traversal): **0 issues** for every no-equipment suite (SPT-01..05, 21,
    90) on 1069 and 1037, so they start without the modal. Device suites list only "not connected" / image-folder issues (on pre-1050 builds
    also "Undefined: Safety_/Mount_/Focuser_..." while their devices are not connected, which the prerequisites rule out); `SPT-30` lists

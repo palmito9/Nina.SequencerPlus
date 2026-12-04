@@ -67,6 +67,13 @@ namespace SPTestHarness {
         static string HourAngleNear(double hours) =>
             "Abs(((LocalSiderealTime - Mount_RightAscensionJ2000 + 48) % 24) - " + hours.ToString(System.Globalization.CultureInfo.InvariantCulture) + ") < 0.25";
 
+        const string UnixSecondsAtJ2000 = "946728000.0";
+        const string SecondsPerJulianYear = "31557600.0";
+        const string PrecessionInRaSecondsPerYearAtDec0 = "3.075";
+        const string RaOfDateMinusJ2000Hours =
+            "(" + PrecessionInRaSecondsPerYearAtDec0 + " * (Now() - " + UnixSecondsAtJ2000 + ") / " + SecondsPerJulianYear + " / 3600.0)";
+        const string HourAngleOfDate = "(LocalSiderealTime - Mount_RightAscensionJ2000 - " + RaOfDateMinusJ2000Hours + " + 48) % 24";
+
         public static void Generate() {
             SafetyMonitor();
             Mount();
@@ -148,17 +155,21 @@ namespace SPTestHarness {
                       Assert("DM-03A", "dmA0 > 0 && dmA1 - dmA0 < 5", "Wait to Pass Meridian took {dmA1 - dmA0} s (expected < 5 s: the scope was already 30 min past)"));
             Case("DM-03B", "Wait to Pass Meridian (S+) waits, tracking off, until the scope is past the meridian (HA about -40 s, 0 min after)", "meridian", SP + "PassMeridian")
                 .With(DefVar("dmB0", "0"), DefVar("dmB1", "0"),
-                      Core(NS + "Telescope.SlewScopeToRaDec", ("RaExpression", "(LocalSiderealTime + 40.0 / 3600.0) % 24"), ("DecExpression", "0")),
+                      Core(NS + "Telescope.SlewScopeToRaDec", ("RaExpression", "(LocalSiderealTime + 40.0 / 3600.0 - " + RaOfDateMinusJ2000Hours + " + 24) % 24"), ("DecExpression", "0")),
                       WaitS(3),
                       SnapNow("dmB0"), Bound("DM-03B bound 120 s", 120, PassMeridianWith(0)), SnapNow("dmB1"),
-                      Obs("DM-03B", "waited {dmB1 - dmB0} s, pier={Mount_SideOfPier} HA={(LocalSiderealTime - Mount_RightAscensionJ2000 + 48) % 24}"),
-                      Assert("DM-03B", "dmB0 > 0 && dmB1 - dmB0 > 10 && dmB1 - dmB0 < 60", "waited {dmB1 - dmB0} s (expected about 30 s: 40 s less the slew and the 3 s settle)"))
-                .Note("Added on 2026-12-04, when DIY Meridian Flip became NINA's Programmable Meridian Flip and its two steps began to work on their own. Not yet run.");
+                      Obs("DM-03B", "waited {dmB1 - dmB0} s, pier={Mount_SideOfPier} HA={" + HourAngleOfDate + "}"),
+                      Assert("DM-03B", "dmB0 > 0 && dmB1 - dmB0 > 10 && dmB1 - dmB0 < 60", "waited {dmB1 - dmB0} s (expected 10 to 60 s: 40 s less the slew and the 3 s settle)"))
+                .Note("Added on 2026-12-04, when DIY Meridian Flip became NINA's Programmable Meridian Flip and its two steps began to work on their own. " +
+                      "First run on 2026-12-04 (NINA 1070, simulators): it waited 104 s, because the slew aimed with a J2000 RA, about 83 s below the RA of " +
+                      "date that Wait to Pass Meridian goes by. Since 2026-12-05 the aim and the HA subtract the precession since J2000 (3.075 s a year at " +
+                      "Dec 0). Not run since.");
             Case("DM-03C", "Flip Scope (S+) flips to where the scope pointed before Wait to Pass Meridian stopped tracking (observation)", "meridian", SP + "DoFlip").AsObs()
                 .With(Make(SP + "DoFlip"),
                       WaitS(3),
-                      Obs("DM-03C", "pier={Mount_SideOfPier} RA(J2000)={Mount_RightAscensionJ2000} HA={(LocalSiderealTime - Mount_RightAscensionJ2000 + 48) % 24}"))
-                .Note("Runs right after DM-03B, outside any target container: it flips to DM-03B's position. Added on 2026-12-04. Not yet run.");
+                      Obs("DM-03C", "pier={Mount_SideOfPier} RA(J2000)={Mount_RightAscensionJ2000} HA={" + HourAngleOfDate + "}"))
+                .Note("Runs right after DM-03B, outside any target container: it flips to DM-03B's position. Added on 2026-12-04. First run on 2026-12-04 " +
+                      "(NINA 1070, simulators): flipped from pier West to pier East. Since 2026-12-05 its HA is of date, as DM-03B's.");
             Case("DM-04", "Move Rotator (NINA) then Flip Rotator (S+) turns the rotator by 180 degrees", "rotator", NS + "Rotator.MoveRotatorMechanical", SP + "FlipRotator")
                 .With(Core(NS + "Rotator.MoveRotatorMechanical", ("MechanicalPositionExpression", "10")),
                       Make(SP + "FlipRotator"),

@@ -3779,7 +3779,7 @@
             "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
           ],
           "expect": null,
-          "notes": "Added on 2026-12-04, when DIY Meridian Flip became NINA's Programmable Meridian Flip and its two steps began to work on their own. Not yet run.",
+          "notes": "Added on 2026-12-04, when DIY Meridian Flip became NINA's Programmable Meridian Flip and its two steps began to work on their own. First run on 2026-12-04 (NINA 1070, simulators): it waited 104 s, because the slew aimed with a J2000 RA, about 83 s below the RA of date that Wait to Pass Meridian goes by. Since 2026-12-05 the aim and the HA subtract the precession since J2000 (3.075 s a year at Dec 0). Not run since.",
           "minBuild": null
         },
         {
@@ -3805,7 +3805,7 @@
             "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
           ],
           "expect": null,
-          "notes": "Runs right after DM-03B, outside any target container: it flips to DM-03B's position. Added on 2026-12-04. Not yet run.",
+          "notes": "Runs right after DM-03B, outside any target container: it flips to DM-03B's position. Added on 2026-12-04. First run on 2026-12-04 (NINA 1070, simulators): flipped from pier West to pier East. Since 2026-12-05 its HA is of date, as DM-03B's.",
           "minBuild": null
         },
         {

@@ -664,9 +664,9 @@
                           "Coordinates": {
                             "$id": "90",
                             "$type": "NINA.Astrometry.InputCoordinates, NINA.Astrometry",
-                            "RAHours": 22,
-                            "RAMinutes": 27,
-                            "RASeconds": 28.56791,
+                            "RAHours": 3,
+                            "RAMinutes": 29,
+                            "RASeconds": 0.16233,
                             "NegativeDec": false,
                             "DecDegrees": 0,
                             "DecMinutes": 0,
@@ -699,7 +699,7 @@
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1,
-                          "Ra": 22.45793553126356,
+                          "Ra": 3.483378423721657,
                           "Dec": 0.0,
                           "PositionAngle": 0.0,
                           "Offset": 30.0,
@@ -890,9 +890,9 @@
                           "Coordinates": {
                             "$id": "118",
                             "$type": "NINA.Astrometry.InputCoordinates, NINA.Astrometry",
-                            "RAHours": 22,
-                            "RAMinutes": 27,
-                            "RASeconds": 28.56791,
+                            "RAHours": 3,
+                            "RAMinutes": 29,
+                            "RASeconds": 0.16233,
                             "NegativeDec": false,
                             "DecDegrees": 0,
                             "DecMinutes": 0,
@@ -925,7 +925,7 @@
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1,
-                          "Ra": 22.45793553126356,
+                          "Ra": 3.483378423721657,
                           "Dec": 0.0,
                           "PositionAngle": 0.0,
                           "Offset": 30.0,
@@ -1203,9 +1203,9 @@
                           "Coordinates": {
                             "$id": "157",
                             "$type": "NINA.Astrometry.InputCoordinates, NINA.Astrometry",
-                            "RAHours": 22,
+                            "RAHours": 3,
                             "RAMinutes": 58,
-                            "RASeconds": 8.56791,
+                            "RASeconds": 17.36707,
                             "NegativeDec": false,
                             "DecDegrees": 0,
                             "DecMinutes": 0,
@@ -1216,7 +1216,7 @@
                           "RaExpression": {
                             "$id": "158",
                             "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
-                            "Definition": "(LocalSiderealTime + 40.0 / 3600.0) % 24"
+                            "Definition": "(LocalSiderealTime + 40.0 / 3600.0 - (3.075 * (Now() - 946728000.0) / 31557600.0 / 3600.0) + 24) % 24"
                           },
                           "DecExpression": {
                             "$id": "159",
@@ -1238,11 +1238,11 @@
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1,
-                          "Ra": 22.96904664237467,
+                          "Ra": 3.97149085224191,
                           "Dec": 0.0,
                           "PositionAngle": 0.0,
                           "Offset": 30.0,
-                          "RaDefinition": "(LocalSiderealTime + 40.0 / 3600.0) % 24",
+                          "RaDefinition": "(LocalSiderealTime + 40.0 / 3600.0 - (3.075 * (Now() - 946728000.0) / 31557600.0 / 3600.0) + 24) % 24",
                           "DecDefinition": "0",
                           "PositionAngleDefinition": "",
                           "OffsetDefinition": ""
@@ -1363,7 +1363,7 @@
                         {
                           "$id": "176",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "SPTEST OBS DM-03B waited {dmB1 - dmB0} s, pier={Mount_SideOfPier} HA={(LocalSiderealTime - Mount_RightAscensionJ2000 + 48) % 24}",
+                          "Text": "SPTEST OBS DM-03B waited {dmB1 - dmB0} s, pier={Mount_SideOfPier} HA={(LocalSiderealTime - Mount_RightAscensionJ2000 - (3.075 * (Now() - 946728000.0) / 31557600.0 / 3600.0) + 48) % 24}",
                           "Parent": {
                             "$ref": "149"
                           },
@@ -1393,7 +1393,7 @@
                                 {
                                   "$id": "181",
                                   "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                                  "Text": "SPTEST FAIL DM-03B waited {dmB1 - dmB0} s (expected about 30 s: 40 s less the slew and the 3 s settle)",
+                                  "Text": "SPTEST FAIL DM-03B waited {dmB1 - dmB0} s (expected 10 to 60 s: 40 s less the slew and the 3 s settle)",
                                   "Parent": {
                                     "$ref": "178"
                                   },
@@ -1516,7 +1516,7 @@
                         {
                           "$id": "195",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "SPTEST OBS DM-03C pier={Mount_SideOfPier} RA(J2000)={Mount_RightAscensionJ2000} HA={(LocalSiderealTime - Mount_RightAscensionJ2000 + 48) % 24}",
+                          "Text": "SPTEST OBS DM-03C pier={Mount_SideOfPier} RA(J2000)={Mount_RightAscensionJ2000} HA={(LocalSiderealTime - Mount_RightAscensionJ2000 - (3.075 * (Now() - 946728000.0) / 31557600.0 / 3600.0) + 48) % 24}",
                           "Parent": {
                             "$ref": "189"
                           },
