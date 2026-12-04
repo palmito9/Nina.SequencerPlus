@@ -71,6 +71,7 @@ namespace SPTestHarness {
     }
 
     public static class SuiteDevices {
+        const string NinaTriggerOnUnsafe = "NINA.Sequencer.Trigger.SafetyMonitor.TriggerOnUnsafe";
 
         static string HourAngleNear(double hours) =>
             "Abs(((LocalSiderealTime - Mount_RightAscensionJ2000 + 48) % 24) - " + hours.ToString(System.Globalization.CultureInfo.InvariantCulture) + ") < 0.25";
@@ -106,10 +107,10 @@ namespace SPTestHarness {
                 .With(DefVar("dsT", "0"),
                       Seq("DS-04 C", Ann("SPTEST INFO DS-04 a"), Ann("SPTEST INFO DS-04 b")).With(SafeTrigger(Interrupt(Inc("dsT")))),
                       Assert("DS-04", "dsT == 1", "inner trigger ran {dsT} times (expected 1)"));
-            Case("DS-05", "When Becomes Unsafe does not fire while the monitor is safe", "safety", SP + "WhenUnsafe")
-                .With(DefVar("dsU0", "0"),
-                      Seq("DS-05 C", WaitS(1), WaitS(1), WaitS(1)).With(WhenUnsafe(false, WaitS(1), Inc("dsU0")), LoopN(1), TimeSpanSec(30)),
-                      Assert("DS-05", "dsU0 == 0 && Safety_IsSafe", "body ran {dsU0} times while Safety_IsSafe={Safety_IsSafe} (expected 0 while safe)"));
+            Case("DS-05", "Trigger On Unsafe (what When Becomes Unsafe becomes without SAFE) does not fire while the monitor is safe", "safety", NinaTriggerOnUnsafe)
+                .With(DefGlobal("dsU0", "0"),
+                      Seq("DS-05 C", WaitS(1), WaitS(1), WaitS(1)).With(TriggerOnUnsafe(new object[] { WaitS(1), Inc("dsU0") }), LoopN(1), TimeSpanSec(30)),
+                      Assert("DS-05", "dsU0 == 0 && Safety_IsSafe", "list ran {dsU0} times while Safety_IsSafe={Safety_IsSafe} (expected 0 while safe)"));
             Case("DS-06", "Safe Trigger keeps its inner trigger inactive while unsafe (interactive)", "safety", SP + "SafeTrigger", SP + "Break")
                 .With(DefVar("dsTu", "0"), DefVar("dsUns", "0"),
                       Breakpoint("SPTEST DS-06: untick Safe in the safety monitor simulator now, wait 3 s, then press Continue"),
@@ -117,13 +118,15 @@ namespace SPTestHarness {
                       SetVar("dsUns", "if(Safety_IsSafe, 0, 1)"),
                       Seq("DS-06 C", Ann("SPTEST INFO DS-06 a"), Ann("SPTEST INFO DS-06 b")).With(SafeTrigger(Interrupt(Inc("dsTu")))),
                       Assert("DS-06", "dsUns == 1 && dsTu == 0", "monitor unsafe={dsUns} (0 = Safe was not unticked, so nothing was tested), inner trigger ran {dsTu} times (expected 0)"));
-            Case("DS-07", "When Becomes Unsafe fires while unsafe and stops once safe again (interactive)", "safety", SP + "WhenUnsafe", SP + "Break")
-                .With(DefVar("dsU", "0"),
+            Case("DS-07", "Trigger On Unsafe runs its list once while unsafe and goes on once safe again (interactive)", "safety", NinaTriggerOnUnsafe, SP + "Break")
+                .With(DefGlobal("dsU", "0"), DefGlobal("dsUa", "0"),
                       Seq("DS-07 C", Enumerable.Range(1, 5).Select(i => (object)WaitS(2)).ToArray())
-                          .With(WhenUnsafe(false, Inc("dsU"), Breakpoint("SPTEST DS-07: When Becomes Unsafe fired. Tick Safe again now, wait 3 s, then press Continue"), WaitS(3)),
+                          .With(TriggerOnUnsafe(new object[] { Inc("dsU"), Breakpoint("SPTEST DS-07: Trigger On Unsafe fired. Tick Safe again now, wait 3 s, then press Continue") },
+                                    Inc("dsUa"), WaitS(3)),
                                 LoopN(1), TimeSpanSec(150)),
-                      Assert("DS-07", "dsU >= 1 && dsU <= 3 && Safety_IsSafe", "body ran {dsU} times, Safety_IsSafe={Safety_IsSafe} at the end (expected 1-3 and safe)"))
-                .Note("Runs right after DS-06, while Safe is still unticked. The 150 s Loop for Time Span bounds it if Safe is never ticked again.");
+                      Assert("DS-07", "dsU == 1 && dsUa == 1 && Safety_IsSafe", "list before waiting ran {dsU} times, after {dsUa} times, Safety_IsSafe={Safety_IsSafe} at the end (expected 1, 1 and safe)"))
+                .Note("Runs right after DS-06, while Safe is still unticked. The 150 s Loop for Time Span bounds it if Safe is never ticked again. "
+                    + "Trigger On Unsafe runs its list once, waits until safe and runs the rest; When Becomes Unsafe re-ran its list while unsafe.");
             FinishSuite(s);
         }
 

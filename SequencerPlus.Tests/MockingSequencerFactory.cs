@@ -2,6 +2,7 @@ using Moq;
 using NINA.Astrometry;
 using NINA.Astrometry.Interfaces;
 using NINA.Astrometry.RiseAndSet;
+using NINA.Core.Utility;
 using NINA.Sequencer;
 using NINA.Sequencer.Conditions;
 using NINA.Sequencer.Container;
@@ -47,6 +48,8 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             var calculator = new Mock<INighttimeCalculator>();
             calculator.Setup(c => c.Calculate(It.IsAny<DateTime?>())).Returns(night);
             mocks[typeof(INighttimeCalculator)] = calculator.Object;
+            // NINA's Trigger On Unsafe casts the icons it looks up to a GeometryGroup; a plain mock gives null.
+            mocks[typeof(IApplicationResourceDictionary)] = new Mock<IApplicationResourceDictionary>().Object;
             foreach (var type in typeof(SunsetProvider).Assembly.GetTypes()
                     .Where(t => typeof(IDateTimeProvider).IsAssignableFrom(t) && !t.IsAbstract && !t.IsInterface && t != typeof(MeridianProvider))) {
                 DateTimeProviders.Add((IDateTimeProvider)Build(type));

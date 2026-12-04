@@ -1016,6 +1016,9 @@ namespace NINA.Plugin.SequencerPlus {
                     if (text == TemplateReferenceConversion.ReferenceType && context.Json != null) {
                         return TemplateReferenceConversion.Convert(context.Json, context.Serializer?.Context.Context as string);
                     }
+                    if (text == WhenUnsafeConversion.WhenUnsafeType && context.Json != null) {
+                        return WhenUnsafeConversion.Convert(context.Json, context.Serializer?.Context.Context as string) ?? current;
+                    }
                     return Stage1TypeRedirect(text, context.Json) ?? current;
 
                 case 2:

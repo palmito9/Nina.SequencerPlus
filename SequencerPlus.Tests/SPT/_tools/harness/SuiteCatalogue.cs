@@ -77,7 +77,8 @@ namespace SPTestHarness {
                 Make(SP + "RotateImage"),
                 EndSeq());
 
-            var trig = Seq("S+ triggers and the Relaxed Loop condition", Ann("CAT trigger scope"))
+            // When Becomes Unsafe stays one only in a sequence that uses SAFE; without it, opening the file converts it.
+            var trig = Seq("S+ triggers and the Relaxed Loop condition", Ann("CAT trigger scope"), DefVar("SAFE", "1"))
                 .With(When("catV1 == 2", true, false, Ann("CAT when body")),
                       WhenUnsafe(false, Ann("CAT when unsafe body")),
                       Interrupt(Ann("CAT interrupt runner")),
@@ -112,6 +113,7 @@ namespace SPTestHarness {
                 Build.Create(NS + "FlatDevice.TrainedFlatExposure"),
                 Build.Create(NS + "FlatDevice.TrainedDarkFlatExposure"),
                 Seq("NINA dither scope", Ann("dither scope")).With(Build.Create("NINA.Sequencer.Trigger.Guider.DitherAfterExposures")),
+                Seq("NINA trigger on unsafe scope", Ann("trigger on unsafe scope")).With(TriggerOnUnsafe(new object[] { Ann("NINA before waiting until safe") }, Ann("NINA after waiting until safe"))),
                 Core(NS + "Telescope.SetTracking", ("TrackingMode", 0)),
                 Core(NS + "Camera.WarmCamera"),
                 GuardMessageBox("NINA Message Box (catalogue entry)"),

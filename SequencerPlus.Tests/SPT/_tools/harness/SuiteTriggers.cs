@@ -29,6 +29,15 @@ namespace SPTestHarness {
             return w;
         }
 
+        // NINA's Trigger On Unsafe, which When Becomes Unsafe becomes when its sequence does not use SAFE. Its
+        // instructions see only global variables.
+        public static ISequenceTrigger TriggerOnUnsafe(object[] beforeWaitForSafe, params object[] afterWaitForSafe) {
+            var t = (ISequenceTrigger)Build.Create("NINA.Sequencer.Trigger.SafetyMonitor.TriggerOnUnsafe");
+            Fill(Slot(t, "BeforeWaitForSafe"), beforeWaitForSafe);
+            Fill(Slot(t, "AfterWaitForSafe"), afterWaitForSafe);
+            return t;
+        }
+
         public static ISequenceTrigger Interrupt(params object[] runnerItems) {
             var t = (ISequenceTrigger)Build.Create(SP + "InterruptTrigger");
             var runner = Slot(t, "Runner");

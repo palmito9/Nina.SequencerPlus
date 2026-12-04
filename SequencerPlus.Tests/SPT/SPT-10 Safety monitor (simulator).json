@@ -1724,7 +1724,7 @@
                     "Strategy": {
                       "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                     },
-                    "Name": "DS-05 When Becomes Unsafe does not fire while the monitor is safe",
+                    "Name": "DS-05 Trigger On Unsafe (what When Becomes Unsafe becomes without SAFE) does not fire while the monitor is safe",
                     "Conditions": {
                       "$id": "226",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
@@ -1737,7 +1737,7 @@
                       "$values": [
                         {
                           "$id": "228",
-                          "$type": "NINA.Sequencer.SequenceItem.Expressions.Variable, NINA.Sequencer",
+                          "$type": "NINA.Sequencer.SequenceItem.Expressions.GlobalVariable, NINA.Sequencer",
                           "OriginalDefinition": "0",
                           "Expr": {
                             "$id": "229",
@@ -1850,14 +1850,14 @@
                             "$values": [
                               {
                                 "$id": "243",
-                                "$type": "NINA.Plugin.SequencerPlus.WhenUnsafe, NINA.Plugin.SequencerPlus",
-                                "Instructions": {
+                                "$type": "NINA.Sequencer.Trigger.SafetyMonitor.TriggerOnUnsafe, NINA.Sequencer",
+                                "BeforeWaitForSafe": {
                                   "$id": "244",
-                                  "$type": "NINA.Plugin.SequencerPlus.IfContainer, NINA.Plugin.SequencerPlus",
+                                  "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
                                   "Strategy": {
                                     "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                                   },
-                                  "Name": "When Becomes Unsafe",
+                                  "Name": "Before Waiting For Safety",
                                   "Conditions": {
                                     "$id": "245",
                                     "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
@@ -1907,36 +1907,86 @@
                                     "$values": []
                                   },
                                   "Parent": {
-                                    "$ref": "230"
+                                    "$id": "252",
+                                    "$type": "NINA.Sequencer.Utility.TriggerRunnerRootContextContainer, NINA.Sequencer",
+                                    "Strategy": {
+                                      "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+                                    },
+                                    "Name": null,
+                                    "Conditions": {
+                                      "$id": "253",
+                                      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                                      "$values": []
+                                    },
+                                    "IsExpanded": true,
+                                    "Items": {
+                                      "$ref": "3"
+                                    },
+                                    "Triggers": {
+                                      "$id": "254",
+                                      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                                      "$values": []
+                                    },
+                                    "Parent": null,
+                                    "ErrorBehavior": 0,
+                                    "Attempts": 1
+                                  },
+                                  "ErrorBehavior": 0,
+                                  "Attempts": 1
+                                },
+                                "AfterWaitForSafe": {
+                                  "$id": "255",
+                                  "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
+                                  "Strategy": {
+                                    "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+                                  },
+                                  "Name": "After Waiting For Safety",
+                                  "Conditions": {
+                                    "$id": "256",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": []
+                                  },
+                                  "IsExpanded": true,
+                                  "Items": {
+                                    "$id": "257",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": []
+                                  },
+                                  "Triggers": {
+                                    "$id": "258",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": []
+                                  },
+                                  "Parent": {
+                                    "$ref": "252"
                                   },
                                   "ErrorBehavior": 0,
                                   "Attempts": 1
                                 },
                                 "IsExpanded": true,
-                                "Interrupt": false,
                                 "Parent": {
                                   "$ref": "230"
                                 },
                                 "TriggerRunner": {
-                                  "$id": "252",
+                                  "$id": "259",
                                   "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
                                   "Strategy": {
                                     "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                                   },
                                   "Name": null,
                                   "Conditions": {
-                                    "$id": "253",
+                                    "$id": "260",
                                     "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
                                     "$values": []
                                   },
                                   "IsExpanded": true,
                                   "Items": {
-                                    "$id": "254",
+                                    "$id": "261",
                                     "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                                     "$values": []
                                   },
                                   "Triggers": {
-                                    "$id": "255",
+                                    "$id": "262",
                                     "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                                     "$values": []
                                   },
@@ -1954,31 +2004,31 @@
                           "Attempts": 1
                         },
                         {
-                          "$id": "256",
+                          "$id": "263",
                           "$type": "NINA.Plugin.SequencerPlus.IfThenElse, NINA.Plugin.SequencerPlus",
                           "ElseInstructions": {
-                            "$id": "257",
+                            "$id": "264",
                             "$type": "NINA.Plugin.SequencerPlus.ElseContainer, NINA.Plugin.SequencerPlus",
                             "Strategy": {
                               "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                             },
                             "Name": "Else",
                             "Conditions": {
-                              "$id": "258",
+                              "$id": "265",
                               "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
                               "$values": []
                             },
                             "IsExpanded": true,
                             "Items": {
-                              "$id": "259",
+                              "$id": "266",
                               "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                               "$values": [
                                 {
-                                  "$id": "260",
+                                  "$id": "267",
                                   "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                                  "Text": "SPTEST FAIL DS-05 body ran {dsU0} times while Safety_IsSafe={Safety_IsSafe} (expected 0 while safe)",
+                                  "Text": "SPTEST FAIL DS-05 list ran {dsU0} times while Safety_IsSafe={Safety_IsSafe} (expected 0 while safe)",
                                   "Parent": {
-                                    "$ref": "257"
+                                    "$ref": "264"
                                   },
                                   "ErrorBehavior": 0,
                                   "Attempts": 1
@@ -1986,18 +2036,18 @@
                               ]
                             },
                             "Triggers": {
-                              "$id": "261",
+                              "$id": "268",
                               "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                               "$values": []
                             },
                             "Parent": {
-                              "$ref": "256"
+                              "$ref": "263"
                             },
                             "ErrorBehavior": 0,
                             "Attempts": 1
                           },
                           "PredicateExpression": {
-                            "$id": "262",
+                            "$id": "269",
                             "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
                             "Definition": "dsU0 == 0 && Safety_IsSafe"
                           },
@@ -2006,21 +2056,21 @@
                           },
                           "Name": "assert DS-05",
                           "Conditions": {
-                            "$id": "263",
+                            "$id": "270",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
                             "$values": []
                           },
                           "IsExpanded": true,
                           "Items": {
-                            "$id": "264",
+                            "$id": "271",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                             "$values": [
                               {
-                                "$id": "265",
+                                "$id": "272",
                                 "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
                                 "Text": "SPTEST PASS DS-05",
                                 "Parent": {
-                                  "$ref": "256"
+                                  "$ref": "263"
                                 },
                                 "ErrorBehavior": 0,
                                 "Attempts": 1
@@ -2028,7 +2078,7 @@
                             ]
                           },
                           "Triggers": {
-                            "$id": "266",
+                            "$id": "273",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                             "$values": []
                           },
@@ -2043,7 +2093,7 @@
                       ]
                     },
                     "Triggers": {
-                      "$id": "267",
+                      "$id": "274",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                       "$values": []
                     },
@@ -2054,76 +2104,76 @@
                     "Attempts": 1
                   },
                   {
-                    "$id": "268",
+                    "$id": "275",
                     "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
                     "Strategy": {
                       "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                     },
                     "Name": "DS-06 Safe Trigger keeps its inner trigger inactive while unsafe (interactive)",
                     "Conditions": {
-                      "$id": "269",
+                      "$id": "276",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
                       "$values": []
                     },
                     "IsExpanded": true,
                     "Items": {
-                      "$id": "270",
+                      "$id": "277",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                       "$values": [
                         {
-                          "$id": "271",
+                          "$id": "278",
                           "$type": "NINA.Sequencer.SequenceItem.Expressions.Variable, NINA.Sequencer",
                           "OriginalDefinition": "0",
                           "Expr": {
-                            "$id": "272",
+                            "$id": "279",
                             "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
                             "Definition": ""
                           },
                           "Identifier": "dsTu",
                           "Parent": {
-                            "$ref": "268"
+                            "$ref": "275"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
                         },
                         {
-                          "$id": "273",
+                          "$id": "280",
                           "$type": "NINA.Sequencer.SequenceItem.Expressions.Variable, NINA.Sequencer",
                           "OriginalDefinition": "0",
                           "Expr": {
-                            "$id": "274",
+                            "$id": "281",
                             "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
                             "Definition": ""
                           },
                           "Identifier": "dsUns",
                           "Parent": {
-                            "$ref": "268"
+                            "$ref": "275"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
                         },
                         {
-                          "$id": "275",
+                          "$id": "282",
                           "$type": "NINA.Plugin.SequencerPlus.Break, NINA.Plugin.SequencerPlus",
                           "Time": 43200,
                           "InFlight": false,
                           "Reason": "SPTEST DS-06: untick Safe in the safety monitor simulator now, wait 3 s, then press Continue",
                           "Parent": {
-                            "$ref": "268"
+                            "$ref": "275"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
                         },
                         {
-                          "$id": "276",
+                          "$id": "283",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan, NINA.Sequencer",
                           "TimeExpression": {
-                            "$id": "277",
+                            "$id": "284",
                             "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
                             "Definition": "3"
                           },
                           "Parent": {
-                            "$ref": "268"
+                            "$ref": "275"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1,
@@ -2131,53 +2181,53 @@
                           "TimeDefinition": "3"
                         },
                         {
-                          "$id": "278",
+                          "$id": "285",
                           "$type": "NINA.Sequencer.SequenceItem.Expressions.ResetVariable, NINA.Sequencer",
                           "Expr": {
-                            "$id": "279",
+                            "$id": "286",
                             "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
                             "Definition": "if(Safety_IsSafe, 0, 1)"
                           },
                           "Variable": "dsUns",
                           "Parent": {
-                            "$ref": "268"
+                            "$ref": "275"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
                         },
                         {
-                          "$id": "280",
+                          "$id": "287",
                           "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
                           "Strategy": {
                             "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                           },
                           "Name": "DS-06 C",
                           "Conditions": {
-                            "$id": "281",
+                            "$id": "288",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
                             "$values": []
                           },
                           "IsExpanded": true,
                           "Items": {
-                            "$id": "282",
+                            "$id": "289",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                             "$values": [
                               {
-                                "$id": "283",
+                                "$id": "290",
                                 "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
                                 "Text": "SPTEST INFO DS-06 a",
                                 "Parent": {
-                                  "$ref": "280"
+                                  "$ref": "287"
                                 },
                                 "ErrorBehavior": 0,
                                 "Attempts": 1
                               },
                               {
-                                "$id": "284",
+                                "$id": "291",
                                 "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
                                 "Text": "SPTEST INFO DS-06 b",
                                 "Parent": {
-                                  "$ref": "280"
+                                  "$ref": "287"
                                 },
                                 "ErrorBehavior": 0,
                                 "Attempts": 1
@@ -2185,68 +2235,68 @@
                             ]
                           },
                           "Triggers": {
-                            "$id": "285",
+                            "$id": "292",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                             "$values": [
                               {
-                                "$id": "286",
+                                "$id": "293",
                                 "$type": "NINA.Plugin.SequencerPlus.SafeTrigger, NINA.Plugin.SequencerPlus",
                                 "Parent": {
-                                  "$ref": "280"
+                                  "$ref": "287"
                                 },
                                 "TriggerRunner": {
-                                  "$id": "287",
+                                  "$id": "294",
                                   "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
                                   "Strategy": {
                                     "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                                   },
                                   "Name": null,
                                   "Conditions": {
-                                    "$id": "288",
+                                    "$id": "295",
                                     "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
                                     "$values": []
                                   },
                                   "IsExpanded": true,
                                   "Items": {
-                                    "$id": "289",
+                                    "$id": "296",
                                     "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                                     "$values": []
                                   },
                                   "Triggers": {
-                                    "$id": "290",
+                                    "$id": "297",
                                     "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                                     "$values": [
                                       {
-                                        "$id": "291",
+                                        "$id": "298",
                                         "$type": "NINA.Plugin.SequencerPlus.InterruptTrigger, NINA.Plugin.SequencerPlus",
                                         "Runner": {
-                                          "$id": "292",
+                                          "$id": "299",
                                           "$type": "NINA.Plugin.SequencerPlus.IfContainer, NINA.Plugin.SequencerPlus",
                                           "Strategy": {
                                             "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                                           },
                                           "Name": null,
                                           "Conditions": {
-                                            "$id": "293",
+                                            "$id": "300",
                                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
                                             "$values": []
                                           },
                                           "IsExpanded": true,
                                           "Items": {
-                                            "$id": "294",
+                                            "$id": "301",
                                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                                             "$values": [
                                               {
-                                                "$id": "295",
+                                                "$id": "302",
                                                 "$type": "NINA.Sequencer.SequenceItem.Expressions.ResetVariable, NINA.Sequencer",
                                                 "Expr": {
-                                                  "$id": "296",
+                                                  "$id": "303",
                                                   "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
                                                   "Definition": "dsTu + 1"
                                                 },
                                                 "Variable": "dsTu",
                                                 "Parent": {
-                                                  "$ref": "292"
+                                                  "$ref": "299"
                                                 },
                                                 "ErrorBehavior": 0,
                                                 "Attempts": 1
@@ -2254,40 +2304,40 @@
                                             ]
                                           },
                                           "Triggers": {
-                                            "$id": "297",
+                                            "$id": "304",
                                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                                             "$values": []
                                           },
                                           "Parent": {
-                                            "$ref": "287"
+                                            "$ref": "294"
                                           },
                                           "ErrorBehavior": 0,
                                           "Attempts": 1
                                         },
                                         "IsExpanded": true,
                                         "Parent": {
-                                          "$ref": "287"
+                                          "$ref": "294"
                                         },
                                         "TriggerRunner": {
-                                          "$id": "298",
+                                          "$id": "305",
                                           "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
                                           "Strategy": {
                                             "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                                           },
                                           "Name": null,
                                           "Conditions": {
-                                            "$id": "299",
+                                            "$id": "306",
                                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
                                             "$values": []
                                           },
                                           "IsExpanded": true,
                                           "Items": {
-                                            "$id": "300",
+                                            "$id": "307",
                                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                                             "$values": []
                                           },
                                           "Triggers": {
-                                            "$id": "301",
+                                            "$id": "308",
                                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                                             "$values": []
                                           },
@@ -2299,7 +2349,7 @@
                                     ]
                                   },
                                   "Parent": {
-                                    "$ref": "280"
+                                    "$ref": "287"
                                   },
                                   "ErrorBehavior": 0,
                                   "Attempts": 1
@@ -2308,37 +2358,37 @@
                             ]
                           },
                           "Parent": {
-                            "$ref": "268"
+                            "$ref": "275"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
                         },
                         {
-                          "$id": "302",
+                          "$id": "309",
                           "$type": "NINA.Plugin.SequencerPlus.IfThenElse, NINA.Plugin.SequencerPlus",
                           "ElseInstructions": {
-                            "$id": "303",
+                            "$id": "310",
                             "$type": "NINA.Plugin.SequencerPlus.ElseContainer, NINA.Plugin.SequencerPlus",
                             "Strategy": {
                               "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                             },
                             "Name": "Else",
                             "Conditions": {
-                              "$id": "304",
+                              "$id": "311",
                               "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
                               "$values": []
                             },
                             "IsExpanded": true,
                             "Items": {
-                              "$id": "305",
+                              "$id": "312",
                               "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                               "$values": [
                                 {
-                                  "$id": "306",
+                                  "$id": "313",
                                   "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
                                   "Text": "SPTEST FAIL DS-06 monitor unsafe={dsUns} (0 = Safe was not unticked, so nothing was tested), inner trigger ran {dsTu} times (expected 0)",
                                   "Parent": {
-                                    "$ref": "303"
+                                    "$ref": "310"
                                   },
                                   "ErrorBehavior": 0,
                                   "Attempts": 1
@@ -2346,18 +2396,18 @@
                               ]
                             },
                             "Triggers": {
-                              "$id": "307",
+                              "$id": "314",
                               "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                               "$values": []
                             },
                             "Parent": {
-                              "$ref": "302"
+                              "$ref": "309"
                             },
                             "ErrorBehavior": 0,
                             "Attempts": 1
                           },
                           "PredicateExpression": {
-                            "$id": "308",
+                            "$id": "315",
                             "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
                             "Definition": "dsUns == 1 && dsTu == 0"
                           },
@@ -2366,21 +2416,21 @@
                           },
                           "Name": "assert DS-06",
                           "Conditions": {
-                            "$id": "309",
+                            "$id": "316",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
                             "$values": []
                           },
                           "IsExpanded": true,
                           "Items": {
-                            "$id": "310",
+                            "$id": "317",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                             "$values": [
                               {
-                                "$id": "311",
+                                "$id": "318",
                                 "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
                                 "Text": "SPTEST PASS DS-06",
                                 "Parent": {
-                                  "$ref": "302"
+                                  "$ref": "309"
                                 },
                                 "ErrorBehavior": 0,
                                 "Attempts": 1
@@ -2388,12 +2438,12 @@
                             ]
                           },
                           "Triggers": {
-                            "$id": "312",
+                            "$id": "319",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                             "$values": []
                           },
                           "Parent": {
-                            "$ref": "268"
+                            "$ref": "275"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1,
@@ -2403,7 +2453,7 @@
                       ]
                     },
                     "Triggers": {
-                      "$id": "313",
+                      "$id": "320",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                       "$values": []
                     },
@@ -2414,91 +2464,107 @@
                     "Attempts": 1
                   },
                   {
-                    "$id": "314",
+                    "$id": "321",
                     "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
                     "Strategy": {
                       "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                     },
-                    "Name": "DS-07 When Becomes Unsafe fires while unsafe and stops once safe again (interactive)",
+                    "Name": "DS-07 Trigger On Unsafe runs its list once while unsafe and goes on once safe again (interactive)",
                     "Conditions": {
-                      "$id": "315",
+                      "$id": "322",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
                       "$values": []
                     },
                     "IsExpanded": true,
                     "Items": {
-                      "$id": "316",
+                      "$id": "323",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                       "$values": [
                         {
-                          "$id": "317",
-                          "$type": "NINA.Sequencer.SequenceItem.Expressions.Variable, NINA.Sequencer",
+                          "$id": "324",
+                          "$type": "NINA.Sequencer.SequenceItem.Expressions.GlobalVariable, NINA.Sequencer",
                           "OriginalDefinition": "0",
                           "Expr": {
-                            "$id": "318",
+                            "$id": "325",
                             "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
                             "Definition": ""
                           },
                           "Identifier": "dsU",
                           "Parent": {
-                            "$ref": "314"
+                            "$ref": "321"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
                         },
                         {
-                          "$id": "319",
+                          "$id": "326",
+                          "$type": "NINA.Sequencer.SequenceItem.Expressions.GlobalVariable, NINA.Sequencer",
+                          "OriginalDefinition": "0",
+                          "Expr": {
+                            "$id": "327",
+                            "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                            "Definition": ""
+                          },
+                          "Identifier": "dsUa",
+                          "Parent": {
+                            "$ref": "321"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "328",
                           "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
                           "Strategy": {
                             "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                           },
                           "Name": "DS-07 C",
                           "Conditions": {
-                            "$id": "320",
+                            "$id": "329",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
                             "$values": [
                               {
-                                "$id": "321",
+                                "$id": "330",
                                 "$type": "NINA.Sequencer.Conditions.LoopCondition, NINA.Sequencer",
                                 "CompletedIterations": 0,
                                 "IterationsExpression": {
-                                  "$id": "322",
+                                  "$id": "331",
                                   "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
                                   "Definition": "1"
                                 },
                                 "Parent": {
-                                  "$ref": "319"
+                                  "$ref": "328"
                                 },
                                 "Iterations": 1,
                                 "IterationsDefinition": "1"
                               },
                               {
-                                "$id": "323",
+                                "$id": "332",
                                 "$type": "NINA.Sequencer.Conditions.TimeSpanCondition, NINA.Sequencer",
                                 "Hours": 0,
                                 "Minutes": 0,
                                 "Seconds": 150,
                                 "Parent": {
-                                  "$ref": "319"
+                                  "$ref": "328"
                                 }
                               }
                             ]
                           },
                           "IsExpanded": true,
                           "Items": {
-                            "$id": "324",
+                            "$id": "333",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                             "$values": [
                               {
-                                "$id": "325",
+                                "$id": "334",
                                 "$type": "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan, NINA.Sequencer",
                                 "TimeExpression": {
-                                  "$id": "326",
+                                  "$id": "335",
                                   "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
                                   "Definition": "2"
                                 },
                                 "Parent": {
-                                  "$ref": "319"
+                                  "$ref": "328"
                                 },
                                 "ErrorBehavior": 0,
                                 "Attempts": 1,
@@ -2506,15 +2572,15 @@
                                 "TimeDefinition": "2"
                               },
                               {
-                                "$id": "327",
+                                "$id": "336",
                                 "$type": "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan, NINA.Sequencer",
                                 "TimeExpression": {
-                                  "$id": "328",
+                                  "$id": "337",
                                   "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
                                   "Definition": "2"
                                 },
                                 "Parent": {
-                                  "$ref": "319"
+                                  "$ref": "328"
                                 },
                                 "ErrorBehavior": 0,
                                 "Attempts": 1,
@@ -2522,15 +2588,15 @@
                                 "TimeDefinition": "2"
                               },
                               {
-                                "$id": "329",
+                                "$id": "338",
                                 "$type": "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan, NINA.Sequencer",
                                 "TimeExpression": {
-                                  "$id": "330",
+                                  "$id": "339",
                                   "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
                                   "Definition": "2"
                                 },
                                 "Parent": {
-                                  "$ref": "319"
+                                  "$ref": "328"
                                 },
                                 "ErrorBehavior": 0,
                                 "Attempts": 1,
@@ -2538,15 +2604,15 @@
                                 "TimeDefinition": "2"
                               },
                               {
-                                "$id": "331",
+                                "$id": "340",
                                 "$type": "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan, NINA.Sequencer",
                                 "TimeExpression": {
-                                  "$id": "332",
+                                  "$id": "341",
                                   "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
                                   "Definition": "2"
                                 },
                                 "Parent": {
-                                  "$ref": "319"
+                                  "$ref": "328"
                                 },
                                 "ErrorBehavior": 0,
                                 "Attempts": 1,
@@ -2554,15 +2620,15 @@
                                 "TimeDefinition": "2"
                               },
                               {
-                                "$id": "333",
+                                "$id": "342",
                                 "$type": "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan, NINA.Sequencer",
                                 "TimeExpression": {
-                                  "$id": "334",
+                                  "$id": "343",
                                   "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
                                   "Definition": "2"
                                 },
                                 "Parent": {
-                                  "$ref": "319"
+                                  "$ref": "328"
                                 },
                                 "ErrorBehavior": 0,
                                 "Attempts": 1,
@@ -2572,97 +2638,19 @@
                             ]
                           },
                           "Triggers": {
-                            "$id": "335",
+                            "$id": "344",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                             "$values": [
                               {
-                                "$id": "336",
-                                "$type": "NINA.Plugin.SequencerPlus.WhenUnsafe, NINA.Plugin.SequencerPlus",
-                                "Instructions": {
-                                  "$id": "337",
-                                  "$type": "NINA.Plugin.SequencerPlus.IfContainer, NINA.Plugin.SequencerPlus",
-                                  "Strategy": {
-                                    "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
-                                  },
-                                  "Name": "When Becomes Unsafe",
-                                  "Conditions": {
-                                    "$id": "338",
-                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
-                                    "$values": []
-                                  },
-                                  "IsExpanded": true,
-                                  "Items": {
-                                    "$id": "339",
-                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
-                                    "$values": [
-                                      {
-                                        "$id": "340",
-                                        "$type": "NINA.Sequencer.SequenceItem.Expressions.ResetVariable, NINA.Sequencer",
-                                        "Expr": {
-                                          "$id": "341",
-                                          "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
-                                          "Definition": "dsU + 1"
-                                        },
-                                        "Variable": "dsU",
-                                        "Parent": {
-                                          "$ref": "337"
-                                        },
-                                        "ErrorBehavior": 0,
-                                        "Attempts": 1
-                                      },
-                                      {
-                                        "$id": "342",
-                                        "$type": "NINA.Plugin.SequencerPlus.Break, NINA.Plugin.SequencerPlus",
-                                        "Time": 43200,
-                                        "InFlight": false,
-                                        "Reason": "SPTEST DS-07: When Becomes Unsafe fired. Tick Safe again now, wait 3 s, then press Continue",
-                                        "Parent": {
-                                          "$ref": "337"
-                                        },
-                                        "ErrorBehavior": 0,
-                                        "Attempts": 1
-                                      },
-                                      {
-                                        "$id": "343",
-                                        "$type": "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan, NINA.Sequencer",
-                                        "TimeExpression": {
-                                          "$id": "344",
-                                          "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
-                                          "Definition": "3"
-                                        },
-                                        "Parent": {
-                                          "$ref": "337"
-                                        },
-                                        "ErrorBehavior": 0,
-                                        "Attempts": 1,
-                                        "Time": 3.0,
-                                        "TimeDefinition": "3"
-                                      }
-                                    ]
-                                  },
-                                  "Triggers": {
-                                    "$id": "345",
-                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
-                                    "$values": []
-                                  },
-                                  "Parent": {
-                                    "$ref": "319"
-                                  },
-                                  "ErrorBehavior": 0,
-                                  "Attempts": 1
-                                },
-                                "IsExpanded": true,
-                                "Interrupt": false,
-                                "Parent": {
-                                  "$ref": "319"
-                                },
-                                "TriggerRunner": {
+                                "$id": "345",
+                                "$type": "NINA.Sequencer.Trigger.SafetyMonitor.TriggerOnUnsafe, NINA.Sequencer",
+                                "BeforeWaitForSafe": {
                                   "$id": "346",
                                   "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
                                   "Strategy": {
                                     "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                                   },
-                                  "Name": null,
+                                  "Name": "Before Waiting For Safety",
                                   "Conditions": {
                                     "$id": "347",
                                     "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
@@ -2672,10 +2660,154 @@
                                   "Items": {
                                     "$id": "348",
                                     "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": [
+                                      {
+                                        "$id": "349",
+                                        "$type": "NINA.Sequencer.SequenceItem.Expressions.ResetVariable, NINA.Sequencer",
+                                        "Expr": {
+                                          "$id": "350",
+                                          "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                                          "Definition": "dsU + 1"
+                                        },
+                                        "Variable": "dsU",
+                                        "Parent": {
+                                          "$ref": "346"
+                                        },
+                                        "ErrorBehavior": 0,
+                                        "Attempts": 1
+                                      },
+                                      {
+                                        "$id": "351",
+                                        "$type": "NINA.Plugin.SequencerPlus.Break, NINA.Plugin.SequencerPlus",
+                                        "Time": 43200,
+                                        "InFlight": false,
+                                        "Reason": "SPTEST DS-07: Trigger On Unsafe fired. Tick Safe again now, wait 3 s, then press Continue",
+                                        "Parent": {
+                                          "$ref": "346"
+                                        },
+                                        "ErrorBehavior": 0,
+                                        "Attempts": 1
+                                      }
+                                    ]
+                                  },
+                                  "Triggers": {
+                                    "$id": "352",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": []
+                                  },
+                                  "Parent": {
+                                    "$id": "353",
+                                    "$type": "NINA.Sequencer.Utility.TriggerRunnerRootContextContainer, NINA.Sequencer",
+                                    "Strategy": {
+                                      "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+                                    },
+                                    "Name": null,
+                                    "Conditions": {
+                                      "$id": "354",
+                                      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                                      "$values": []
+                                    },
+                                    "IsExpanded": true,
+                                    "Items": {
+                                      "$ref": "3"
+                                    },
+                                    "Triggers": {
+                                      "$id": "355",
+                                      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                                      "$values": []
+                                    },
+                                    "Parent": null,
+                                    "ErrorBehavior": 0,
+                                    "Attempts": 1
+                                  },
+                                  "ErrorBehavior": 0,
+                                  "Attempts": 1
+                                },
+                                "AfterWaitForSafe": {
+                                  "$id": "356",
+                                  "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
+                                  "Strategy": {
+                                    "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+                                  },
+                                  "Name": "After Waiting For Safety",
+                                  "Conditions": {
+                                    "$id": "357",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": []
+                                  },
+                                  "IsExpanded": true,
+                                  "Items": {
+                                    "$id": "358",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": [
+                                      {
+                                        "$id": "359",
+                                        "$type": "NINA.Sequencer.SequenceItem.Expressions.ResetVariable, NINA.Sequencer",
+                                        "Expr": {
+                                          "$id": "360",
+                                          "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                                          "Definition": "dsUa + 1"
+                                        },
+                                        "Variable": "dsUa",
+                                        "Parent": {
+                                          "$ref": "356"
+                                        },
+                                        "ErrorBehavior": 0,
+                                        "Attempts": 1
+                                      },
+                                      {
+                                        "$id": "361",
+                                        "$type": "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan, NINA.Sequencer",
+                                        "TimeExpression": {
+                                          "$id": "362",
+                                          "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
+                                          "Definition": "3"
+                                        },
+                                        "Parent": {
+                                          "$ref": "356"
+                                        },
+                                        "ErrorBehavior": 0,
+                                        "Attempts": 1,
+                                        "Time": 3.0,
+                                        "TimeDefinition": "3"
+                                      }
+                                    ]
+                                  },
+                                  "Triggers": {
+                                    "$id": "363",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": []
+                                  },
+                                  "Parent": {
+                                    "$ref": "353"
+                                  },
+                                  "ErrorBehavior": 0,
+                                  "Attempts": 1
+                                },
+                                "IsExpanded": true,
+                                "Parent": {
+                                  "$ref": "328"
+                                },
+                                "TriggerRunner": {
+                                  "$id": "364",
+                                  "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
+                                  "Strategy": {
+                                    "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
+                                  },
+                                  "Name": null,
+                                  "Conditions": {
+                                    "$id": "365",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
+                                    "$values": []
+                                  },
+                                  "IsExpanded": true,
+                                  "Items": {
+                                    "$id": "366",
+                                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                                     "$values": []
                                   },
                                   "Triggers": {
-                                    "$id": "349",
+                                    "$id": "367",
                                     "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                                     "$values": []
                                   },
@@ -2687,37 +2819,37 @@
                             ]
                           },
                           "Parent": {
-                            "$ref": "314"
+                            "$ref": "321"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
                         },
                         {
-                          "$id": "350",
+                          "$id": "368",
                           "$type": "NINA.Plugin.SequencerPlus.IfThenElse, NINA.Plugin.SequencerPlus",
                           "ElseInstructions": {
-                            "$id": "351",
+                            "$id": "369",
                             "$type": "NINA.Plugin.SequencerPlus.ElseContainer, NINA.Plugin.SequencerPlus",
                             "Strategy": {
                               "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                             },
                             "Name": "Else",
                             "Conditions": {
-                              "$id": "352",
+                              "$id": "370",
                               "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
                               "$values": []
                             },
                             "IsExpanded": true,
                             "Items": {
-                              "$id": "353",
+                              "$id": "371",
                               "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                               "$values": [
                                 {
-                                  "$id": "354",
+                                  "$id": "372",
                                   "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                                  "Text": "SPTEST FAIL DS-07 body ran {dsU} times, Safety_IsSafe={Safety_IsSafe} at the end (expected 1-3 and safe)",
+                                  "Text": "SPTEST FAIL DS-07 list before waiting ran {dsU} times, after {dsUa} times, Safety_IsSafe={Safety_IsSafe} at the end (expected 1, 1 and safe)",
                                   "Parent": {
-                                    "$ref": "351"
+                                    "$ref": "369"
                                   },
                                   "ErrorBehavior": 0,
                                   "Attempts": 1
@@ -2725,41 +2857,41 @@
                               ]
                             },
                             "Triggers": {
-                              "$id": "355",
+                              "$id": "373",
                               "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                               "$values": []
                             },
                             "Parent": {
-                              "$ref": "350"
+                              "$ref": "368"
                             },
                             "ErrorBehavior": 0,
                             "Attempts": 1
                           },
                           "PredicateExpression": {
-                            "$id": "356",
+                            "$id": "374",
                             "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
-                            "Definition": "dsU >= 1 && dsU <= 3 && Safety_IsSafe"
+                            "Definition": "dsU == 1 && dsUa == 1 && Safety_IsSafe"
                           },
                           "Strategy": {
                             "$type": "NINA.Sequencer.Container.ExecutionStrategy.ConditionalStrategy, NINA.Sequencer"
                           },
                           "Name": "assert DS-07",
                           "Conditions": {
-                            "$id": "357",
+                            "$id": "375",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
                             "$values": []
                           },
                           "IsExpanded": true,
                           "Items": {
-                            "$id": "358",
+                            "$id": "376",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                             "$values": [
                               {
-                                "$id": "359",
+                                "$id": "377",
                                 "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
                                 "Text": "SPTEST PASS DS-07",
                                 "Parent": {
-                                  "$ref": "350"
+                                  "$ref": "368"
                                 },
                                 "ErrorBehavior": 0,
                                 "Attempts": 1
@@ -2767,22 +2899,22 @@
                             ]
                           },
                           "Triggers": {
-                            "$id": "360",
+                            "$id": "378",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                             "$values": []
                           },
                           "Parent": {
-                            "$ref": "314"
+                            "$ref": "321"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1,
                           "Predicate": "NaN",
-                          "PredicateDefinition": "dsU >= 1 && dsU <= 3 && Safety_IsSafe"
+                          "PredicateDefinition": "dsU == 1 && dsUa == 1 && Safety_IsSafe"
                         }
                       ]
                     },
                     "Triggers": {
-                      "$id": "361",
+                      "$id": "379",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                       "$values": []
                     },
@@ -2793,7 +2925,7 @@
                     "Attempts": 1
                   },
                   {
-                    "$id": "362",
+                    "$id": "380",
                     "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
                     "Text": "SPTEST DONE DS",
                     "Parent": {
@@ -2805,7 +2937,7 @@
                 ]
               },
               "Triggers": {
-                "$id": "363",
+                "$id": "381",
                 "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                 "$values": []
               },
@@ -2818,7 +2950,7 @@
           ]
         },
         "Triggers": {
-          "$id": "364",
+          "$id": "382",
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
           "$values": []
         },
@@ -2829,28 +2961,28 @@
         "Attempts": 1
       },
       {
-        "$id": "365",
+        "$id": "383",
         "$type": "NINA.Sequencer.Container.EndAreaContainer, NINA.Sequencer",
         "Strategy": {
           "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
         },
         "Name": "End",
         "Conditions": {
-          "$id": "366",
+          "$id": "384",
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
           "$values": []
         },
         "IsExpanded": true,
         "Items": {
-          "$id": "367",
+          "$id": "385",
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
           "$values": [
             {
-              "$id": "368",
+              "$id": "386",
               "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
               "Text": "SPTEST END DS",
               "Parent": {
-                "$ref": "365"
+                "$ref": "383"
               },
               "ErrorBehavior": 0,
               "Attempts": 1
@@ -2858,7 +2990,7 @@
           ]
         },
         "Triggers": {
-          "$id": "369",
+          "$id": "387",
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
           "$values": []
         },
@@ -2871,7 +3003,7 @@
     ]
   },
   "Triggers": {
-    "$id": "370",
+    "$id": "388",
     "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
     "$values": []
   },

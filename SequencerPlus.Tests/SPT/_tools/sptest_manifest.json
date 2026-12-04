@@ -3521,7 +3521,7 @@
         },
         {
           "id": "DS-05",
-          "title": "When Becomes Unsafe does not fire while the monitor is safe",
+          "title": "Trigger On Unsafe (what When Becomes Unsafe becomes without SAFE) does not fire while the monitor is safe",
           "area": "safety",
           "kind": "auto",
           "passes": 1,
@@ -3533,20 +3533,19 @@
           "invalidatedBy": [],
           "knownIssue": null,
           "focus": [
-            "NINA.Plugin.SequencerPlus.WhenUnsafe"
+            "NINA.Sequencer.Trigger.SafetyMonitor.TriggerOnUnsafe"
           ],
           "uses": [
             "NINA.Plugin.SequencerPlus.ElseContainer",
-            "NINA.Plugin.SequencerPlus.IfContainer",
             "NINA.Plugin.SequencerPlus.IfThenElse",
-            "NINA.Plugin.SequencerPlus.WhenUnsafe",
             "NINA.Sequencer.Conditions.LoopCondition",
             "NINA.Sequencer.Conditions.TimeSpanCondition",
             "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.GlobalVariable",
             "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
-            "NINA.Sequencer.SequenceItem.Expressions.Variable",
             "NINA.Sequencer.SequenceItem.Utility.Annotation",
-            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan",
+            "NINA.Sequencer.Trigger.SafetyMonitor.TriggerOnUnsafe"
           ],
           "expect": null,
           "notes": null,
@@ -3588,7 +3587,7 @@
         },
         {
           "id": "DS-07",
-          "title": "When Becomes Unsafe fires while unsafe and stops once safe again (interactive)",
+          "title": "Trigger On Unsafe runs its list once while unsafe and goes on once safe again (interactive)",
           "area": "safety",
           "kind": "auto",
           "passes": 1,
@@ -3600,25 +3599,24 @@
           "invalidatedBy": [],
           "knownIssue": null,
           "focus": [
-            "NINA.Plugin.SequencerPlus.WhenUnsafe",
+            "NINA.Sequencer.Trigger.SafetyMonitor.TriggerOnUnsafe",
             "NINA.Plugin.SequencerPlus.Break"
           ],
           "uses": [
             "NINA.Plugin.SequencerPlus.Break",
             "NINA.Plugin.SequencerPlus.ElseContainer",
-            "NINA.Plugin.SequencerPlus.IfContainer",
             "NINA.Plugin.SequencerPlus.IfThenElse",
-            "NINA.Plugin.SequencerPlus.WhenUnsafe",
             "NINA.Sequencer.Conditions.LoopCondition",
             "NINA.Sequencer.Conditions.TimeSpanCondition",
             "NINA.Sequencer.Container.SequentialContainer",
+            "NINA.Sequencer.SequenceItem.Expressions.GlobalVariable",
             "NINA.Sequencer.SequenceItem.Expressions.ResetVariable",
-            "NINA.Sequencer.SequenceItem.Expressions.Variable",
             "NINA.Sequencer.SequenceItem.Utility.Annotation",
-            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan"
+            "NINA.Sequencer.SequenceItem.Utility.WaitForTimeSpan",
+            "NINA.Sequencer.Trigger.SafetyMonitor.TriggerOnUnsafe"
           ],
           "expect": null,
-          "notes": "Runs right after DS-06, while Safe is still unticked. The 150 s Loop for Time Span bounds it if Safe is never ticked again.",
+          "notes": "Runs right after DS-06, while Safe is still unticked. The 150 s Loop for Time Span bounds it if Safe is never ticked again. Trigger On Unsafe runs its list once, waits until safe and runs the rest; When Becomes Unsafe re-ran its list while unsafe.",
           "minBuild": null
         }
       ]

@@ -17,9 +17,14 @@ Changed on 2026-12-04 for the removal of Template by Reference, which NINA 3.3's
 with NINA linked templates instead (`TemplateReferenceConversion.cs`). FT-T01/FT-T02 now test NINA linked templates, the catalogue holds one
 among the NINA mapping targets, SPT-30's VP-LT is a linked template to a missing template, and C6 no longer applies.
 
-**Scope (as interpreted):** (1) 100 % of the S+ v4 MEF exports (39 sequence-entity types) plus the 13 S+ expression functions; (2) each of the 26
-NINA 3.3 target types of `SequencerPlusUpgrader.cs` and `TemplateReferenceConversion.cs` at least once, plus any NINA item needed to drive an S+
-item; (3) NOT NINA's full catalogue and
+Changed again on 2026-12-04 for When Becomes Unsafe, which stays a Sequencer+ trigger only in a sequence that uses `SAFE` and otherwise opens
+as NINA 3.3's Trigger On Unsafe (`WhenUnsafeConversion.cs`): SPT-10's DS-05/DS-07 now test Trigger On Unsafe, with global counters because
+its lists see only global variables; the catalogue defines `SAFE`, so that its When Becomes Unsafe stays one, and holds a Trigger On Unsafe
+among the NINA mapping targets.
+
+**Scope (as interpreted):** (1) 100 % of the S+ v4 MEF exports (39 sequence-entity types) plus the 13 S+ expression functions; (2) each of the 27
+NINA 3.3 target types of `SequencerPlusUpgrader.cs`, `TemplateReferenceConversion.cs` and `WhenUnsafeConversion.cs` at least once, plus any NINA
+item needed to drive an S+ item; (3) NOT NINA's full catalogue and
 NOT v3-format files for the upgrader (see "Not covered").
 
 ## Contents
@@ -32,7 +37,7 @@ NOT v3-format files for the upgrader (see "Not covered").
 | `SPT-03 Triggers (no equipment).json` | none | yes, unattended | ~25 s | When, Conditional Trigger, DIY Trigger, Interrupt Trigger, Autofocus Trigger (custom body), Relaxed Loop |
 | `SPT-04 End Sequence (no equipment).json` | none | yes, unattended | <5 s | End Sequence (own file: it ends the Target area) |
 | `SPT-05 Safety logic via SAFE variable (no equipment).json` | none | yes, unattended | ~15 s | When Becomes Unsafe / Once Safe / Wait Until Safe + driven by the S+ `SAFE` variable |
-| `SPT-10 Safety monitor (simulator).json` | safety monitor | yes, prerequisites | 1-3 min, DS-06/07 interactive | Once Safe, Safe Trigger, Wait Until Safe, When Becomes Unsafe with the real (simulated) monitor, Safety_ symbols |
+| `SPT-10 Safety monitor (simulator).json` | safety monitor | yes, prerequisites | 1-3 min, DS-06/07 interactive | Once Safe, Safe Trigger, Wait Until Safe, Trigger On Unsafe (what When Becomes Unsafe becomes without `SAFE`) with the real (simulated) monitor, Safety_ symbols |
 | `SPT-11 Mount, rotator, dome (simulators).json` | mount, rotator, dome | yes, **simulators only** | 2-3 min | Slew Alt/Az & Ra/Dec, DIY Meridian Flip Trigger (F2, custom body, no flip), Flip Rotator, Rotate Image, rotator & dome |
 | `SPT-12 Camera, focuser, switch, guider (simulators).json` | camera, focuser, filter wheel, switch, guider, mount | yes, **simulators only** | 1-2 min | Take (Many/Smart) Exposure, Cool/Warm Camera, focuser, Set Switch Value (F3), Dither, Add Image Pattern, Autofocus Trigger default |
 | `SPT-13 F1 Center After Drift inside S+ triggers (advanced).json` | mount, camera with solvable frames, plate solver | yes, advanced prerequisites | 3-5 min | F1 |
@@ -255,13 +260,15 @@ Succeed react.
 ## Safety and side effects
 
 - No suite auto-runs, connects equipment or uses `-r`. `SPT-00` and `SPT-20` start with a NINA Message Box ("this file must NOT be run, press
-  Cancel") followed by an End Sequence, so an accidental Start runs nothing; `SPT-20` also defines `SAFE = 1` before its When Becomes Unsafe.
+  Cancel") followed by an End Sequence, so an accidental Start runs nothing; both also define `SAFE = 1` before their When Becomes Unsafe
+  (which also keeps it a When Becomes Unsafe when the file opens).
 - Every wait that could hang if the item under test broke is bounded by NINA core (Loop for Time Span + Loop 1x on the instruction set):
   LG-V06 30 s, LG-R01 40 s, LG-W02 30 s, LG-XS01..XS03 300 s, LG-XS04 30 s, TR-RL03 40 s, SF-U01/U02 20 s, SF-O01 20 s, SF-O02 30 s,
   SF-W01 20 s, SF-W02 30 s, DS-02/03 30 s, DS-05 30 s, DS-07 150 s.
   A broken item then FAILs instead of hanging. Wait Indefinitely is escaped by a Loop for Time Span (LG-W01) or End Instruction Set (LG-W02),
   When Becomes Unsafe bodies start with a 1 s wait (a runaway loop is capped at 1 Hz), and S+ Breakpoints continue by themselves after 60 s.
-- All When / When Becomes Unsafe triggers use **Interrupt = off** (with Interrupt on they cancel and restart the whole sequence).
+- All When / When Becomes Unsafe triggers use **Interrupt = off** (with Interrupt on they cancel and restart the whole sequence). Trigger On
+  Unsafe (DS-05/07) has no such option: it always interrupts the running instruction, as NINA's trigger does.
 - SPT-11 slews the mount, turns the rotator and the dome: **simulators only**; its End area stops tracking, the rotator stays at ~190 deg.
   SPT-13 slews and plate-solves. SPT-12 cools the camera to -5 C (DC-05) and its End area switches the cooler off (Warm Camera); DC-09 runs a
   (failing) autofocus, which may leave an autofocus report in NINA's autofocus folder.
@@ -332,14 +339,17 @@ Succeed react.
    were verified again on 1069 only, with NINA's native libraries: 0 Unknown items, 0 "NOT AVAILABLE", no new re-serialization difference.
    On 2026-12-04, after the removal of Template by Reference, all 14 sequences and the 10 templates were regenerated (SPT-00, SPT-02, SPT-20,
    SPT-30 and `SPTEST_TbrBasic` changed) and verified on 1069 only: 0 Unknown items, 0 "NOT AVAILABLE", and no re-serialization difference
-   but Switch Filter's `ComboBoxText` (SPT-00, SPT-12) and SPT-11's Ra.
+   but Switch Filter's `ComboBoxText` (SPT-00, SPT-12) and SPT-11's Ra. Later that day, for When Becomes Unsafe's conversion, all were
+   regenerated again (SPT-00 and SPT-10 changed) and verified on 1069 only, with the same result. Loading SPT-00 and SPT-10 logs one NINA
+   ERROR "Encountered unknown sequence container: NINA.Sequencer.Utility.TriggerRunnerRootContextContainer" per Trigger On Unsafe (SPT-00: 1,
+   SPT-10: 2): NINA 3.3.0.1070 saves the runtime parent of the trigger's lists, as it does for one made in NINA.
 3. **NINA pre-sequence checklist** (NINA's exact `Sequencer.Validate` traversal): **0 issues** for every no-equipment suite (SPT-01..05, 21,
    90) on 1069 and 1037, so they start without the modal. Device suites list only "not connected" / image-folder issues (on pre-1050 builds
    also "Undefined: Safety_/Mount_/Focuser_..." while their devices are not connected, which the prerequisites rule out); `SPT-30` lists
    exactly the designed probe issues; the catalogue lists equipment issues plus the inherent Send-via-Ground-Station / DIY-flip-runner ones.
-4. **Coverage by reflection** over the built plugin: 39/39 exported S+ sequence-entity types present, 26/26 NINA mapping targets, 13/13 S+
-   functions (measured on 2026-12-04, after the removal of Template by Reference; before it: 41/41, of which 40 survived a load, see
-   `TemplateContainer`, and 25/25). See `COVERAGE.md`.
+4. **Coverage by reflection** over the built plugin: 39/39 exported S+ sequence-entity types present, 27/27 NINA mapping targets, 13/13 S+
+   functions (measured on 2026-12-04, after When Becomes Unsafe's conversion; after the removal of Template by Reference: 26/26 targets;
+   before it: 41/41, of which 40 survived a load, see `TemplateContainer`, and 25/25). See `COVERAGE.md`.
 5. **Executed headlessly** in NINA's real sequencer (1069 packages + S+ `s1069`, and the 1037 binaries + the S+ build output), with the log
    checker run on the resulting NINA logs: results above.
 6. **In-app load on the installed NINA 3.3.0.1045** (DEMO profile, nothing connected, never started), one NINA start per file with

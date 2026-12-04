@@ -278,6 +278,12 @@ namespace NINA.Plugin.SequencerPlus {
             ShowWarning(subject + reason + " Once saved, changes to the template no longer reach it.");
         }
 
+        // Finds the file of the template a Template by Reference names, as Convert does; null when there is none.
+        internal static Func<string, string> TemplateFileFinder() {
+            var index = new TemplateIndex(UserTemplatesFolder(), DefaultTemplatesFolder());
+            return name => index.TryFind(name, out TemplateFile file) ? file.Path : null;
+        }
+
         internal static void ResetForTests() {
             templateCache.Clear();
             warnedTemplateFiles.Clear();
