@@ -24,22 +24,15 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         private static readonly string PluginName =
             typeof(SequencerPlusPlugin).Assembly.GetCustomAttribute<AssemblyTitleAttribute>()!.Title;
 
-        private const string PanelSymbolLists = "the Sequencer+ Panel's symbol lists: v3's expression class provided them, "
-            + "NINA's Expression has none; Carl, 30 Nov: restore them in a row of their own";
-
         private const string TriggerBarButtons = "the shared button bar's Reset and Clone on a trigger: NINA's triggers have "
             + "no such commands, the same in v3; Carl, 30 Nov: a row of their own";
 
-        private static readonly string Panel = Path.Combine("SequencerPlus", "Dockable", "DockableTemplates.xaml");
         private static readonly string Instructions = Path.Combine("SequencerPlus", "Views", "WhenTemplates.xaml");
 
         // Dead bindings that stay until a row of their own fixes them, by file, data-context type and path, each with its
         // reason. A listed binding that is no longer dead fails the test, so the list follows.
         private static readonly IReadOnlyDictionary<(string File, string Context, string Path), string> KnownDead =
             new Dictionary<(string, string, string), string> {
-                [(Panel, "SequencerPlusPluginDockable", "Exp.GenericData")] = PanelSymbolLists,
-                [(Panel, "SequencerPlusPluginDockable", "Exp.GaugeSwitchData")] = PanelSymbolLists,
-                [(Panel, "SequencerPlusPluginDockable", "Exp.WeatherData")] = PanelSymbolLists,
                 [(Instructions, "WhenSwitch", "ResetProgressCommand")] = TriggerBarButtons,
                 [(Instructions, "WhenSwitch", "AddCloneToParentCommand")] = TriggerBarButtons,
                 [(Instructions, "WhenUnsafe", "ResetProgressCommand")] = TriggerBarButtons,
