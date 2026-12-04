@@ -14,7 +14,7 @@ using System.Runtime.Versioning;
 
 [assembly: AssemblyTitle("Sequencer+")]
 [assembly: AssemblyDescription("Advanced Sequencer on steroids.\n" +
-    "Adds conditional logic, reusable functions, arrays, safety and custom triggers and a DIY Meridian Flip to the Advanced Sequencer of NINA 3.3, built on NINA's own variables and expressions.")]
+    "Adds conditional logic, reusable functions, arrays, and safety and custom triggers to the Advanced Sequencer of NINA 3.3, built on NINA's own variables and expressions.")]
 
 [assembly: AssemblyCompany(" Carl Björk (Elveteek Sàrl)")]
 [assembly: AssemblyProduct("SequencerPlus")] 

@@ -80,9 +80,9 @@ Sequencer+ adds four new **Triggers** to complement NINA's built-in ones:
 - **Autofocus Trigger** — a one-time trigger you can drop into a running sequence to fire an autofocus as soon as the current instruction completes, useful when you spot a problem during an unattended session.
 - **Interrupt Trigger** — similar to Autofocus Trigger but lets you specify any instruction(s) to execute, rather than being limited to autofocus.
 
-### DIY Meridian Flip
+### Wait to Pass Meridian and Flip Scope
 
-A fully customisable version of the meridian flip. Rather than executing a fixed flip procedure, DIY Meridian Flip exposes all the individual steps — waiting to pass the meridian, performing the flip, recentering, resuming guiding — as editable instructions inside a container. You can reorder, add, or remove steps to suit your exact setup and workflow.
+NINA 3.3's Programmable Meridian Flip lets you run your own instructions before and after the flip, and Sequencer+ 4 converts each DIY Meridian Flip into one when a sequence opens. Its two steps remain as instructions that work anywhere: **Wait to Pass Meridian** stops tracking and waits until the scope is past the meridian by its own 'Minutes after meridian', and **Flip Scope** flips the scope to its target.
 
 ### External Script+
 
