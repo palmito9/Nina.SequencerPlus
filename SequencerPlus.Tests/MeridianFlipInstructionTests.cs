@@ -280,6 +280,21 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         }
 
         [Test]
+        public async Task DomeSynchronizationThatThrows_DoesNotFailTheFlip() {
+            telescope.Setup(m => m.GetCurrentPosition()).Returns(At(3.5, 20));
+            dome.Setup(m => m.GetInfo()).Returns(new DomeInfo { Connected = true, CanSetAzimuth = true });
+            domeFollower.Setup(m => m.IsFollowing).Returns(false);
+            domeFollower.Setup(m => m.TriggerTelescopeSync()).ThrowsAsync(new Exception("Dome radius not configured properly. The calculated scope position is beyond the dome."));
+            var sut = Flip();
+            new SequentialContainer().Add(sut);
+
+            await Run(sut);
+
+            telescope.Verify(m => m.MeridianFlip(It.IsAny<Coordinates>(), It.IsAny<CancellationToken>()), Times.Once);
+            domeFollower.Verify(m => m.TriggerTelescopeSync(), Times.Once);
+        }
+
+        [Test]
         public void FlipScopeOutsideADiyMeridianFlip_IsValid() {
             var sut = Flip();
             new SequentialContainer().Add(sut);
