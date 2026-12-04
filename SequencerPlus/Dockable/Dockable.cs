@@ -26,7 +26,6 @@ namespace NINA.Plugin.SequencerPlus {
 
         private static bool InhibitSave { get; set; } = false;
 
-        public DockableExpression Exp { get; set; }
         public string ExpressionString { get; private set; }
         public static ObservableCollection<DockableExpression> ExpressionList { get; private set; } = new ObservableCollection<DockableExpression>();
 
@@ -45,14 +44,6 @@ namespace NINA.Plugin.SequencerPlus {
 
         private void BuildExprList() {
             InhibitSave = true;
-            if (Exp == null) {
-                // Placeholder DockableExpression used by the XAML bindings
-                // (Exp.GenericData / GaugeSwitchData / WeatherData in DockableTemplates.xaml).
-                // Use an empty definition so NCalc has nothing to resolve — passing a
-                // non-literal name like "foo" forced NCalcParameterNotDefinedException
-                // on every plugin startup.
-                Exp = new DockableExpression("", SymbolBroker);
-            }
             try {
                 string[] l = ExpressionString.Split(EXPR_DIVIDER);
                 foreach (string s in l) {
