@@ -32,6 +32,8 @@ namespace SPTestHarness {
         public static SymbolBroker Broker;
         public static HarnessFactory Factory;
         public static SequenceJsonConverter Converter;
+        // NINA's own resolver, shared as in NINA (IoCBindings) by the linked templates and the template controller.
+        public static TemplateLinkResolver LinkResolver;
         public static Assembly NinaSequencer => typeof(ISequenceItem).Assembly;
         public static Assembly PluginAssembly;
         public static readonly List<string> InitLog = new List<string>();
@@ -82,6 +84,8 @@ namespace SPTestHarness {
 
             HarnessNavigation.Create();
             Mocks[typeof(NINA.Sequencer.Interfaces.Mediator.ISequenceMediator)] = HarnessNavigation.Mediator;
+            LinkResolver = new TemplateLinkResolver();
+            Mocks[typeof(ITemplateLinkResolver)] = LinkResolver;
 
             DisablePluginSettingsUpgrade();
             try {
@@ -99,7 +103,7 @@ namespace SPTestHarness {
 
         public static async System.Threading.Tasks.Task StartTemplateController() {
             Directory.CreateDirectory(TemplatesDir);
-            var tc = new TemplateController(Converter, ProfileMock.Object);
+            var tc = new TemplateController(Converter, ProfileMock.Object, LinkResolver);
             HarnessNavigation.S2VM.TemplateController = tc;
             var sw = System.Diagnostics.Stopwatch.StartNew();
             await System.Threading.Tasks.Task.Delay(300);

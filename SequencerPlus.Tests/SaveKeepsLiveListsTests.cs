@@ -2,7 +2,6 @@ using FluentAssertions;
 using Moq;
 using Newtonsoft.Json.Linq;
 using NINA.Core.Model;
-using NINA.Profile.Interfaces;
 using NINA.Sequencer;
 using NINA.Sequencer.Conditions;
 using NINA.Sequencer.Container;
@@ -25,7 +24,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
 
     // ----------------------------------------------------------
     // Save, Save As and a Save Sequence instruction during a run serialize the live sequence.  For Each's loop
-    // condition and the generated content of Template by Reference and Call Function are written as empty lists,
+    // condition and the generated content of Call Function are written as empty lists,
     // as before, but the live instruction is no longer changed: S+'s save hooks swapped in a new loop condition
     // and copies of the content, which stopped a running For Each assigning its variables (to-do 21), left the
     // content detached (to-do 20, SPT C6) and made NINA's undo refuse earlier edits (to-do 19, SPT C3).
@@ -108,9 +107,6 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             return loop;
         }
 
-        private static TemplateByReference Reference() =>
-            new TemplateByReference(new Mock<ISequenceMediator>().Object, new Mock<IProfileService>().Object);
-
         // To-do 21: For Each over 1;2;3, saved during its first pass, kept the variable at 1 and stopped after two passes.
         [Test]
         public async Task ForEach_SavedDuringItsRun_KeepsAssigningAndCounting() {
@@ -161,38 +157,6 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             loop.ListExpression.Should().Be("1;2;3");
         }
 
-        // To-do 20 (SPT C6): after a save the content was a copy whose parent was not the Template by Reference.
-        [Test]
-        public void TemplateByReference_Save_KeepsItsContentAttachedAndWritesAnEmptyList() {
-            var (root, outer) = Live();
-            var reference = Reference();
-            outer.Add(reference);
-            var content = new HistoryItem("Content");
-            reference.Add(content);
-            var items = reference.Items;
-
-            string json = Save(root);
-
-            reference.Items.Should().BeSameAs(items);
-            reference.Items.Should().ContainSingle().Which.Should().BeSameAs(content);
-            content.Parent.Should().BeSameAs(reference);
-            var saved = Saved(json, typeof(TemplateByReference)).Single();
-            ((JArray)saved["Items"]!["$values"]!).Should().BeEmpty();
-        }
-
-        [Test]
-        public void TemplateByReference_AfterASave_ItsContentStillSeesTheOuterVariables() {
-            var (root, outer) = Live();
-            new Variable("slOuter", "7", outer);
-            var reference = Reference();
-            outer.Add(reference);
-            reference.Add(new HistoryItem("Content"));
-
-            Save(root);
-
-            UserSymbol.FindSymbol("slOuter", reference.Items.Single().Parent).Should().NotBeNull();
-        }
-
         [Test]
         public void CallFunction_Save_KeepsItsBodyAndWritesAnEmptyList() {
             var (root, outer) = Live();
@@ -227,38 +191,6 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             outer.Items.Should().Equal(loop);
         }
 
-        [Test]
-        public void AddedTemplateByReference_CanStillBeUndoneAfterASave() {
-            var (root, outer) = Live();
-            var reference = Reference();
-            reference.Add(new HistoryItem("Content"));
-
-            var edit = EditorHistory.Record(root, () => outer.Add(reference));
-            Save(root);
-
-            EditorHistory.Undo(edit);
-            outer.Items.Should().BeEmpty();
-            EditorHistory.Redo(edit!);
-            outer.Items.Should().Equal(reference);
-        }
-
-        [Test]
-        public void EditInsideTemplateByReferenceContent_CanStillBeUndoneAfterASave() {
-            var (root, outer) = Live();
-            var reference = Reference();
-            outer.Add(reference);
-            var a = new HistoryItem("A");
-            var b = new HistoryItem("B");
-            reference.Add(a);
-            reference.Add(b);
-
-            var edit = EditorHistory.Record(root, () => b.Detach());
-            Save(root);
-
-            EditorHistory.Undo(edit);
-            reference.Items.Should().Equal(a, b);
-        }
-
         // Saving no longer re-adds a loop condition; NINA's prototype gives each For Each its own (Clone).
         [Test]
         public void ForEachClone_HasItsLoopCondition() {
@@ -270,7 +202,6 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         // The lists are declared again on these types; reflection by name must still find exactly one.
         [TestCase(typeof(ForEachList), "Conditions")]
         [TestCase(typeof(ForEachInArray), "Conditions")]
-        [TestCase(typeof(TemplateByReference), "Items")]
         [TestCase(typeof(CallFunction), "Items")]
         public void ReflectionByName_FindsTheList(Type type, string name) {
             FluentActions.Invoking(() => type.GetProperty(name)).Should().NotThrow();

@@ -13,8 +13,13 @@ Script and Wait Until Safe are no longer among its targets; they stay in the fil
 Extended on 2026-12-01 to the eight Sequencer+ 3 functions that S+ registers again since 29 Nov (8b49db4): SPT-01 tests CtoF, MStoMPH,
 KPHtoMPH, altitude, length, sumOfValues, averageOfValues and dateTime (LG-F08..F13).
 
-**Scope (as interpreted):** (1) 100 % of the S+ v4 MEF exports (41 sequence-entity types) plus the 13 S+ expression functions; (2) each of the 25
-NINA 3.3 target types of `SequencerPlusUpgrader.cs` at least once, plus any NINA item needed to drive an S+ item; (3) NOT NINA's full catalogue and
+Changed on 2026-12-04 for the removal of Template by Reference, which NINA 3.3's Linked Template replaces: a sequence that holds one opens
+with NINA linked templates instead (`TemplateReferenceConversion.cs`). FT-T01/FT-T02 now test NINA linked templates, the catalogue holds one
+among the NINA mapping targets, SPT-30's VP-LT is a linked template to a missing template, and C6 no longer applies.
+
+**Scope (as interpreted):** (1) 100 % of the S+ v4 MEF exports (39 sequence-entity types) plus the 13 S+ expression functions; (2) each of the 26
+NINA 3.3 target types of `SequencerPlusUpgrader.cs` and `TemplateReferenceConversion.cs` at least once, plus any NINA item needed to drive an S+
+item; (3) NOT NINA's full catalogue and
 NOT v3-format files for the upgrader (see "Not covered").
 
 ## Contents
@@ -23,7 +28,7 @@ NOT v3-format files for the upgrader (see "Not covered").
 |---|---|---|---|---|
 | `SPT-00 Catalogue - every item once (DO NOT RUN).json` | n/a | **never** | - | Every S+ type once and every NINA mapping target once. Load / inspect / save-as / compare. |
 | `SPT-01 Logic and expressions (no equipment).json` | none | yes, unattended | ~30 s (before 1066), ~1.7 min (1066+: loop pacing), plus LG-XS01..XS03 (3 x 46 s on the development PC until 7524840) | If/Then/Else, If Fails, If Timed Out, Repeat Until All Succeed, End Instruction Set, Breakpoint, Wait Indefinitely, CV container, arrays, For Each, S+ functions, NINA variables, C4, A2/A3 observations, External Script + exit codes |
-| `SPT-02 Functions and templates (no equipment).json` | none | yes, unattended | ~15 s (incl. a 10 s template wait) | Define/Call Function, Return, Template by Reference, "argument already defined", `_result` auto-variable, nested call, arguments by reference (`_x`), C6 |
+| `SPT-02 Functions and templates (no equipment).json` | none | yes, unattended | ~15 s (incl. a 10 s template wait) | Define/Call Function, Return, NINA linked templates (what a Template by Reference becomes), "argument already defined", `_result` auto-variable, nested call, arguments by reference (`_x`) |
 | `SPT-03 Triggers (no equipment).json` | none | yes, unattended | ~25 s | When, Conditional Trigger, DIY Trigger, Interrupt Trigger, Autofocus Trigger (custom body), Relaxed Loop |
 | `SPT-04 End Sequence (no equipment).json` | none | yes, unattended | <5 s | End Sequence (own file: it ends the Target area) |
 | `SPT-05 Safety logic via SAFE variable (no equipment).json` | none | yes, unattended | ~15 s | When Becomes Unsafe / Once Safe / Wait Until Safe + driven by the S+ `SAFE` variable |
@@ -43,7 +48,9 @@ NOT v3-format files for the upgrader (see "Not covered").
 
 Templates (needed by SPT-02, SPT-21, the catalogue and the playground) are in `Templates\` (all named `SPTEST_*`). Copy them into a
 `SequencerPlus Tests` folder under the profile's template folder (by default `%USERPROFILE%\Documents\N.I.N.A\Templates\`); S+ finds templates
-by file name anywhere under that folder, so they show up in the template list under "SequencerPlus Tests".
+by file name anywhere under that folder, so they show up in the template list under "SequencerPlus Tests". The linked templates in SPT-02,
+SPT-30, the catalogue and `SPTEST_TbrBasic` name their template by its path, `SequencerPlus Tests/SPTEST_*.template.json`, as NINA does,
+so that folder must sit directly under the template folder.
 
 ## How to run
 
@@ -65,7 +72,8 @@ by file name anywhere under that folder, so they show up in the template list un
 3. Load one `SPT-*.json` (Sequencer > Load, or `NINA.exe -s "<file>"`; never `-r`). **Reload the file before every run**: Interrupt and
    Autofocus triggers fire once per loaded instance, OnceOnly Whens stay disabled, and a Call Function instance that already ran fails its next
    run. The `<suite>-RELOAD` test detects a stale file and marks the whole run UNTRUSTED.
-4. For SPT-02 and SPT-21 wait ~10 s after loading (Template by Reference / Call Function expand asynchronously; the Start area also waits 10 s).
+4. For SPT-02 and SPT-21 wait ~10 s after loading (Call Function expands asynchronously, and NINA resolves linked templates once it has read
+   its templates; the Start area also waits 10 s).
 5. Start the sequence. The no-equipment suites (SPT-01..05, 21, 90) produce **no** pre-sequence checklist (verified with NINA's own
    checklist traversal on the 1069 and 1037 binaries: zero validation issues), so they start without a dialog; SPT-01 only once LG-R01's
    External Script names the real path of `sptest_exit.cmd` (see "Safety and side effects"). Device suites list "not connected" issues if
@@ -135,6 +143,13 @@ and passes. TR-W01..W04, TR-D01 and TR-CT01/02 lost their KNOWN labels, so a los
 (with every predicate removed from SPT-03: TR-W01..W03, TR-D01 and TR-CT01/02). The S+ upgrader logs no Stage 8 error any more, and
 the checker no longer excuses one.
 
+Re-measured on 2026-12-04 after the removal of Template by Reference (1069 packages, the S+ tree of `review/nina-equivalents`, the harness
+with NINA's own template link resolver on a private desktop, its `run` naming the real `sptest_exit.cmd`): **LG 62 / 3 / 0 / 0 / 4,
+FT 15 / 0 / 0 / 0 / 0, TR 15 / 0 / 0 / 0 / 0, ES 4 / 0 / 0 / 0 / 0, SF 7 / 0 / 0 / 0 / 0, D2 0 / 0 / 0 / 0 / 2, MSG 2 / 0 / 0 / 0 / 0**,
+0 unexpected ERRORs and no known log error; "only documented known issues" for LG (LG-P01..P03, C4), "all judged tests passed, log clean"
+for the others. FT-T01 and FT-T02 pass with NINA linked templates: the linked template and its nested linked template run, and the
+template's Set Variable reaches the variables around the linked template, as v3's Template by Reference did.
+
 Every judged log window was clean (0 unexpected ERRORs), every canary and RELOAD test passed, and the checker ended with exit code 3
 ("only documented known issues") for LG, FT, TR and SF, 0 for the others. Every KNOWN is a real S+ v4 or NINA behaviour, not a test fault:
 
@@ -155,8 +170,8 @@ Every judged log window was clean (0 unexpected ERRORs), every canary and RELOAD
 Also expected in the log, listed by the checker as known and not counted: one ERROR `SequencerPlusUpgrader.cs|UpgradeInstruction`
 (NullReferenceException) per Interrupt Trigger **on every load** (SPT-00: 4, SPT-02: 1, SPT-03: 5, SPT-10: 3, SPT-20: 1) and on every template
 scan; and the S+ `TemplateContainer` is silently rewritten to `IfContainer` on load. Other measured behaviour worth knowing: on >= 1050 an
-S+ If/Then/Else treats `Safety_IsSafe == 0` as false for a disconnected monitor (LG-OB4, see A2). Cosmetic: `TemplateContainer` is exported
-with the sidebar name "Foo".
+S+ If/Then/Else treats `Safety_IsSafe == 0` as false for a disconnected monitor (LG-OB4, see A2). Cosmetic: `TemplateContainer` was exported
+with the sidebar name "Foo" (S+ no longer exports it since 2026-12-04).
 
 Expected differences on your 1045: LG-P01..P03 PASS (no pacing before 1066); the A2/A3 observations (see Manual checks); DF-02/DF-03 PASS
 (the F1 gate arrived in 1057). The device suites, F1 and the manual checks were not executed here (no equipment connected in this session).
@@ -180,23 +195,16 @@ NINA's undo-history entry for every step.
 - If Fails: drop an Annotation onto the "instruction to check" slot, then Ctrl+Z (the original watched instruction must return).
 
 **C2 / C3 - template ComboBox undo, undo after save (Environment B).** Fresh load of `SPT-20` for each case.
-- C2 first selection: in "C2 empty template selections" select `SPTEST_TbrLeaf` in the empty Template by Reference, then Ctrl+Z. Correct:
-  the selection is empty again. Predicted defect: ERROR "Sequence edit replay failed; starting state verified" and an "edit could not be
-  applied" message. Same with the empty Call Function and `SPTEST_FnAdd`.
+- C2 first selection: in "C2 empty template selections" select `SPTEST_FnAdd` in the empty Call Function, then Ctrl+Z. Correct: the
+  selection is empty again. Predicted defect: ERROR "Sequence edit replay failed; starting state verified" and an "edit could not be
+  applied" message.
 - C2 switch: in "C2/C3 template ComboBoxes" switch the Call Function from `SPTEST_FnAdd` to `SPTEST_FnStr`, then Ctrl+Z: the argument rows
-  must read `a = 1`, `b = 2` again. Switch the Template by Reference from `SPTEST_TbrBasic` to `SPTEST_TbrLeaf`, Ctrl+Z, Ctrl+Y: the content
-  must follow each step.
+  must read `a = 1`, `b = 2` again.
 - C3: change the "C3 For Each" list `1;2;3` to `1;2`, **File > Save As `%TEMP%\SPT-20-scratch.json`**, then Ctrl+Z: the list must return to
   `1;2;3` and the sequence must show as changed. Judge only the displayed state; run nothing after a save.
 
-**C6 - Template by Reference content detached after Save.**
-1. Load `SPT-02`, wait 10 s, Start: FT-T01/FT-T02 PASS.
-2. Right-click the root, Reset Progress, Yes, Start (control run): FT-T01/FT-T02 PASS. FT-01/FT-02/FT-RELOAD failing here is the known
-   Call Function re-run defect (FT-03), not C6.
-3. File > **Save As** `%TEMP%\SPT-02-C6.json` (never Ctrl+S on the shipped file).
-4. Reset Progress, Yes, Start: with the C6 defect FT-T01/FT-T02 now FAIL (outer variables not visible inside the template, nested reference
-   runs empty).
-5. Load the ORIGINAL shipped `SPT-02` and Start: PASS again.
+**C6 - Template by Reference content detached after Save.** No longer applies: Sequencer+ removed Template by Reference on 2026-12-04,
+and a sequence that holds one opens with NINA linked templates instead.
 
 **D1 - collapsing / folding.** In `SPT-20`, scroll the long "D1 long flat list" so the S+ containers below it are near the window edge and
 collapse/expand "D1 If/Then/Else to collapse", "D1 For Each to collapse", "D1 CV container to collapse" and the Call Function: they must not
@@ -221,8 +229,9 @@ with `0` (not measured here: the 1037 harness had no monitor selected, so its pr
 
 **Validation probes (`SPT-30`).** Press Start only to see NINA's pre-sequence checklist, compare, then Cancel. Expected on 1069 (harness,
 no Powerups): `End Sequence must reside in the Target Area of the sequencer`; `'Temperature' is ambiguous, use one of Weather.Temperature;
-Focuser.Temperature; Camera.Temperature`; `Undefined: vpX` (For Each loop variable); `The specified template 'SPTEST_DoesNotExist' was not
-found.` (Template by Reference and Call Function); `The instruction set name cannot be found!`; no issue for VP-A3c. On 1045 with nothing
+Focuser.Temperature; Camera.Temperature`; `Undefined: vpX` (For Each loop variable); `Template "SPTEST_DoesNotExist" could not be found.`
+(VP-LT, NINA's linked template); `The specified template 'SPTEST_DoesNotExist' was not found.` (VP-CF, Call Function); `The instruction set
+name cannot be found!`; no issue for VP-A3c. On 1045 with nothing
 connected expect `Undefined: Temperature` instead of the ambiguity message (no issue only with exactly one Temperature provider connected),
 and a syntax-error issue for the dotted `Camera.Temperature` (dotted names arrive in 1066). With Sequencer Powerups loaded (>= 1058), VP-A3c's
 unqualified `array_length` gets an "also defined by Sequencer Powerups" issue and the qualified one does not.
@@ -291,8 +300,10 @@ Succeed react.
 - **Run-time tests of Flip Scope (`DoFlip`) and Wait to Pass Meridian (`PassMeridian`)**: a real (simulated) flip, and waits of 11-24 h by
   design. They are in the catalogue (inside the DIY Meridian Flip Trigger's default runner); DM-03A/B/C test the DIY trigger with a custom body.
 - **Log On Click (`LogThis`)**: it only logs when its UI button is clicked; nothing happens at run time. Catalogue only.
-- **`TemplateContainer`**: legacy v3 holder, rewritten to `IfContainer` by the S+ upgrader on every load, so it cannot be tested after a load.
-  It is in the catalogue JSON.
+- **v3's Template by Reference and its `TemplateContainer`**: no longer S+ types (2026-12-04), and no SPT file holds either. When a
+  sequence opens, the S+ upgrader turns a Template by Reference into a NINA linked template or a copy (`TemplateReferenceConversion.cs`,
+  tested by `TemplateReferenceConversionTests` and by loading the v3 conversion fixtures) and any other `TemplateContainer` into an
+  `IfContainer`.
 - **Center, Trained Flat / Trained Dark Exposure, Switch Filter (core)**: catalogue only (need plate solving, trained flat settings, or
   profile filter names). Switch Filter also runs inside Smart Exposure (DC-03) with "(Current)".
 - **Wait Until Safe + with a real (simulated) safety monitor**: SF-W01/W02 drive it with `SAFE`; SPT-10 runs NINA's Wait Until Safe (DS-02),
@@ -300,7 +311,7 @@ Succeed react.
 - **S+ profile global variables** (`ProfileGlobalConstants`, registered under the `SequencerPlus` symbol provider): v4 has no UI to create them
   and testing needs a persistent profile change. Other S+ symbols are covered: the 13 functions, the qualified `SequencerPlus_` names (LG-Q01,
   LG-A01..A07) and Call Function string arguments published as `SequencerPlus` broker symbols (FT-05).
-- **Undo/redo and layout** (C1, C2/C3, C6, D1, D2): manual checklists above; C1-C3 need Environment B.
+- **Undo/redo and layout** (C1, C2/C3, D1, D2): manual checklists above; C1-C3 need Environment B.
 - **Device suites, F1, F3**: written, load- and validation-verified on 1069, 1037 and (load only) 1045; not executed in this session (no
   equipment connected, by instruction).
 - **If Timed Out start race**: If Timed Out starts its watchdog before it sets its start time (`IfTimeout.cs` ~123-131). In a microsecond-wide
@@ -319,12 +330,16 @@ Succeed react.
    below), `TemplateContainer` -> `IfContainer`, and harmless runtime fields (Switch Filter `ComboBoxText`, the cached coordinates of the
    sidereal-time-dependent Ra expressions in SPT-11). SPT-00, SPT-01 and SPT-05, regenerated on 2026-11-30 (SPT-01 again on 2026-12-01),
    were verified again on 1069 only, with NINA's native libraries: 0 Unknown items, 0 "NOT AVAILABLE", no new re-serialization difference.
+   On 2026-12-04, after the removal of Template by Reference, all 14 sequences and the 10 templates were regenerated (SPT-00, SPT-02, SPT-20,
+   SPT-30 and `SPTEST_TbrBasic` changed) and verified on 1069 only: 0 Unknown items, 0 "NOT AVAILABLE", and no re-serialization difference
+   but Switch Filter's `ComboBoxText` (SPT-00, SPT-12) and SPT-11's Ra.
 3. **NINA pre-sequence checklist** (NINA's exact `Sequencer.Validate` traversal): **0 issues** for every no-equipment suite (SPT-01..05, 21,
    90) on 1069 and 1037, so they start without the modal. Device suites list only "not connected" / image-folder issues (on pre-1050 builds
    also "Undefined: Safety_/Mount_/Focuser_..." while their devices are not connected, which the prerequisites rule out); `SPT-30` lists
    exactly the designed probe issues; the catalogue lists equipment issues plus the inherent Send-via-Ground-Station / DIY-flip-runner ones.
-4. **Coverage by reflection** over the built plugin: 41/41 exported S+ sequence-entity types present (40/41 survive a load, see
-   `TemplateContainer`), 25/25 NINA mapping targets, 13/13 S+ functions. See `COVERAGE.md`.
+4. **Coverage by reflection** over the built plugin: 39/39 exported S+ sequence-entity types present, 26/26 NINA mapping targets, 13/13 S+
+   functions (measured on 2026-12-04, after the removal of Template by Reference; before it: 41/41, of which 40 survived a load, see
+   `TemplateContainer`, and 25/25). See `COVERAGE.md`.
 5. **Executed headlessly** in NINA's real sequencer (1069 packages + S+ `s1069`, and the 1037 binaries + the S+ build output), with the log
    checker run on the resulting NINA logs: results above.
 6. **In-app load on the installed NINA 3.3.0.1045** (DEMO profile, nothing connected, never started), one NINA start per file with

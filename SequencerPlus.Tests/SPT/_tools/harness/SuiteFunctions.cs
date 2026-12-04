@@ -1,4 +1,6 @@
+using NINA.Core.Locale;
 using NINA.Plugin.SequencerPlus;
+using NINA.Sequencer;
 using NINA.Sequencer.Container;
 using NINA.Sequencer.SequenceItem;
 using System.Collections;
@@ -37,10 +39,13 @@ namespace SPTestHarness {
             return c;
         }
 
-        public static ISequenceContainer TBR(string template) {
-            var t = (ISequenceContainer)Build.Create(SP + "TemplateByReference");
-            Build.Set(t, "TemplateName", template);
-            return t;
+        // A NINA linked template to one of the templates in TplGroup, named as NINA names one dropped from its template list:
+        // what a v3 Template by Reference becomes when the sequence opens (TemplateReferenceConversion).
+        public static ISequenceContainer Linked(string template) {
+            var l = (LinkedTemplateContainer)Build.Create(typeof(LinkedTemplateContainer));
+            l.TemplateReference = new TemplateReference { SourceKind = TemplateReferenceSourceKind.User, RelativePath = TplGroup + "/" + template + ".template.json", DisplayName = template };
+            l.Name = string.Format(Loc.Instance["Lbl_SequenceContainer_LinkedTemplateContainer_DisplayName"], template);
+            return l;
         }
     }
 
@@ -48,7 +53,7 @@ namespace SPTestHarness {
         const string CF = SP + "CallFunction";
         const string DF = SP + "DefineFunction";
         const string RF = SP + "ReturnFunction";
-        const string TB = SP + "TemplateByReference";
+        const string LT = "NINA.Sequencer.Container.LinkedTemplateContainer";
         const string CallTwice = "S+ CallFunction: arguments undefined on every second run of the same instance (UserSymbol cache collision)";
         static readonly string[] FnErrors = { "Undefined: ", "already defined", "Instruction (Return|Call Function|Define Function) failed after", "Failed validation: .*(ReturnFunction|CallFunction)" };
 
@@ -74,15 +79,15 @@ namespace SPTestHarness {
                     Return("w")))
                 .Description = "Passes its argument w on to SPTEST_FnByRef as '_w' and returns w (FT-10, a reference passed on).";
             NewTemplate("SPTEST_TbrLeaf", TplGroup, Seq("SPTEST_TbrLeaf", Inc("ftTbrLeaf")))
-                .Description = "Increments the caller's ftTbrLeaf (nested Template by Reference).";
-            NewTemplate("SPTEST_TbrBasic", TplGroup, Seq("SPTEST_TbrBasic", Inc("ftTbr"), TBR("SPTEST_TbrLeaf")))
-                .Description = "Increments the caller's ftTbr and references SPTEST_TbrLeaf (FT-T01, FT-T02, C6).";
+                .Description = "Increments the caller's ftTbrLeaf (nested linked template).";
+            NewTemplate("SPTEST_TbrBasic", TplGroup, Seq("SPTEST_TbrBasic", Inc("ftTbr"), Linked("SPTEST_TbrLeaf")))
+                .Description = "Increments the caller's ftTbr and holds a linked template to SPTEST_TbrLeaf (FT-T01, FT-T02).";
         }
 
         public static void Build() {
             Templates();
             var s = NewSuite("FT", "SPT-02 Functions and templates (no equipment).json", "Functions and templates", "none",
-                "Define Function / Call Function / Return, Template by Reference, the 'argument already defined' issue, nested calls, C6.");
+                "Define Function / Call Function / Return, NINA linked templates (what a Template by Reference becomes), the 'argument already defined' issue, nested calls.");
             s.RunNotes = "Needs the SPTEST_* templates in <Templates>\\SequencerPlus Tests\\. Load the sequence and wait about 10 s (template expansion) before " +
                          "starting; the Start area also waits 10 s. Runs unattended in about 25 s. A toast 'The Constant/Variable a is already defined' " +
                          "during FT-03 is the defect under test. RELOAD the file before every run: a Call Function instance that already ran " +
@@ -160,14 +165,14 @@ namespace SPTestHarness {
                 .With(DefVar("ftRef10", "7"), DefVar("ftR10", "-1"),
                       Call("SPTEST_FnByRefOuter", "ftR10", "w", "_ftRef10"),
                       Assert("FT-10", "ftRef10 == 8 && ftR10 == 8", "ftRef10={ftRef10} result={ftR10} (expected 8 and 8; 7 = the reference did not reach the caller)"));
-            Case("FT-T01", "Template by Reference runs the template, its nested reference and sees outer variables", "templates", TB)
+            Case("FT-T01", "A linked template (what a Template by Reference becomes) runs the template, its nested linked template and sees outer variables", "templates", LT)
                 .With(DefVar("ftTbr", "0"), DefVar("ftTbrLeaf", "0"),
-                      TBR("SPTEST_TbrBasic"),
+                      Linked("SPTEST_TbrBasic"),
                       Assert("FT-T01", "ftTbr == 1 && ftTbrLeaf == 1", "template={ftTbr} nested={ftTbrLeaf} (expected 1 and 1)"))
-                .Note("C6: after File > Save in NINA (without reloading) this test FAILs while the defect exists; see README.");
-            Case("FT-T02", "Template by Reference inside a 3-iteration loop", "templates", TB)
+                .Note("As v3's Template by Reference: the template's Set Variable reaches the variables of the instruction set around the linked template.");
+            Case("FT-T02", "A linked template inside a 3-iteration loop", "templates", LT)
                 .With(DefVar("ftTbr", "0"), DefVar("ftTbrLeaf", "0"),
-                      Loop("FT-T02 loop x3", 3, TBR("SPTEST_TbrBasic")),
+                      Loop("FT-T02 loop x3", 3, Linked("SPTEST_TbrBasic")),
                       Assert("FT-T02", "ftTbr == 3 && ftTbrLeaf == 3", "template={ftTbr} nested={ftTbrLeaf} (expected 3 and 3)"));
             FinishSuite(s);
         }

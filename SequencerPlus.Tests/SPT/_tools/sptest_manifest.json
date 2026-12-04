@@ -2023,7 +2023,7 @@
       "equipment": "none",
       "runnable": true,
       "expectDone": true,
-      "description": "Define Function / Call Function / Return, Template by Reference, the 'argument already defined' issue, nested calls, C6.",
+      "description": "Define Function / Call Function / Return, NINA linked templates (what a Template by Reference becomes), the 'argument already defined' issue, nested calls.",
       "runNotes": "Needs the SPTEST_* templates in <Templates>\\SequencerPlus Tests\\. Load the sequence and wait about 10 s (template expansion) before starting; the Start area also waits 10 s. Runs unattended in about 25 s. A toast 'The Constant/Variable a is already defined' during FT-03 is the defect under test. RELOAD the file before every run: a Call Function instance that already ran fails its next run (the FT-03 defect), so a second run in the same load gives artefact FAILs (FT-RELOAD catches it).",
       "cases": [
         {
@@ -2445,7 +2445,7 @@
         },
         {
           "id": "FT-T01",
-          "title": "Template by Reference runs the template, its nested reference and sees outer variables",
+          "title": "A linked template (what a Template by Reference becomes) runs the template, its nested linked template and sees outer variables",
           "area": "templates",
           "kind": "auto",
           "passes": 1,
@@ -2457,23 +2457,23 @@
           "invalidatedBy": [],
           "knownIssue": null,
           "focus": [
-            "NINA.Plugin.SequencerPlus.TemplateByReference"
+            "NINA.Sequencer.Container.LinkedTemplateContainer"
           ],
           "uses": [
             "NINA.Plugin.SequencerPlus.ElseContainer",
             "NINA.Plugin.SequencerPlus.IfThenElse",
-            "NINA.Plugin.SequencerPlus.TemplateByReference",
+            "NINA.Sequencer.Container.LinkedTemplateContainer",
             "NINA.Sequencer.Container.SequentialContainer",
             "NINA.Sequencer.SequenceItem.Expressions.Variable",
             "NINA.Sequencer.SequenceItem.Utility.Annotation"
           ],
           "expect": null,
-          "notes": "C6: after File > Save in NINA (without reloading) this test FAILs while the defect exists; see README.",
+          "notes": "As v3's Template by Reference: the template's Set Variable reaches the variables of the instruction set around the linked template.",
           "minBuild": null
         },
         {
           "id": "FT-T02",
-          "title": "Template by Reference inside a 3-iteration loop",
+          "title": "A linked template inside a 3-iteration loop",
           "area": "templates",
           "kind": "auto",
           "passes": 1,
@@ -2485,13 +2485,13 @@
           "invalidatedBy": [],
           "knownIssue": null,
           "focus": [
-            "NINA.Plugin.SequencerPlus.TemplateByReference"
+            "NINA.Sequencer.Container.LinkedTemplateContainer"
           ],
           "uses": [
             "NINA.Plugin.SequencerPlus.ElseContainer",
             "NINA.Plugin.SequencerPlus.IfThenElse",
-            "NINA.Plugin.SequencerPlus.TemplateByReference",
             "NINA.Sequencer.Conditions.LoopCondition",
+            "NINA.Sequencer.Container.LinkedTemplateContainer",
             "NINA.Sequencer.Container.SequentialContainer",
             "NINA.Sequencer.SequenceItem.Expressions.Variable",
             "NINA.Sequencer.SequenceItem.Utility.Annotation"
@@ -4598,13 +4598,13 @@
       "name": "SPTEST_TbrLeaf",
       "file": "SPTEST_TbrLeaf.template.json",
       "group": "SequencerPlus Tests",
-      "description": "Increments the caller's ftTbrLeaf (nested Template by Reference)."
+      "description": "Increments the caller's ftTbrLeaf (nested linked template)."
     },
     {
       "name": "SPTEST_TbrBasic",
       "file": "SPTEST_TbrBasic.template.json",
       "group": "SequencerPlus Tests",
-      "description": "Increments the caller's ftTbr and references SPTEST_TbrLeaf (FT-T01, FT-T02, C6)."
+      "description": "Increments the caller's ftTbr and holds a linked template to SPTEST_TbrLeaf (FT-T01, FT-T02)."
     },
     {
       "name": "SPTEST_FnSlow",

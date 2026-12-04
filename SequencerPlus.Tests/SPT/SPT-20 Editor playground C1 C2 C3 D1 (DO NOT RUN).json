@@ -774,68 +774,6 @@
                             "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
                             "Definition": ""
                           },
-                          "Identifier": "ftTbr",
-                          "Parent": {
-                            "$ref": "98"
-                          },
-                          "ErrorBehavior": 0,
-                          "Attempts": 1
-                        },
-                        {
-                          "$id": "103",
-                          "$type": "NINA.Sequencer.SequenceItem.Expressions.Variable, NINA.Sequencer",
-                          "OriginalDefinition": "0",
-                          "Expr": {
-                            "$id": "104",
-                            "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
-                            "Definition": ""
-                          },
-                          "Identifier": "ftTbrLeaf",
-                          "Parent": {
-                            "$ref": "98"
-                          },
-                          "ErrorBehavior": 0,
-                          "Attempts": 1
-                        },
-                        {
-                          "$id": "105",
-                          "$type": "NINA.Plugin.SequencerPlus.TemplateByReference, NINA.Plugin.SequencerPlus",
-                          "TemplateName": "SPTEST_TbrBasic",
-                          "Strategy": {
-                            "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
-                          },
-                          "Name": "Template by Reference",
-                          "Conditions": {
-                            "$id": "106",
-                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
-                            "$values": []
-                          },
-                          "IsExpanded": true,
-                          "Triggers": {
-                            "$id": "107",
-                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
-                            "$values": []
-                          },
-                          "Parent": {
-                            "$ref": "98"
-                          },
-                          "ErrorBehavior": 0,
-                          "Attempts": 1,
-                          "Items": {
-                            "$id": "108",
-                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
-                            "$values": []
-                          }
-                        },
-                        {
-                          "$id": "109",
-                          "$type": "NINA.Sequencer.SequenceItem.Expressions.Variable, NINA.Sequencer",
-                          "OriginalDefinition": "0",
-                          "Expr": {
-                            "$id": "110",
-                            "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
-                            "Definition": ""
-                          },
                           "Identifier": "edR",
                           "Parent": {
                             "$ref": "98"
@@ -844,28 +782,28 @@
                           "Attempts": 1
                         },
                         {
-                          "$id": "111",
+                          "$id": "103",
                           "$type": "NINA.Plugin.SequencerPlus.CallFunction, NINA.Plugin.SequencerPlus",
                           "TemplateName": "SPTEST_FnAdd",
                           "Arguments": {
-                            "$id": "112",
+                            "$id": "104",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Plugin.SequencerPlus.ExpressionArg, NINA.Plugin.SequencerPlus]], System.ObjectModel",
                             "$values": [
                               {
-                                "$id": "113",
+                                "$id": "105",
                                 "$type": "NINA.Plugin.SequencerPlus.ExpressionArg, NINA.Plugin.SequencerPlus",
                                 "Expression": {
-                                  "$id": "114",
+                                  "$id": "106",
                                   "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
                                   "Definition": "1"
                                 },
                                 "Label": "a"
                               },
                               {
-                                "$id": "115",
+                                "$id": "107",
                                 "$type": "NINA.Plugin.SequencerPlus.ExpressionArg, NINA.Plugin.SequencerPlus",
                                 "Expression": {
-                                  "$id": "116",
+                                  "$id": "108",
                                   "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
                                   "Definition": "2"
                                 },
@@ -875,7 +813,7 @@
                           },
                           "Result": "edR",
                           "Items": {
-                            "$id": "117",
+                            "$id": "109",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                             "$values": []
                           },
@@ -884,13 +822,13 @@
                           },
                           "Name": "Call Function",
                           "Conditions": {
-                            "$id": "118",
+                            "$id": "110",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
                             "$values": []
                           },
                           "IsExpanded": true,
                           "Triggers": {
-                            "$id": "119",
+                            "$id": "111",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                             "$values": []
                           },
@@ -901,10 +839,10 @@
                           "Attempts": 1
                         },
                         {
-                          "$id": "120",
+                          "$id": "112",
                           "$type": "NINA.Plugin.SequencerPlus.ForEachList, NINA.Plugin.SequencerPlus",
                           "Conditions": {
-                            "$id": "121",
+                            "$id": "113",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
                             "$values": []
                           },
@@ -917,15 +855,15 @@
                           "Name": "C3 For Each",
                           "IsExpanded": true,
                           "Items": {
-                            "$id": "122",
+                            "$id": "114",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                             "$values": [
                               {
-                                "$id": "123",
+                                "$id": "115",
                                 "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
                                 "Text": "ED for each body",
                                 "Parent": {
-                                  "$ref": "120"
+                                  "$ref": "112"
                                 },
                                 "ErrorBehavior": 0,
                                 "Attempts": 1
@@ -933,7 +871,7 @@
                             ]
                           },
                           "Triggers": {
-                            "$id": "124",
+                            "$id": "116",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                             "$values": []
                           },
@@ -946,7 +884,7 @@
                       ]
                     },
                     "Triggers": {
-                      "$id": "125",
+                      "$id": "117",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                       "$values": []
                     },
@@ -957,80 +895,50 @@
                     "Attempts": 1
                   },
                   {
-                    "$id": "126",
+                    "$id": "118",
                     "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
                     "Strategy": {
                       "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                     },
                     "Name": "C2 empty template selections (first selection, then Ctrl+Z)",
                     "Conditions": {
-                      "$id": "127",
+                      "$id": "119",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
                       "$values": []
                     },
                     "IsExpanded": true,
                     "Items": {
-                      "$id": "128",
+                      "$id": "120",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                       "$values": [
                         {
-                          "$id": "129",
+                          "$id": "121",
                           "$type": "NINA.Sequencer.SequenceItem.Expressions.Variable, NINA.Sequencer",
                           "OriginalDefinition": "0",
                           "Expr": {
-                            "$id": "130",
+                            "$id": "122",
                             "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
                             "Definition": ""
                           },
                           "Identifier": "edR3",
                           "Parent": {
-                            "$ref": "126"
+                            "$ref": "118"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
                         },
                         {
-                          "$id": "131",
-                          "$type": "NINA.Plugin.SequencerPlus.TemplateByReference, NINA.Plugin.SequencerPlus",
-                          "TemplateName": null,
-                          "Strategy": {
-                            "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
-                          },
-                          "Name": "Template by Reference",
-                          "Conditions": {
-                            "$id": "132",
-                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
-                            "$values": []
-                          },
-                          "IsExpanded": true,
-                          "Triggers": {
-                            "$id": "133",
-                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
-                            "$values": []
-                          },
-                          "Parent": {
-                            "$ref": "126"
-                          },
-                          "ErrorBehavior": 0,
-                          "Attempts": 1,
-                          "Items": {
-                            "$id": "134",
-                            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
-                            "$values": []
-                          }
-                        },
-                        {
-                          "$id": "135",
+                          "$id": "123",
                           "$type": "NINA.Plugin.SequencerPlus.CallFunction, NINA.Plugin.SequencerPlus",
                           "TemplateName": null,
                           "Arguments": {
-                            "$id": "136",
+                            "$id": "124",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Plugin.SequencerPlus.ExpressionArg, NINA.Plugin.SequencerPlus]], System.ObjectModel",
                             "$values": []
                           },
                           "Result": "",
                           "Items": {
-                            "$id": "137",
+                            "$id": "125",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                             "$values": []
                           },
@@ -1039,18 +947,18 @@
                           },
                           "Name": "Call Function",
                           "Conditions": {
-                            "$id": "138",
+                            "$id": "126",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
                             "$values": []
                           },
                           "IsExpanded": true,
                           "Triggers": {
-                            "$id": "139",
+                            "$id": "127",
                             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                             "$values": []
                           },
                           "Parent": {
-                            "$ref": "126"
+                            "$ref": "118"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1058,7 +966,7 @@
                       ]
                     },
                     "Triggers": {
-                      "$id": "140",
+                      "$id": "128",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                       "$values": []
                     },
@@ -1069,28 +977,148 @@
                     "Attempts": 1
                   },
                   {
-                    "$id": "141",
+                    "$id": "129",
                     "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
                     "Strategy": {
                       "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                     },
                     "Name": "D1 long flat list (scroll down, then collapse the S+ containers below)",
                     "Conditions": {
-                      "$id": "142",
+                      "$id": "130",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
                       "$values": []
                     },
                     "IsExpanded": true,
                     "Items": {
-                      "$id": "143",
+                      "$id": "131",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                       "$values": [
                         {
-                          "$id": "144",
+                          "$id": "132",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
                           "Text": "ED filler 01",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "133",
+                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
+                          "Text": "ED filler 02",
+                          "Parent": {
+                            "$ref": "129"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "134",
+                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
+                          "Text": "ED filler 03",
+                          "Parent": {
+                            "$ref": "129"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "135",
+                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
+                          "Text": "ED filler 04",
+                          "Parent": {
+                            "$ref": "129"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "136",
+                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
+                          "Text": "ED filler 05",
+                          "Parent": {
+                            "$ref": "129"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "137",
+                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
+                          "Text": "ED filler 06",
+                          "Parent": {
+                            "$ref": "129"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "138",
+                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
+                          "Text": "ED filler 07",
+                          "Parent": {
+                            "$ref": "129"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "139",
+                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
+                          "Text": "ED filler 08",
+                          "Parent": {
+                            "$ref": "129"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "140",
+                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
+                          "Text": "ED filler 09",
+                          "Parent": {
+                            "$ref": "129"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "141",
+                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
+                          "Text": "ED filler 10",
+                          "Parent": {
+                            "$ref": "129"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "142",
+                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
+                          "Text": "ED filler 11",
+                          "Parent": {
+                            "$ref": "129"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "143",
+                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
+                          "Text": "ED filler 12",
+                          "Parent": {
+                            "$ref": "129"
+                          },
+                          "ErrorBehavior": 0,
+                          "Attempts": 1
+                        },
+                        {
+                          "$id": "144",
+                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
+                          "Text": "ED filler 13",
+                          "Parent": {
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1098,9 +1126,9 @@
                         {
                           "$id": "145",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 02",
+                          "Text": "ED filler 14",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1108,9 +1136,9 @@
                         {
                           "$id": "146",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 03",
+                          "Text": "ED filler 15",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1118,9 +1146,9 @@
                         {
                           "$id": "147",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 04",
+                          "Text": "ED filler 16",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1128,9 +1156,9 @@
                         {
                           "$id": "148",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 05",
+                          "Text": "ED filler 17",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1138,9 +1166,9 @@
                         {
                           "$id": "149",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 06",
+                          "Text": "ED filler 18",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1148,9 +1176,9 @@
                         {
                           "$id": "150",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 07",
+                          "Text": "ED filler 19",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1158,9 +1186,9 @@
                         {
                           "$id": "151",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 08",
+                          "Text": "ED filler 20",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1168,9 +1196,9 @@
                         {
                           "$id": "152",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 09",
+                          "Text": "ED filler 21",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1178,9 +1206,9 @@
                         {
                           "$id": "153",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 10",
+                          "Text": "ED filler 22",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1188,9 +1216,9 @@
                         {
                           "$id": "154",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 11",
+                          "Text": "ED filler 23",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1198,9 +1226,9 @@
                         {
                           "$id": "155",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 12",
+                          "Text": "ED filler 24",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1208,9 +1236,9 @@
                         {
                           "$id": "156",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 13",
+                          "Text": "ED filler 25",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1218,9 +1246,9 @@
                         {
                           "$id": "157",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 14",
+                          "Text": "ED filler 26",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1228,9 +1256,9 @@
                         {
                           "$id": "158",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 15",
+                          "Text": "ED filler 27",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1238,9 +1266,9 @@
                         {
                           "$id": "159",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 16",
+                          "Text": "ED filler 28",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1248,9 +1276,9 @@
                         {
                           "$id": "160",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 17",
+                          "Text": "ED filler 29",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1258,9 +1286,9 @@
                         {
                           "$id": "161",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 18",
+                          "Text": "ED filler 30",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1268,9 +1296,9 @@
                         {
                           "$id": "162",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 19",
+                          "Text": "ED filler 31",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1278,9 +1306,9 @@
                         {
                           "$id": "163",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 20",
+                          "Text": "ED filler 32",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1288,9 +1316,9 @@
                         {
                           "$id": "164",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 21",
+                          "Text": "ED filler 33",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1298,9 +1326,9 @@
                         {
                           "$id": "165",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 22",
+                          "Text": "ED filler 34",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1308,9 +1336,9 @@
                         {
                           "$id": "166",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 23",
+                          "Text": "ED filler 35",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1318,9 +1346,9 @@
                         {
                           "$id": "167",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 24",
+                          "Text": "ED filler 36",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1328,9 +1356,9 @@
                         {
                           "$id": "168",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 25",
+                          "Text": "ED filler 37",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1338,9 +1366,9 @@
                         {
                           "$id": "169",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 26",
+                          "Text": "ED filler 38",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1348,9 +1376,9 @@
                         {
                           "$id": "170",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 27",
+                          "Text": "ED filler 39",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1358,129 +1386,9 @@
                         {
                           "$id": "171",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 28",
-                          "Parent": {
-                            "$ref": "141"
-                          },
-                          "ErrorBehavior": 0,
-                          "Attempts": 1
-                        },
-                        {
-                          "$id": "172",
-                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 29",
-                          "Parent": {
-                            "$ref": "141"
-                          },
-                          "ErrorBehavior": 0,
-                          "Attempts": 1
-                        },
-                        {
-                          "$id": "173",
-                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 30",
-                          "Parent": {
-                            "$ref": "141"
-                          },
-                          "ErrorBehavior": 0,
-                          "Attempts": 1
-                        },
-                        {
-                          "$id": "174",
-                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 31",
-                          "Parent": {
-                            "$ref": "141"
-                          },
-                          "ErrorBehavior": 0,
-                          "Attempts": 1
-                        },
-                        {
-                          "$id": "175",
-                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 32",
-                          "Parent": {
-                            "$ref": "141"
-                          },
-                          "ErrorBehavior": 0,
-                          "Attempts": 1
-                        },
-                        {
-                          "$id": "176",
-                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 33",
-                          "Parent": {
-                            "$ref": "141"
-                          },
-                          "ErrorBehavior": 0,
-                          "Attempts": 1
-                        },
-                        {
-                          "$id": "177",
-                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 34",
-                          "Parent": {
-                            "$ref": "141"
-                          },
-                          "ErrorBehavior": 0,
-                          "Attempts": 1
-                        },
-                        {
-                          "$id": "178",
-                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 35",
-                          "Parent": {
-                            "$ref": "141"
-                          },
-                          "ErrorBehavior": 0,
-                          "Attempts": 1
-                        },
-                        {
-                          "$id": "179",
-                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 36",
-                          "Parent": {
-                            "$ref": "141"
-                          },
-                          "ErrorBehavior": 0,
-                          "Attempts": 1
-                        },
-                        {
-                          "$id": "180",
-                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 37",
-                          "Parent": {
-                            "$ref": "141"
-                          },
-                          "ErrorBehavior": 0,
-                          "Attempts": 1
-                        },
-                        {
-                          "$id": "181",
-                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 38",
-                          "Parent": {
-                            "$ref": "141"
-                          },
-                          "ErrorBehavior": 0,
-                          "Attempts": 1
-                        },
-                        {
-                          "$id": "182",
-                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
-                          "Text": "ED filler 39",
-                          "Parent": {
-                            "$ref": "141"
-                          },
-                          "ErrorBehavior": 0,
-                          "Attempts": 1
-                        },
-                        {
-                          "$id": "183",
-                          "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
                           "Text": "ED filler 40",
                           "Parent": {
-                            "$ref": "141"
+                            "$ref": "129"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1488,7 +1396,7 @@
                       ]
                     },
                     "Triggers": {
-                      "$id": "184",
+                      "$id": "172",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                       "$values": []
                     },
@@ -1499,31 +1407,31 @@
                     "Attempts": 1
                   },
                   {
-                    "$id": "185",
+                    "$id": "173",
                     "$type": "NINA.Plugin.SequencerPlus.IfThenElse, NINA.Plugin.SequencerPlus",
                     "ElseInstructions": {
-                      "$id": "186",
+                      "$id": "174",
                       "$type": "NINA.Plugin.SequencerPlus.ElseContainer, NINA.Plugin.SequencerPlus",
                       "Strategy": {
                         "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                       },
                       "Name": "Else",
                       "Conditions": {
-                        "$id": "187",
+                        "$id": "175",
                         "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
                         "$values": []
                       },
                       "IsExpanded": true,
                       "Items": {
-                        "$id": "188",
+                        "$id": "176",
                         "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                         "$values": [
                           {
-                            "$id": "189",
+                            "$id": "177",
                             "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
                             "Text": "ED D1 else",
                             "Parent": {
-                              "$ref": "186"
+                              "$ref": "174"
                             },
                             "ErrorBehavior": 0,
                             "Attempts": 1
@@ -1531,18 +1439,18 @@
                         ]
                       },
                       "Triggers": {
-                        "$id": "190",
+                        "$id": "178",
                         "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                         "$values": []
                       },
                       "Parent": {
-                        "$ref": "185"
+                        "$ref": "173"
                       },
                       "ErrorBehavior": 0,
                       "Attempts": 1
                     },
                     "PredicateExpression": {
-                      "$id": "191",
+                      "$id": "179",
                       "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
                       "Definition": "1 == 1"
                     },
@@ -1551,21 +1459,21 @@
                     },
                     "Name": "D1 If/Then/Else to collapse",
                     "Conditions": {
-                      "$id": "192",
+                      "$id": "180",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
                       "$values": []
                     },
                     "IsExpanded": true,
                     "Items": {
-                      "$id": "193",
+                      "$id": "181",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                       "$values": [
                         {
-                          "$id": "194",
+                          "$id": "182",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
                           "Text": "ED D1 then",
                           "Parent": {
-                            "$ref": "185"
+                            "$ref": "173"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1573,7 +1481,7 @@
                       ]
                     },
                     "Triggers": {
-                      "$id": "195",
+                      "$id": "183",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                       "$values": []
                     },
@@ -1586,10 +1494,10 @@
                     "PredicateDefinition": "1 == 1"
                   },
                   {
-                    "$id": "196",
+                    "$id": "184",
                     "$type": "NINA.Plugin.SequencerPlus.ForEachList, NINA.Plugin.SequencerPlus",
                     "Conditions": {
-                      "$id": "197",
+                      "$id": "185",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
                       "$values": []
                     },
@@ -1602,15 +1510,15 @@
                     "Name": "D1 For Each to collapse",
                     "IsExpanded": true,
                     "Items": {
-                      "$id": "198",
+                      "$id": "186",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                       "$values": [
                         {
-                          "$id": "199",
+                          "$id": "187",
                           "$type": "NINA.Sequencer.SequenceItem.Utility.Annotation, NINA.Sequencer",
                           "Text": "ED D1 for each body",
                           "Parent": {
-                            "$ref": "196"
+                            "$ref": "184"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1618,7 +1526,7 @@
                       ]
                     },
                     "Triggers": {
-                      "$id": "200",
+                      "$id": "188",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                       "$values": []
                     },
@@ -1629,34 +1537,34 @@
                     "Attempts": 1
                   },
                   {
-                    "$id": "201",
+                    "$id": "189",
                     "$type": "NINA.Plugin.SequencerPlus.CVContainer, NINA.Plugin.SequencerPlus",
                     "Strategy": {
                       "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
                     },
                     "Name": "D1 CV container to collapse",
                     "Conditions": {
-                      "$id": "202",
+                      "$id": "190",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
                       "$values": []
                     },
                     "IsExpanded": true,
                     "Items": {
-                      "$id": "203",
+                      "$id": "191",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                       "$values": [
                         {
-                          "$id": "204",
+                          "$id": "192",
                           "$type": "NINA.Sequencer.SequenceItem.Expressions.Variable, NINA.Sequencer",
                           "OriginalDefinition": "1",
                           "Expr": {
-                            "$id": "205",
+                            "$id": "193",
                             "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
                             "Definition": ""
                           },
                           "Identifier": "edCv",
                           "Parent": {
-                            "$ref": "201"
+                            "$ref": "189"
                           },
                           "ErrorBehavior": 0,
                           "Attempts": 1
@@ -1664,7 +1572,7 @@
                       ]
                     },
                     "Triggers": {
-                      "$id": "206",
+                      "$id": "194",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                       "$values": []
                     },
@@ -1675,11 +1583,11 @@
                     "Attempts": 1
                   },
                   {
-                    "$id": "207",
+                    "$id": "195",
                     "$type": "NINA.Sequencer.SequenceItem.Expressions.Variable, NINA.Sequencer",
                     "OriginalDefinition": "0",
                     "Expr": {
-                      "$id": "208",
+                      "$id": "196",
                       "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
                       "Definition": ""
                     },
@@ -1691,28 +1599,28 @@
                     "Attempts": 1
                   },
                   {
-                    "$id": "209",
+                    "$id": "197",
                     "$type": "NINA.Plugin.SequencerPlus.CallFunction, NINA.Plugin.SequencerPlus",
                     "TemplateName": "SPTEST_FnAdd",
                     "Arguments": {
-                      "$id": "210",
+                      "$id": "198",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Plugin.SequencerPlus.ExpressionArg, NINA.Plugin.SequencerPlus]], System.ObjectModel",
                       "$values": [
                         {
-                          "$id": "211",
+                          "$id": "199",
                           "$type": "NINA.Plugin.SequencerPlus.ExpressionArg, NINA.Plugin.SequencerPlus",
                           "Expression": {
-                            "$id": "212",
+                            "$id": "200",
                             "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
                             "Definition": "1"
                           },
                           "Label": "a"
                         },
                         {
-                          "$id": "213",
+                          "$id": "201",
                           "$type": "NINA.Plugin.SequencerPlus.ExpressionArg, NINA.Plugin.SequencerPlus",
                           "Expression": {
-                            "$id": "214",
+                            "$id": "202",
                             "$type": "NINA.Sequencer.Logic.Expression, NINA.Sequencer",
                             "Definition": "2"
                           },
@@ -1722,7 +1630,7 @@
                     },
                     "Result": "edR2",
                     "Items": {
-                      "$id": "215",
+                      "$id": "203",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
                       "$values": []
                     },
@@ -1731,13 +1639,13 @@
                     },
                     "Name": "Call Function",
                     "Conditions": {
-                      "$id": "216",
+                      "$id": "204",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
                       "$values": []
                     },
                     "IsExpanded": true,
                     "Triggers": {
-                      "$id": "217",
+                      "$id": "205",
                       "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                       "$values": []
                     },
@@ -1750,7 +1658,7 @@
                 ]
               },
               "Triggers": {
-                "$id": "218",
+                "$id": "206",
                 "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
                 "$values": []
               },
@@ -1763,7 +1671,7 @@
           ]
         },
         "Triggers": {
-          "$id": "219",
+          "$id": "207",
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
           "$values": []
         },
@@ -1774,25 +1682,25 @@
         "Attempts": 1
       },
       {
-        "$id": "220",
+        "$id": "208",
         "$type": "NINA.Sequencer.Container.EndAreaContainer, NINA.Sequencer",
         "Strategy": {
           "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
         },
         "Name": "End",
         "Conditions": {
-          "$id": "221",
+          "$id": "209",
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
           "$values": []
         },
         "IsExpanded": true,
         "Items": {
-          "$id": "222",
+          "$id": "210",
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
           "$values": []
         },
         "Triggers": {
-          "$id": "223",
+          "$id": "211",
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
           "$values": []
         },
@@ -1805,7 +1713,7 @@
     ]
   },
   "Triggers": {
-    "$id": "224",
+    "$id": "212",
     "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
     "$values": []
   },

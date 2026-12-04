@@ -299,6 +299,29 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             ((string?)Entity(Load("PU4 " + type).Saved, "PU4 " + type)["Identifier"]).Should().Be("pu4_NameExprDefinition");
         }
 
+        // Sequencer+ 4 has no Template by Reference; a NINA Linked Template saves no conditions or triggers. This one,
+        // with a Loop and an Autofocus After Exposures of its own, becomes an instruction set holding them around a
+        // Linked Template to its template (here not found: the test profile names no templates folder).
+        [Test]
+        public void TemplateByReferenceBecomesAnInstructionSetWithItsConditionAndTriggerAroundALinkedTemplate() {
+            var loaded = Load("PU4 TemplateByReference");
+            var saved = Entity(loaded.Saved, "PU4 TemplateByReference");
+
+            using (new AssertionScope()) {
+                ShortType(saved).Should().Be("SequentialContainer");
+                ((int?)saved["Attempts"]).Should().Be(7);
+                Values(saved, "Conditions").Select(ShortType).Should().Equal("LoopCondition");
+                Definition(Values(saved, "Conditions").Single()["IterationsExpression"]).Should().Be("pu4cond_TemplateByReference");
+                Values(saved, "Triggers").Select(ShortType).Should().Equal("AutofocusAfterExposures");
+                Definition(Values(saved, "Triggers").Single()["AfterExposuresExpression"]).Should().Be("pu4trig_TemplateByReference");
+                var linked = Values(saved, "Items").Should().ContainSingle().Subject;
+                ShortType(linked).Should().Be("LinkedTemplateContainer");
+                ((string?)linked["TemplateReference"]?["RelativePath"]).Should().Be("pu4_TemplateName.template.json");
+                ((string?)linked["TemplateReference"]?["DisplayName"]).Should().Be("pu4_TemplateName");
+                loaded.Errors.Should().BeEmpty();
+            }
+        }
+
         // Every holder: its entity loads as Sequencer+ 4's and keeps every marker, apart from Set Profile Variable, which
         // Sequencer+ 4 does not have, and If Timed Out's time expression, which it takes as a number only.
         [Test]

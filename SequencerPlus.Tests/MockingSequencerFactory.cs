@@ -57,7 +57,9 @@ namespace NINA.Plugin.SequencerPlus.Tests {
 
         public T GetContainer<T>() where T : ISequenceContainer => (T)Build(typeof(T));
 
-        public T GetItem<T>() where T : ISequenceItem => (T)Build(typeof(T));
+        // As in NINA's SequencerFactory, a registered prototype is cloned: NINA's Variable sets up its original expression
+        // only in Clone, and a Variable built here could not be loaded.
+        public T GetItem<T>() where T : ISequenceItem => (T)(Items.FirstOrDefault(x => x.GetType() == typeof(T))?.Clone() ?? Build(typeof(T)));
 
         public T GetTrigger<T>() where T : ISequenceTrigger => (T)Build(typeof(T));
 

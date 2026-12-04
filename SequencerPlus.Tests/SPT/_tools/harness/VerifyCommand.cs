@@ -61,7 +61,7 @@ namespace SPTestHarness {
             return ok ? 0 : 1;
         }
 
-        // A type that the upgrader's Stage 1 rewrites to another type on load (TemplateContainer -> IfContainer) can never be in a loaded file.
+        // A type that the upgrader's Stage 1 rewrites to another type on load can never be in a loaded file.
         internal static bool RedirectedOnLoad(string typeString) {
             var json = new Newtonsoft.Json.Linq.JObject { ["$type"] = typeString };
             var result = NINA.Plugin.SequencerPlus.SequencerPlusUpgrader.Stage1TypeRedirect(typeString, json);

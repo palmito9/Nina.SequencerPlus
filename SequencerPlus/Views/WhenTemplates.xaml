@@ -1048,100 +1048,6 @@
         </Border>
     </DataTemplate>
 
-    <DataTemplate DataType="{x:Type local:TemplateByReference}">
-        <Border>
-            <Border.Resources>
-                <wpfutil:SharedResourceDictionary Source="/NINA.Sequencer;component/Resources/Styles/ProgressStyle.xaml" />
-            </Border.Resources>
-            <i:Interaction.Behaviors>
-                <!--  Drop area above and below the Sequence Container  -->
-                <behaviors:DragOverBehavior
-                   AllowDragCenter="False"
-                   DragAboveSize="25"
-                   DragBelowSize="15" />
-            </i:Interaction.Behaviors>
-            <ninactrl:DetachingExpander IsExpanded="{Binding IsExpanded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
-                <ninactrl:DetachingExpander.Header>
-                    <Grid
-                       MinHeight="35"
-                       Margin="0"
-                       HorizontalAlignment="{Binding HorizontalAlignment, RelativeSource={RelativeSource AncestorType=ContentPresenter}, Mode=OneWayToSource}"
-                       Background="{StaticResource SecondaryBackgroundBrush}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <Grid>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock 
-                                    Foreground="{StaticResource ButtonForegroundBrush}"
-                                 MinHeight="30"
-                                  Margin="10,10,10,0"
-                                  HorizontalAlignment="Left"
-                                  VerticalAlignment="Center"
-                                  Text="Template By Reference" />
-                                <TextBlock
-                                   Foreground="{StaticResource ButtonForegroundBrush}"
-                                   MinHeight="30"
-                                   Margin="10,10,10,0"
-                                   HorizontalAlignment="Left"
-                                   VerticalAlignment="Center"
-                                   Opacity="0.9"
-                                   Text="Template Name:" />
-                                <ComboBox
-                                   Foreground="{StaticResource ButtonForegroundBrush}"
-                                   Height="24"
-                                   Margin="10,-4,0,0"
-                                   DisplayMemberPath="Container.Name"
-                                   ItemsSource="{Binding SortedTemplates}"
-                                   SelectedItem="{Binding SelectedTemplate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                   SelectedValuePath="Container.Name" />
-                            </StackPanel>
-                        </Grid>
-                        <Border Grid.Column="1" Background="{StaticResource SecondaryBackgroundBrush}">
-                            <ContentPresenter
-                               Margin="2,0,10,0"
-                               HorizontalAlignment="Right"
-                               Content="{Binding}"
-                               DockPanel.Dock="Right"
-                               Style="{StaticResource ProgressPresenter}" />
-                        </Border>
-                        <Border
-                          x:Name="ButtonCommands"
-                          Grid.Column="2"
-                          HorizontalAlignment="Stretch"
-                          Background="{StaticResource SecondaryBackgroundBrush}">
-                            <Control Template="{StaticResource SequencerPlusButtons}" />
-                        </Border>
-                    </Grid>
-                </ninactrl:DetachingExpander.Header>
-                <VirtualizingStackPanel Grid.Row="1" Orientation="Vertical" VirtualizingPanel.IsVirtualizing="True">
-                    <Border
-                       MinHeight="35"
-                       Margin="0,0,0,0"
-                       BorderBrush="{StaticResource BorderBrush}"
-                       BorderThickness="1">
-                        <Grid Background="{StaticResource BackgroundBrush}">
-                            <ItemsControl MinHeight="35" ItemsSource="{Binding Items}" />
-                            <TextBlock
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               FontStyle="Italic"
-                               Opacity="0.4"
-                               Text="The specified template will go here..."
-                               Visibility="{Binding Items.Count, Converter={StaticResource InverseZeroToVisibilityConverter}}" />
-                            <i:Interaction.Behaviors>
-                                <behaviors:DragOverBehavior DragAboveSize="0" DragBelowSize="0" />
-                                <behaviors:DropIntoBehavior AllowedDragDropTypesString="NINA.Sequencer.TemplatedSequenceContainer" OnDropCommand="DropIntoTemplateCommand" RecordSequenceStructure="True" />
-                            </i:Interaction.Behaviors>
-                        </Grid>
-                    </Border>
-                </VirtualizingStackPanel>
-            </ninactrl:DetachingExpander>
-        </Border>
-    </DataTemplate>
-
 
 
     <DataTemplate DataType="{x:Type local:GSSend}">
@@ -2539,16 +2445,6 @@
     </DataTemplate>
 
     <DataTemplate x:Key="NINA.Plugin.SequencerPlus.RepeatUntilAllSucceed_Mini" DataType="{x:Type local:RepeatUntilAllSucceed}">
-        <mini:MiniContainer DataContext="{Binding Instructions}">
-            <mini:MiniContainer.Content>
-                <Grid Background="{StaticResource BackgroundBrush}">
-                    <ItemsControl MinHeight="35" ItemsSource="{Binding Items}" />
-                </Grid>
-            </mini:MiniContainer.Content>
-        </mini:MiniContainer>
-    </DataTemplate>
-
-    <DataTemplate x:Key="NINA.Plugin.SequencerPlus.TemplateByReference_Mini" DataType="{x:Type local:TemplateByReference}">
         <mini:MiniContainer DataContext="{Binding Instructions}">
             <mini:MiniContainer.Content>
                 <Grid Background="{StaticResource BackgroundBrush}">

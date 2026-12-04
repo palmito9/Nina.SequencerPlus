@@ -1013,6 +1013,9 @@ namespace NINA.Plugin.SequencerPlus {
             if (context.Factory != null) Factory = context.Factory;
             switch ((int)stage) {
                 case 1:
+                    if (text == TemplateReferenceConversion.ReferenceType && context.Json != null) {
+                        return TemplateReferenceConversion.Convert(context.Json, context.Serializer?.Context.Context as string);
+                    }
                     return Stage1TypeRedirect(text, context.Json) ?? current;
 
                 case 2:
@@ -1479,13 +1482,11 @@ namespace NINA.Plugin.SequencerPlus {
                     case "EndSequence":
                     case "ForEachList":
                     case "DoFlip":
-                    case "TemplateByReference":
                     case "SequentialContainer":
                     case "PassMeridian":
                     case "CallFunction":
                     case "ExternalScript":
                     case "WaitUntilSafe":
-                    case "TemplateContainer":
                     case "EndInstructionSet":
                     case "LogThis":
                     case "AutofocusTrigger":

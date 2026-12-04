@@ -32,38 +32,29 @@
       },
       {
         "$id": "6",
-        "$type": "NINA.Plugin.SequencerPlus.TemplateByReference, NINA.Plugin.SequencerPlus",
-        "TemplateName": "SPTEST_TbrLeaf",
+        "$type": "NINA.Sequencer.Container.LinkedTemplateContainer, NINA.Sequencer",
+        "TemplateReference": {
+          "$id": "7",
+          "$type": "NINA.Sequencer.TemplateReference, NINA.Sequencer",
+          "SourceKind": 1,
+          "RelativePath": "SequencerPlus Tests/SPTEST_TbrLeaf.template.json",
+          "DisplayName": "SPTEST_TbrLeaf"
+        },
+        "TargetOverride": null,
         "Strategy": {
           "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer"
         },
-        "Name": "Template by Reference",
-        "Conditions": {
-          "$id": "7",
-          "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Conditions.ISequenceCondition, NINA.Sequencer]], System.ObjectModel",
-          "$values": []
-        },
-        "IsExpanded": true,
-        "Triggers": {
-          "$id": "8",
-          "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
-          "$values": []
-        },
+        "Name": "Linked Template: SPTEST_TbrLeaf",
         "Parent": {
           "$ref": "1"
         },
         "ErrorBehavior": 0,
-        "Attempts": 1,
-        "Items": {
-          "$id": "9",
-          "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.SequenceItem.ISequenceItem, NINA.Sequencer]], System.ObjectModel",
-          "$values": []
-        }
+        "Attempts": 1
       }
     ]
   },
   "Triggers": {
-    "$id": "10",
+    "$id": "8",
     "$type": "System.Collections.ObjectModel.ObservableCollection`1[[NINA.Sequencer.Trigger.ISequenceTrigger, NINA.Sequencer]], System.ObjectModel",
     "$values": []
   },

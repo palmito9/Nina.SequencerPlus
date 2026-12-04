@@ -45,9 +45,9 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             thread.Join();
         }
 
-        // v4: Template by Reference expands inline only while there is no WPF Application; otherwise it posts the
-        // expansion to the Application's dispatcher, whose thread has ended here. The Application created above must
-        // not outlive this fixture, or TemplateByReferenceExpansionTests stop expanding.
+        // v4: S+ code that finds a WPF Application posts work to its dispatcher (the Constant/Variable Container's
+        // swap of a linked template, for one), whose thread has ended here. The Application created above must not
+        // outlive this fixture.
         [OneTimeTearDown]
         public void RemoveWpfApplication() {
             if (!createdApplication) return;

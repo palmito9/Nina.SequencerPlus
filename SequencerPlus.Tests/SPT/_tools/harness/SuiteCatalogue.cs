@@ -66,7 +66,6 @@ namespace SPTestHarness {
                 cfLoop, feArr,
                 DefVar("catRes", "0"), Call("SPTEST_FnAdd", "catRes", "a", "1", "b", "2"),
                 DefFn("SPTEST_CatInline", new[] { "q" }, Ann("CAT inline Define Function body"), Return("1")),
-                DefVar("ftTbr", "0"), DefVar("ftTbrLeaf", "0"), TBR("SPTEST_TbrBasic"),
                 AddImagePattern("SPTCAT", "1 + 1", "catalogue pattern"),
                 Make(SP + "LogThis"),
                 OnceSafe(Ann("CAT once safe body")),
@@ -95,6 +94,7 @@ namespace SPTestHarness {
                 Script("\"" + ScriptPath + "\" 0"),
                 Cond("ninaV > 0", Ann("NINA conditional")),
                 Seq("NINA loop while", Ann("loop while body")).With(LoopWhile("ninaV < 0")),
+                DefVar("ftTbr", "0"), DefVar("ftTbrLeaf", "0"), Linked("SPTEST_TbrBasic"),
                 Core(NS + "SafetyMonitor.WaitUntilSafe"),
                 Core(NS + "Telescope.SlewScopeToAltAz", ("AltExpression", "45"), ("AzExpression", "180")),
                 Core(NS + "Telescope.SlewScopeToRaDec", ("RaExpression", "1"), ("DecExpression", "2")),
@@ -139,12 +139,10 @@ namespace SPTestHarness {
             s.Body.Add(Seq("C1 Relaxed Loop TriggerRunner", Ann("ED relaxed loop body")).With(RelaxedLoop(LoopWhile("1 == 2"))));
             s.Body.Add(Seq("C1 If Fails Condition", IfFailed(Ann("ED watched instruction (IfCommand.Condition)"), Ann("ED If Fails body 1"), Ann("ED If Fails body 2"))));
             s.Body.Add(Seq("C2/C3 template ComboBoxes",
-                DefVar("ftTbr", "0"), DefVar("ftTbrLeaf", "0"), TBR("SPTEST_TbrBasic"),
                 DefVar("edR", "0"), Call("SPTEST_FnAdd", "edR", "a", "1", "b", "2"),
                 ForEachList("C3 For Each", "edX", "1;2;3", Ann("ED for each body"))));
-            var emptyTbr = (ISequenceContainer)Build.Create(SP + "TemplateByReference");
             var emptyCall = (ISequenceContainer)Build.Create(SP + "CallFunction");
-            s.Body.Add(Seq("C2 empty template selections (first selection, then Ctrl+Z)", DefVar("edR3", "0"), emptyTbr, emptyCall));
+            s.Body.Add(Seq("C2 empty template selections (first selection, then Ctrl+Z)", DefVar("edR3", "0"), emptyCall));
             var longSet = Seq("D1 long flat list (scroll down, then collapse the S+ containers below)");
             foreach (var i in Enumerable.Range(1, 40)) longSet.Add(Ann($"ED filler {i:00}"));
             s.Body.Add(longSet);
@@ -188,7 +186,7 @@ namespace SPTestHarness {
             s.Body.Add(Seq("VP-A3b dotted qualified name (syntax error before 1066)", G.ITE("Camera.Temperature > -1000", new object[] { Ann("VP then") }, new object[] { Ann("VP else") }, "VP-A3b If Camera.Temperature")));
             s.Body.Add(Seq("VP-FE For Each loop variable used in an S+ predicate",
                 ForEachList("VP-FE for each", "vpX", "1;2", G.ITE("vpX > 0", new object[] { Ann("VP then") }, new object[] { Ann("VP else") }, "VP-FE If vpX"))));
-            s.Body.Add(Seq("VP-TBR missing template", TBR("SPTEST_DoesNotExist")));
+            s.Body.Add(Seq("VP-LT missing template of a linked template (what a Template by Reference to a missing template becomes)", Linked("SPTEST_DoesNotExist")));
             s.Body.Add(Seq("VP-CF missing function", Call("SPTEST_DoesNotExist", "")));
             s.Body.Add(Seq("VP-EIS unknown instruction set name", EIS("SPTEST no such set")));
             s.Body.Add(Seq("VP-A3c Sequencer Powerups function-name conflict",

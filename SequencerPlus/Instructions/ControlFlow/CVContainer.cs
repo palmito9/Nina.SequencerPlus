@@ -18,6 +18,11 @@ using NINA.Sequencer.Logic;
 using NINA.Core.Utility;
 using System;
 using System.Collections.Generic;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Threading;
+using System.Runtime.CompilerServices;
+using NINA.Sequencer.Editing;
 
 namespace NINA.Plugin.SequencerPlus {
     [ExportMetadata("Name", "Constant/Variable Container")]
@@ -151,6 +156,146 @@ namespace NINA.Plugin.SequencerPlus {
                 ValidateQuietly(trigger as IValidatable);
             }
             SyncParentScope();
+            TrackLinkedTemplate();
+        }
+
+        // A NINA linked template keeps this container's variables to itself: they are entered into the linked
+        // template, not into the instruction set around it. A linked template that brings one in on its way into
+        // the sequence (Ctrl+drop or the Linked Templates menu entry of a template, or a duplicate) is swapped for a
+        // plain copy right after it lands, as a step of its own in NINA's undo history. One that brings it in where it
+        // already is (expanded or run) is flagged.
+        internal const string LinkedTemplateIssue = "As a NINA linked template, this Constant/Variable Container keeps its variables to itself. Delete the linked template and drag the template in without Ctrl to add a copy.";
+
+        internal static Action<Action> ScheduleOnEditor = action => {
+            Dispatcher dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher == null) action();
+            else dispatcher.BeginInvoke(DispatcherPriority.Normal, action);
+        };
+        internal static Func<ISequenceContainer, ISequenceEditHistory> HistoryLookup = FindHistory;
+        internal static Action<string> ShowLinkWarning = message => Notification.ShowWarning(message);
+
+        // NINA builds a linked template's content again each time the linked template runs: one toast per linked template.
+        private static readonly ConditionalWeakTable<LinkedTemplateContainer, object> warnedLinkedTemplates = new ConditionalWeakTable<LinkedTemplateContainer, object>();
+
+        private ISequenceContainer lastParent;
+        private bool linkCopyPending;
+        private bool copiedOutOfLink;
+        private bool suppressLinkHandling;
+
+        private void TrackLinkedTemplate() {
+            ISequenceContainer parent = Parent;
+            bool entered = !ReferenceEquals(parent, lastParent);
+            lastParent = parent;
+            if (suppressLinkHandling) return;
+            if (parent is LinkedTemplateContainer linked) {
+                if (entered) {
+                    if (linked.Parent == null) {
+                        linkCopyPending = !copiedOutOfLink;
+                    } else if (!copiedOutOfLink && warnedLinkedTemplates.TryAdd(linked, new object())) {
+                        ShowLinkWarning($"\"{Name}\" is a NINA linked template, so its Constant/Variable Container keeps its variables to itself. Delete the linked template and drag the template in without Ctrl to add a copy.");
+                    }
+                } else if (linkCopyPending && InSequence(linked)) {
+                    linkCopyPending = false;
+                    ScheduleOnEditor(() => CopyOutOf(linked));
+                }
+            } else if (entered) {
+                linkCopyPending = false;
+            }
+        }
+
+        private static bool InSequence(ISequenceEntity entity) {
+            var seen = new HashSet<ISequenceEntity>(ReferenceEqualityComparer.Instance);
+            for (ISequenceEntity current = entity; current != null && seen.Add(current); current = current.Parent) {
+                if (current is ISequenceRootContainer) return true;
+            }
+            return false;
+        }
+
+        private void CopyOutOf(LinkedTemplateContainer linked) {
+            try {
+                if (!ReferenceEquals(Parent, linked) || !(linked.Parent is SequenceContainer holder) || !InSequence(holder)) return;
+                int index = holder.Items.IndexOf(linked);
+                if (index < 0) return;
+                copiedOutOfLink = true;
+                var edit = new LinkedTemplateCopy(this, linked, holder, index);
+                ISequenceEditHistory history = HistoryLookup(holder);
+                using (history?.BeginTransaction(edit.Description)) {
+                    edit.Redo();
+                    history?.RecordApplied(edit);
+                }
+                ShowLinkWarning($"\"{Name}\" was added as a copy, not as a linked template: as a NINA linked template, its Constant/Variable Container would keep its variables to itself.");
+            } catch (Exception ex) {
+                Logger.Error(ex);
+            }
+        }
+
+        private void WithoutLinkHandling(Action action) {
+            bool previous = suppressLinkHandling;
+            suppressLinkHandling = true;
+            try {
+                action();
+            } finally {
+                suppressLinkHandling = previous;
+            }
+        }
+
+        // The editor history of the sequence view showing the container (NINA's plugin interface for own edits).
+        private static ISequenceEditHistory FindHistory(ISequenceContainer holder) {
+            Application application = Application.Current;
+            if (application == null) return null;
+            foreach (Window window in application.Windows) {
+                var pending = new Stack<DependencyObject>();
+                pending.Push(window);
+                while (pending.Count > 0) {
+                    DependencyObject node = pending.Pop();
+                    if (node is FrameworkElement element && ReferenceEquals(element.DataContext, holder)) {
+                        ISequenceEditHistory history = SequenceEditContext.GetHistory(element);
+                        if (history != null) return history;
+                    }
+                    int count = VisualTreeHelper.GetChildrenCount(node);
+                    for (int i = 0; i < count; i++) pending.Push(VisualTreeHelper.GetChild(node, i));
+                }
+            }
+            return null;
+        }
+
+        private sealed class LinkedTemplateCopy : ISequenceEdit {
+            private readonly CVContainer copy;
+            private readonly LinkedTemplateContainer linked;
+            private readonly SequenceContainer holder;
+            private readonly int index;
+
+            public LinkedTemplateCopy(CVContainer copy, LinkedTemplateContainer linked, SequenceContainer holder, int index) {
+                this.copy = copy;
+                this.linked = linked;
+                this.holder = holder;
+                this.index = index;
+                Description = $"Copy instead of linked template: {copy.Name}";
+            }
+
+            public string Description { get; }
+
+            public bool CanUndo => index < holder.Items.Count && ReferenceEquals(holder.Items[index], copy)
+                && ReferenceEquals(copy.Parent, holder) && linked.Parent == null;
+
+            public bool CanRedo => index < holder.Items.Count && ReferenceEquals(holder.Items[index], linked)
+                && ReferenceEquals(linked.Parent, holder) && ReferenceEquals(copy.Parent, linked);
+
+            public void Undo() {
+                copy.WithoutLinkHandling(() => {
+                    holder.Remove(copy);
+                    linked.Add(copy);
+                    holder.InsertIntoSequenceBlocks(index, linked);
+                });
+            }
+
+            public void Redo() {
+                copy.WithoutLinkHandling(() => {
+                    holder.Remove(linked);
+                    holder.InsertIntoSequenceBlocks(index, copy);
+                });
+                ValidateQuietly(copy);
+            }
         }
 
         private static void ValidateQuietly(IValidatable validatable) {
@@ -170,7 +315,13 @@ namespace NINA.Plugin.SequencerPlus {
 
         public override bool Validate() {
             SyncParentScope();
-            return base.Validate();
+            bool valid = base.Validate();
+            var issues = Parent is LinkedTemplateContainer ? new List<string> { LinkedTemplateIssue } : new List<string>();
+            if (!issues.SequenceEqual(Issues)) {
+                Issues = new ObservableCollection<string>(issues);
+                RaisePropertyChanged(nameof(Issues));
+            }
+            return valid && issues.Count == 0;
         }
 
         internal static void EnsureInitialized() {
