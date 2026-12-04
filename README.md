@@ -65,11 +65,11 @@ Sequencer+ provides enhanced versions of many built-in NINA instructions, identi
 
 ### Template by Reference
 
-One of the most powerful features is **Template by Reference**, which turns NINA templates into something analogous to subroutine calls. Rather than embedding a copy of a template's instructions into every sequence that needs them, Template by Reference keeps a single master template and references it by name. When the master template changes, every sequence using it updates automatically. This dramatically reduces the maintenance burden for users who manage complex or multiple sequences.
+In Sequencer+ 3, **Template by Reference** kept a single master template and referenced it by name, so that a change to the template reached every sequence using it. NINA 3.3 does this itself with linked templates, and Sequencer+ 4 converts each Template by Reference into one when a sequence opens. A template with a Constant/Variable Container or a target on top becomes a copy instead, with a warning.
 
 ### Functions
 
-Building on Template by Reference, Sequencer+ introduces **Functions**: templates that can be called with up to six arguments and can return a value by setting a variable. Functions can even be recursive. This makes it possible to build genuinely reusable logic, such as computing a value, making a decision, or encapsulating a complex multi-step procedure that varies based on input.
+Sequencer+ also introduces **Functions**: templates that can be called with up to six arguments and can return a value by setting a variable. Functions can even be recursive. This makes it possible to build genuinely reusable logic, such as computing a value, making a decision, or encapsulating a complex multi-step procedure that varies based on input.
 
 ### Triggers
 

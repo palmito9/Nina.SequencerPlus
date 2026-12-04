@@ -14,7 +14,7 @@ using System.Runtime.Versioning;
 
 [assembly: AssemblyTitle("Sequencer+")]
 [assembly: AssemblyDescription("Advanced Sequencer on steroids.\n" +
-    "Adds conditional logic, reusable functions, arrays, safety and custom triggers, Template by Reference and a DIY Meridian Flip to the Advanced Sequencer of NINA 3.3, built on NINA's own variables and expressions.")]
+    "Adds conditional logic, reusable functions, arrays, safety and custom triggers and a DIY Meridian Flip to the Advanced Sequencer of NINA 3.3, built on NINA's own variables and expressions.")]
 
 [assembly: AssemblyCompany(" Carl Björk (Elveteek Sàrl)")]
 [assembly: AssemblyProduct("SequencerPlus")] 
@@ -35,7 +35,7 @@ using System.Runtime.Versioning;
 [assembly: AssemblyMetadata("AltScreenshotURL", "https://github.com/palmito9/Nina.SequencerPlus/blob/main/images/SequencerPlus_WhenUnsafe.png?raw=true")]
 [assembly: AssemblyMetadata("LongDescription", @"## This plugin contains a variety of useful instructions that enhance the power of the Advanced Sequencer.  The set of these instructions is expected to increase over time; consider them 'utility' instructions.  Many of these instructions allow you to take arbitrary sets of actions when specific circumstances arise; you specify these actions by dragging instructions into place, just as you would to create any instruction set or template.
 
-## Among the more powerful Sequencer+ instructions are When and When Becomes Unsafe, If/Then/Else, the custom triggers, Define Function and Call Function, and Template by Reference. Sequencer+ 4 is built on the variables and expressions of NINA 3.3 and adds its own functions and values to them.
+## Among the more powerful Sequencer+ instructions are When and When Becomes Unsafe, If/Then/Else, the custom triggers, and Define Function and Call Function. Sequencer+ 4 is built on the variables and expressions of NINA 3.3 and adds its own functions and values to them.
 
 ## Sequencer+ 4 needs NINA 3.3. It converts Sequencer+ 3 sequences and templates when NINA 3.3 opens them. Once saved from NINA 3.3, a file can no longer be used with Sequencer+ 3, so keep a copy. The changelog lists what changed.
 
