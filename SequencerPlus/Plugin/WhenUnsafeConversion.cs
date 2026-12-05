@@ -17,10 +17,11 @@ namespace NINA.Plugin.SequencerPlus {
 
     // NINA 3.3's Trigger On Unsafe is the counterpart of When Becomes Unsafe, except that it ignores the SAFE variable.
     // When Becomes Unsafe therefore stays where the sequence uses SAFE: the sequence, or a template it references (Template
-    // by Reference, Linked Template, Call Function), defines or sets SAFE, or SAFE is one of the profile's global
-    // variables. Anywhere else it becomes Trigger On Unsafe when a sequence or a template opens: its instructions up to the
-    // first Wait Until Safe run before NINA waits until safe, the ones after it once safe again. Without the file it was
-    // opened from, it stays.
+    // by Reference, Linked Template, Call Function), defines or sets SAFE. A Profile Global Variable named SAFE does not
+    // count: the safety check never reads it, as Sequencer+ 3's never read the options page's Global Constants. Anywhere
+    // else it becomes Trigger On Unsafe when a sequence or a template opens: its instructions up to the first Wait Until
+    // Safe run before NINA waits until safe, the ones after it once safe again. Without the file it was opened from, it
+    // stays.
     internal static class WhenUnsafeConversion {
 
         internal const string WhenUnsafeType = "NINA.Plugin.SequencerPlus.WhenUnsafe, NINA.Plugin.SequencerPlus";
@@ -38,7 +39,6 @@ namespace NINA.Plugin.SequencerPlus {
         private static readonly string SequentialStrategyType = TypeString(typeof(SequentialStrategy));
         private static readonly string LinkedTemplateType = TypeString(typeof(LinkedTemplateContainer));
 
-        internal static Func<bool> SafeIsProfileGlobalVariable = () => SequencerPlusPlugin.Plugin?.ProfileGlobalVariableExists(SafeName) == true;
         internal static Action<string> ShowWarning = message => Notification.ShowWarning(message);
 
         private static long splits;
@@ -137,10 +137,6 @@ namespace NINA.Plugin.SequencerPlus {
 
         // True when the sequence or template opened from the file uses SAFE, or when it cannot be told.
         private static bool UsesSafe(string sourcePath, out string why) {
-            if (SafeIsProfileGlobalVariable()) {
-                why = "SAFE is a global variable of the profile";
-                return true;
-            }
             if (string.IsNullOrEmpty(sourcePath) || !File.Exists(sourcePath)) {
                 why = "the file it was opened from is not known";
                 return true;

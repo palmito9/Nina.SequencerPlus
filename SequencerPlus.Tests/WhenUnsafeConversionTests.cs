@@ -10,13 +10,15 @@ using NINA.Sequencer.SequenceItem.Utility;
 using NINA.Sequencer.Serialization;
 using NINA.Sequencer.Trigger.SafetyMonitor;
 using NUnit.Framework;
+using System.Collections.ObjectModel;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 
 namespace NINA.Plugin.SequencerPlus.Tests {
 
     // Sequencer+ 4 keeps When Becomes Unsafe where the sequence uses SAFE, which NINA's Trigger On Unsafe ignores: the
-    // sequence or a template it references defines or sets SAFE, or SAFE is a global variable of the profile. Anywhere
-    // else it becomes Trigger On Unsafe when a sequence or a template opens, its instructions split at their first Wait
-    // Until Safe.
+    // sequence or a template it references defines or sets SAFE. Anywhere else it becomes Trigger On Unsafe when a sequence
+    // or a template opens, its instructions split at their first Wait Until Safe.
     [TestFixture]
     public class WhenUnsafeConversionTests {
 
@@ -36,13 +38,11 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         private string folder = "";
         private string userRoot = "";
         private string defaultRoot = "";
-        private bool safeIsProfileGlobal;
         private readonly List<string> toasts = new List<string>();
         private Func<string> savedUserFolder = null!;
         private Func<string> savedDefaultFolder = null!;
         private Action<string> savedTemplateWarning = null!;
         private Action<string> savedWarning = null!;
-        private Func<bool> savedProfileGlobal = null!;
 
         [SetUp]
         public void SetUp() {
@@ -55,13 +55,10 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             savedDefaultFolder = TemplateReferenceConversion.DefaultTemplatesFolder;
             savedTemplateWarning = TemplateReferenceConversion.ShowWarning;
             savedWarning = WhenUnsafeConversion.ShowWarning;
-            savedProfileGlobal = WhenUnsafeConversion.SafeIsProfileGlobalVariable;
             TemplateReferenceConversion.UserTemplatesFolder = () => userRoot;
             TemplateReferenceConversion.DefaultTemplatesFolder = () => defaultRoot;
             TemplateReferenceConversion.ShowWarning = _ => { };
             WhenUnsafeConversion.ShowWarning = toasts.Add;
-            safeIsProfileGlobal = false;
-            WhenUnsafeConversion.SafeIsProfileGlobalVariable = () => safeIsProfileGlobal;
             TemplateReferenceConversion.ResetForTests();
             WhenUnsafeConversion.ResetForTests();
             toasts.Clear();
@@ -75,7 +72,6 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             TemplateReferenceConversion.DefaultTemplatesFolder = savedDefaultFolder;
             TemplateReferenceConversion.ShowWarning = savedTemplateWarning;
             WhenUnsafeConversion.ShowWarning = savedWarning;
-            WhenUnsafeConversion.SafeIsProfileGlobalVariable = savedProfileGlobal;
             TemplateReferenceConversion.ResetForTests();
             WhenUnsafeConversion.ResetForTests();
             UserSymbol.SymbolCache.Clear();
@@ -426,11 +422,23 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         }
 
         [Test]
-        public void SafeAsAGlobalVariableOfTheProfile_KeepsIt() {
-            safeIsProfileGlobal = true;
+        public void SafeAsAGlobalVariableOfTheProfile_StillConverts() {
+            // The safety check never reads a Profile Global Variable, as Sequencer+ 3's never read the options page's Global
+            // Constants: one named SAFE does not keep When Becomes Unsafe. A plugin made without its constructor holds it.
             string path = WriteFile(Path.Combine(folder, "Night.json"), Holding());
+            var plugin = (SequencerPlusPlugin)RuntimeHelpers.GetUninitializedObject(typeof(SequencerPlusPlugin));
+            typeof(SequencerPlusPlugin).GetField("<ProfileGlobalVariables>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .SetValue(plugin, new ObservableCollection<ProfileVariable> { new ProfileVariable { Name = "SAFE", Value = "1" } });
+            PropertyInfo current = typeof(SequencerPlusPlugin).GetProperty(nameof(SequencerPlusPlugin.Plugin))!;
+            object? saved = current.GetValue(null);
+            current.SetValue(null, plugin);
+            try {
+                plugin.ProfileGlobalVariableExists("SAFE").Should().BeTrue();
 
-            WhenUnsafeConversion.Convert(SimpleWhen(), path).Should().BeNull();
+                WhenUnsafeConversion.Convert(SimpleWhen(), path).Should().NotBeNull();
+            } finally {
+                current.SetValue(null, saved);
+            }
         }
 
         [TestCase(null)]
