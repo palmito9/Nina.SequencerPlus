@@ -163,7 +163,7 @@ namespace SPTestHarness {
                 .Note("Added on 2026-12-04, when DIY Meridian Flip became NINA's Programmable Meridian Flip and its two steps began to work on their own. " +
                       "First run on 2026-12-04 (NINA 1070, simulators): it waited 104 s, because the slew aimed with a J2000 RA, about 83 s below the RA of " +
                       "date that Wait to Pass Meridian goes by. Since 2026-12-05 the aim and the HA subtract the precession since J2000 (3.075 s a year at " +
-                      "Dec 0). Not run since.");
+                      "Dec 0). Run again on 2026-12-05 (NINA 1070, simulators): it waited 20 s and passed.");
             Case("DM-03C", "Flip Scope (S+) flips to where the scope pointed before Wait to Pass Meridian stopped tracking (observation)", "meridian", SP + "DoFlip").AsObs()
                 .With(Make(SP + "DoFlip"),
                       WaitS(3),

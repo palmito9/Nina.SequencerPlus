@@ -260,7 +260,8 @@ the slew and the 3 s settle); DM-03C flips the simulator to DM-03B's position an
 the mount's RA of date. So DM-03B's aim and the HA that DM-03B/C log subtract the precession in RA since J2000 at Dec 0, 3.075 s a year from
 `Now()` (about 83 s in December 2026). DM-02's HA check keeps the J2000 RA: its 0.25 h tolerance dwarfs the difference. First run on
 2026-12-04 (NINA 1070, simulators, before that correction): DM-03A passed, DM-03C flipped from pier West to pier East, and DM-03B waited
-104 s, because the scope started about 83 s further from the meridian than meant. Not run since the correction.
+104 s, because the scope started about 83 s further from the meridian than meant. Run again on 2026-12-05, with the correction (NINA
+1070, simulators): 8 PASS and 0 FAIL; DM-03B waited 20 s, and DM-03C flipped from pier West to pier East, ending 20 s past the meridian.
 
 **F3 - Set Switch Value timeout.** With the ASCOM switch simulator DC-06 only proves the success path (failed=0). No deterministic timeout
 is possible with that simulator. With a genuinely slow **writable** switch (Set Switch Value only addresses writable switches): 1045 logs
