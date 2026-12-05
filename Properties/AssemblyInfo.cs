@@ -25,14 +25,13 @@ using System.Runtime.Versioning;
 [assembly: AssemblyMetadata("License", "MPL-2.0")]
 [assembly: AssemblyMetadata("LicenseURL", "https://www.mozilla.org/en-US/MPL/2.0/")]
 [assembly: AssemblyMetadata("Repository", "https://github.com/palmito9/Nina.SequencerPlus")]
-[assembly: AssemblyMetadata("ChangelogURL", "https://github.com/palmito9/Nina.SequencerPlus/blob/main/CHANGELOG.md")]
+[assembly: AssemblyMetadata("ChangelogURL", "https://github.com/palmito9/Nina.SequencerPlus/blob/refs/heads/release/nightly-3.3/CHANGELOG.md")]
 [assembly: AssemblyMetadata("Homepage", "https://elveteek.ch/nina-plugins/sequencer-plus")]
 
 [assembly: AssemblyMetadata("Tags", "Sequencer,Utility,Constants,Variables,Expressions,Functions,Safety,Triggers,Interrupt,If,When,Meridian Flip")]
 
 [assembly: AssemblyMetadata("FeaturedImageURL", "https://github.com/palmito9/Nina.SequencerPlus/blob/main/images/SequencerPlus_icon.png?raw=true")]
-[assembly: AssemblyMetadata("ScreenshotURL", "https://github.com/palmito9/Nina.SequencerPlus/blob/main/images/SequencerPlus_DIYMeridianFlip.png?raw=true")]
-[assembly: AssemblyMetadata("AltScreenshotURL", "https://github.com/palmito9/Nina.SequencerPlus/blob/main/images/SequencerPlus_WhenUnsafe.png?raw=true")]
+[assembly: AssemblyMetadata("ScreenshotURL", "https://github.com/palmito9/Nina.SequencerPlus/blob/main/images/SequencerPlus_WhenUnsafe.png?raw=true")]
 [assembly: AssemblyMetadata("LongDescription", @"## This plugin contains a variety of useful instructions that enhance the power of the Advanced Sequencer.  The set of these instructions is expected to increase over time; consider them 'utility' instructions.  Many of these instructions allow you to take arbitrary sets of actions when specific circumstances arise; you specify these actions by dragging instructions into place, just as you would to create any instruction set or template.
 
 ## Among the more powerful Sequencer+ instructions are When and When Becomes Unsafe, If/Then/Else, the custom triggers, and Define Function and Call Function. Sequencer+ 4 is built on the variables and expressions of NINA 3.3 and adds its own functions and values to them.
