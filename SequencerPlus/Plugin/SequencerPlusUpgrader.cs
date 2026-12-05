@@ -109,6 +109,67 @@ namespace NINA.Plugin.SequencerPlus {
                 { "TS_Target_Dec",             "TS_CurrentTargetDec" },
             };
 
+        // Sequencer+ 3 named a filter Filter_ + its name without the characters other than letters, digits, '.' and '_'
+        // (My IR Filter: Filter_MyIRFilter); NINA 3.3 publishes Filter_ + SymbolBroker.SanitizeIdentifier(name), which
+        // puts '_' for each such character and before a leading digit (Filter_My_IR_Filter).  The names come from the
+        // active profile's filter list when a file opens, as Sequencer+ 3 took them from it.
+        internal static Func<IEnumerable<string>> FilterNames = ActiveProfileFilterNames;
+
+        private sealed class SymbolAliases {
+            public string[] Names;
+            public IReadOnlyDictionary<string, string> Map;
+        }
+
+        private static SymbolAliases symbolAliases;
+
+        private static IEnumerable<string> ActiveProfileFilterNames() {
+            try {
+                return SequencerPlusPlugin.ProfileService?.ActiveProfile?.FilterWheelSettings?.FilterWheelFilters?
+                    .Where(filter => filter != null).Select(filter => filter.Name).ToList() ?? Enumerable.Empty<string>();
+            } catch (Exception ex) {
+                Logger.Warning($"Upgrader: the profile's filter names could not be read, Filter_ names stay as they are: {ex.Message}");
+                return Enumerable.Empty<string>();
+            }
+        }
+
+        // Sequencer+ 3's Filter_ name of each filter, where NINA 3.3's differs.  Sequencer+ 3 kept the first of two filters
+        // with the same name; a name with a dot could not be read in its expressions.  A name that NINA 3.3 publishes for a
+        // filter of the profile stays, as an expression written for NINA 3.3 may use it.
+        internal static IReadOnlyDictionary<string, string> FilterSymbolRenames(IEnumerable<string> filterNames) {
+            List<string> names = (filterNames ?? Enumerable.Empty<string>()).Where(name => name != null).ToList();
+            var published = new HashSet<string>(names.Select(SymbolBroker.SanitizeIdentifier), StringComparer.OrdinalIgnoreCase);
+            var renames = new Dictionary<string, string>(StringComparer.Ordinal);
+            var taken = new HashSet<string>(StringComparer.Ordinal);
+            foreach (string name in names) {
+                string v3Name = V3SymbolName(name);
+                if (v3Name.Length == 0 || v3Name.Contains('.') || !taken.Add(v3Name) || published.Contains(v3Name)) continue;
+                renames["Filter_" + v3Name] = "Filter_" + SymbolBroker.SanitizeIdentifier(name);
+            }
+            return renames;
+        }
+
+        // Sequencer+ 3's RemoveSpecialCharacters.
+        private static string V3SymbolName(string name) =>
+            new string(name.Where(c => (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '.' || c == '_').ToArray());
+
+        // SymbolUpgradeMap with the filter renames of the active profile, made again when its filter names change.
+        private static IReadOnlyDictionary<string, string> CurrentSymbolAliases() {
+            string[] names = (FilterNames?.Invoke() ?? Enumerable.Empty<string>()).ToArray();
+            SymbolAliases known = symbolAliases;
+            if (known != null && known.Names.SequenceEqual(names, StringComparer.Ordinal)) return known.Map;
+
+            IReadOnlyDictionary<string, string> map = SymbolUpgradeMap;
+            IReadOnlyDictionary<string, string> renames = FilterSymbolRenames(names);
+            if (renames.Count > 0) {
+                var merged = new Dictionary<string, string>(SymbolUpgradeMap, StringComparer.Ordinal);
+                foreach (KeyValuePair<string, string> rename in renames) merged[rename.Key] = rename.Value;
+                map = merged;
+                Logger.Info("Upgrader: Sequencer+ 3 filter names become NINA 3.3's: " + string.Join(", ", renames.Select(r => r.Key + " -> " + r.Value)));
+            }
+            symbolAliases = new SymbolAliases { Names = names, Map = map };
+            return map;
+        }
+
         public required string Name { get; set; }
         public required string AssemblyName { get; set; }
         public SequenceUpgradeStage Stages => (SequenceUpgradeStage)15;
@@ -1223,7 +1284,7 @@ namespace NINA.Plugin.SequencerPlus {
             if (exprDef.Length > 2 && exprDef.StartsWith('%') && exprDef.EndsWith('%')) {
                 exprDef = EnvironmentSymbols.Prefix + exprDef.Substring(1, exprDef.Length - 2);
             }
-            string upgraded = LegacyExpressionAliases.Rewrite(exprDef, SymbolUpgradeMap);
+            string upgraded = LegacyExpressionAliases.Rewrite(exprDef, CurrentSymbolAliases());
             if (upgraded != exprDef) {
                 Logger.Debug($"Updated symbols in expression '{exprDef}' to '{upgraded}'");
             }
