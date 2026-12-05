@@ -409,9 +409,10 @@ namespace NINA.Plugin.SequencerPlus {
                 case "NINA.Plugin.SequencerPlus.IfFailed, NINA.Plugin.SequencerPlus":
                 case "NINA.Plugin.SequencerPlus.IfTimeout, NINA.Plugin.SequencerPlus":
                 case "NINA.Plugin.SequencerPlus.RepeatUntilAllSucceed, NINA.Plugin.SequencerPlus":
+                    return RewritePowerups4Container(TypeName(originalType), json);
                 case "NINA.Plugin.SequencerPlus.GNSSend, NINA.Plugin.SequencerPlus":
                 case "NINA.Plugin.SequencerPlus.GSSend, NINA.Plugin.SequencerPlus":
-                    return RewritePowerups4Container(TypeName(originalType), json);
+                    return RewritePowerups4Container(TypeName(originalType), json) ?? UpgradeSentMessage(TypeName(originalType), json);
                 case "NINA.Plugin.SequencerPlus.DIYTrigger, NINA.Plugin.SequencerPlus":
                 case "NINA.Plugin.SequencerPlus.InterruptTrigger, NINA.Plugin.SequencerPlus":
                     return RewritePowerups4TriggerInstructions(TypeName(originalType), json);
@@ -717,6 +718,19 @@ namespace NINA.Plugin.SequencerPlus {
             json.Add("Instructions", instructions);
             json.Add("Parent", parentRef);
             foreach (JProperty property in rest) json.Add(property);
+            return json;
+        }
+
+        // ──────────────────────────────────────────────────────────────────
+        // Send via Ground Station and Send via GNS expand the {expression} placeholders of the message held by the
+        // instruction they send: Ground Station's Message (Payload where it has none), GNS's Text.  That instruction belongs
+        // to the other plugin, so NINA never passes it to this upgrader: its placeholders are upgraded here, from the
+        // instruction's own JSON, as External Script +'s are.  A Powerups 4 message is a NINA 3.3 message already.
+        // ──────────────────────────────────────────────────────────────────
+        public static JObject UpgradeSentMessage(string typeName, JObject json) {
+            foreach (JObject sent in Entries((json["Condition"] as JObject)?["Items"]).OfType<JObject>()) {
+                UpgradePlaceholders(sent, typeName == "GNSSend" ? "Text" : sent["Message"] != null ? "Message" : "Payload");
+            }
             return json;
         }
 
