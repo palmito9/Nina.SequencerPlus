@@ -781,9 +781,9 @@ namespace NINA.Plugin.SequencerPlus {
         // ──────────────────────────────────────────────────────────────────
         // Powerups 4 saves an array instruction's name, index and value as NINA expressions (NameExprExpression,
         // IExprExpression, VExprExpression, each with its Definition, repeated in NameExpr, IExpr, VExpr and
-        // NameExprDefinition, ...).  Sequencer+ 4 keeps the name as a plain Identifier (a quoted name loses its quotes, as
-        // from v3), the index and Put Array's value as its own expressions (IndexExpression, ValueExpression), and Get
-        // Array's result variable as ResultVariable.
+        // NameExprDefinition, ...).  Sequencer+ 4 keeps the name as a plain Identifier (a quoted name loses its quotes, any
+        // other expression goes in braces, as from v3), the index and Put Array's value as its own expressions
+        // (IndexExpression, ValueExpression), and Get Array's result variable as ResultVariable.
         // ──────────────────────────────────────────────────────────────────
         private static bool RewritePowerups4Array(string originalType, JObject json) {
             if (json["NameExprExpression"] is not JObject nameExpression || nameExpression["Definition"] == null) return false;
@@ -1275,16 +1275,25 @@ namespace NINA.Plugin.SequencerPlus {
             }
         }
 
-        // v3 evaluated an array's NameExpr, so a single string literal ('dark_gain_array') named the array by
-        // its text.  v4's Identifier is the plain name.
+        // v3 (and Powerups 4) evaluated an array's NameExpr, so a single string literal ('dark_gain_array') named the
+        // array by its text, and any other expression (a Variable holding the name, 'Data' + n) by its value.  v4's
+        // Identifier is the plain name, in which ExpressionExpander expands {expression}.  NCalc also read a symbol
+        // written {name} or [name], which loses its brackets inside the braces; braces that are left (arr_{n}, which v3
+        // could not parse) keep the name as it is.
         private static string V3ArrayName(string definition) {
             string trimmed = definition.Trim();
             if (trimmed.Length >= 2 && (trimmed[0] == '\'' || trimmed[0] == '"')
                     && trimmed.IndexOf(trimmed[0], 1) == trimmed.Length - 1) {
                 return trimmed.Substring(1, trimmed.Length - 2);
             }
-            return definition;
+            if (trimmed.Length == 0) return definition;
+            string expression = BracketedSymbol.Replace(trimmed, m => m.Groups["name"].Success ? m.Groups["name"].Value : m.Value);
+            return expression.IndexOf('{') >= 0 || expression.IndexOf('}') >= 0 ? definition : "{" + expression + "}";
         }
+
+        // A quoted text (kept as it is) or a symbol in braces or square brackets that does not follow a name.
+        private static readonly Regex BracketedSymbol = new Regex(
+            @"'(?:[^'\\]|\\.)*'|""(?:[^""\\]|\\.)*""|(?<![\w\]}])(?:\{(?<name>[A-Za-z_]\w*)\}|\[(?<name>[A-Za-z_]\w*)\])", RegexOptions.Compiled);
 
         private static void PutExpr(Type t, ISequenceEntity item, string propertyName, string value) {
             PropertyInfo prop = t.GetProperty(propertyName);

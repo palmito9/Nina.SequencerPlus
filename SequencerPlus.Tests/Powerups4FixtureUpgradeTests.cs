@@ -111,9 +111,13 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             throw new AssertionException("no entity in " + holder);
         }
 
+        // An array's name is kept in braces (Powerups 4 evaluated it): {pu4_NameExprDefinition} holds that marker.
         private static IEnumerable<string> Markers(JContainer node) =>
-            node.Descendants().OfType<JValue>().Where(v => v.Type == JTokenType.String && ((string)v!).StartsWith("pu4", StringComparison.Ordinal))
-                .Select(v => (string)v!).Distinct();
+            node.Descendants().OfType<JValue>().Where(v => v.Type == JTokenType.String).Select(v => Unbraced((string)v!))
+                .Where(text => text.StartsWith("pu4", StringComparison.Ordinal)).Distinct();
+
+        private static string Unbraced(string text) =>
+            text.Length > 2 && text[0] == '{' && text[text.Length - 1] == '}' ? text.Substring(1, text.Length - 2) : text;
 
         private static JArray Values(JToken? node, string list) => node?[list]?["$values"] as JArray ?? new JArray();
 
@@ -284,7 +288,8 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             var saved = Entity(Load("PU4 GetArray").Saved, "PU4 GetArray");
 
             using (new AssertionScope()) {
-                ((string?)saved["Identifier"]).Should().Be("pu4_NameExprDefinition");
+                // Powerups 4 evaluated the name: unquoted, it is a symbol holding the name.
+                ((string?)saved["Identifier"]).Should().Be("{pu4_NameExprDefinition}");
                 Definition(saved["IndexExpression"]).Should().Be("pu4_IExprDefinition");
                 ((string?)saved["ResultVariable"]).Should().Be("pu4_VExprDefinition");
             }
@@ -295,7 +300,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             var saved = Entity(Load("PU4 PutArray").Saved, "PU4 PutArray");
 
             using (new AssertionScope()) {
-                ((string?)saved["Identifier"]).Should().Be("pu4_NameExprDefinition");
+                ((string?)saved["Identifier"]).Should().Be("{pu4_NameExprDefinition}");
                 Definition(saved["IndexExpression"]).Should().Be("pu4_IExprDefinition");
                 Definition(saved["ValueExpression"]).Should().Be("pu4_VExprDefinition");
             }
@@ -304,7 +309,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         [TestCase("InitializeArray")]
         [TestCase("ForEachInArray")]
         public void ArrayInstructionKeepsItsArrayName(string type) {
-            ((string?)Entity(Load("PU4 " + type).Saved, "PU4 " + type)["Identifier"]).Should().Be("pu4_NameExprDefinition");
+            ((string?)Entity(Load("PU4 " + type).Saved, "PU4 " + type)["Identifier"]).Should().Be("{pu4_NameExprDefinition}");
         }
 
         // Sequencer+ 4 has no Template by Reference; a NINA Linked Template saves no conditions or triggers. This one,

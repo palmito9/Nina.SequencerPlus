@@ -368,7 +368,8 @@ namespace NINA.Plugin.SequencerPlus.Tests {
 
             Create().Upgrade(ctx, SequenceUpgradeStage.AfterPopulate, item);
 
-            item.Identifier.Should().Be("MyArray",
+            // v3 evaluated the name: unquoted, it is a symbol holding the name.
+            item.Identifier.Should().Be("{MyArray}",
                 "Stage 8 must read iNameExpr.Expression directly from JSON and assign it to Identifier");
         }
 
@@ -413,7 +414,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
 
             Create().Upgrade(ctx, SequenceUpgradeStage.AfterPopulate, item);
 
-            item.Identifier.Should().Be("items");
+            item.Identifier.Should().Be("{items}");
         }
 
         // ──────────────────────────────────────────────────────────
@@ -477,7 +478,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
 
             Create().Upgrade(ctx, SequenceUpgradeStage.AfterPopulate, item);
 
-            item.Identifier.Should().Be("MyArr");
+            item.Identifier.Should().Be("{MyArr}");
             item.IndexExpression.Definition.Should().Be("3");
             item.ValueExpression.Definition.Should().Be("42");
         }
@@ -512,7 +513,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
 
             Create().Upgrade(ctx, SequenceUpgradeStage.AfterPopulate, item);
 
-            item.Identifier.Should().Be("MyArr");
+            item.Identifier.Should().Be("{MyArr}");
             item.IndexExpression.Definition.Should().Be("0");
             item.ResultVariable.Should().Be("myVariable");
         }
