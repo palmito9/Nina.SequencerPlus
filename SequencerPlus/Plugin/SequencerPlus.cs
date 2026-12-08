@@ -134,6 +134,7 @@ namespace NINA.Plugin.SequencerPlus {
             roofWatchdog?.Cancel();
             roofWatchdog = new NINA.Sequencer.Conditions.ConditionWatchdog(RefreshRoofStatus, TimeSpan.FromSeconds(5));
             roofWatchdog.Start();
+            MoonSeparationSymbol.Start(symbolBroker, SymbolProvider, () => MoonSeparationSymbol.ObserverOf(ProfileService));
             powerupsWatchdog?.Cancel();
             powerupsWatchdog = new NINA.Sequencer.Conditions.ConditionWatchdog(CheckPowerupsOverlap, TimeSpan.FromSeconds(5));
             powerupsWatchdog.Start();
@@ -157,6 +158,7 @@ namespace NINA.Plugin.SequencerPlus {
             EnvironmentSymbols.Publish(SymbolProvider, System.Array.Empty<string>());
             roofWatchdog?.Cancel();
             RoofStatusSymbol.Unpublish();
+            MoonSeparationSymbol.Stop();
             powerupsWatchdog?.Cancel();
             foreach (string item in registeredProfileGlobalSymbols.ToList()) {
                 SymbolProvider.RemoveSymbol(item);
@@ -221,6 +223,7 @@ namespace NINA.Plugin.SequencerPlus {
         private static Task CheckPowerupsOverlap() {
             try {
                 PowerupsOverlap.Check(OpenSequence());
+                MoonSeparationSymbol.CheckUses(OpenSequence());
             } catch (Exception ex) {
                 Logger.Error("Sequencer+: checking the open sequence for the functions Sequencer Powerups also defines failed", ex);
             }

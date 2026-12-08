@@ -462,6 +462,12 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         }
 
         [Test]
+        public void UpdateSymbols_MoonSeparation_KeepsItsName() {
+            // Sequencer+ 4 publishes MoonSeparation under Sequencer+ 3's name, which NINA 3.3 does not use.
+            UpdateSymbols("MoonSeparation < 30").Should().Be("MoonSeparation < 30");
+        }
+
+        [Test]
         public void UpdateSymbols_UnknownSymbol_PassesThroughUnchanged() {
             UpdateSymbols("MyCustomVariable").Should().Be("MyCustomVariable");
         }
