@@ -141,6 +141,8 @@ namespace NINA.Plugin.SequencerPlus {
                 i.Add("A name and an initial value must be specified");
             } else if (!Regex.IsMatch(Identifier, VALID_SYMBOL)) {
                 i.Add("The name of a Constant must be alphanumeric");
+            } else if (!ClaimGlobalName()) {
+                i.Add(AlreadyDefined(Identifier));
             }
 
             if (!Executed) {

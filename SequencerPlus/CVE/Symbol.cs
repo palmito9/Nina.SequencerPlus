@@ -93,6 +93,45 @@ namespace NINA.Plugin.SequencerPlus {
 
         public bool IsDuplicate { get; private set; } = false;
 
+        // A pasted Global Variable whose name is still held by a Global Variable in the same sequence
+        public bool IsUnregisteredGlobal { get; private set; } = false;
+
+        public static string AlreadyDefined(string id) {
+            return "The Constant/Variable " + id + " is already defined";
+        }
+
+        static private ISequenceEntity RootOf(ISequenceEntity item) {
+            ISequenceEntity p = item;
+            while (p.Parent != null) {
+                p = p.Parent;
+            }
+            return p;
+        }
+
+        private bool HeldInThisSequence(Symbol holder) {
+            return holder != null && holder != this && IsAttachedToRoot(holder) && RootOf(holder) == RootOf(this);
+        }
+
+        private static bool RemoveIfHeldBy(SymbolDictionary dict, string id, Symbol sym) {
+            return dict.TryRemove(new KeyValuePair<string, Symbol>(id, sym));
+        }
+
+        // An unregistered Global Variable takes its name once the holder has left the sequence
+        public bool ClaimGlobalName() {
+            if (!IsUnregisteredGlobal) return true;
+            if (Parent == null || !SymbolCache.TryGetValue(GlobalVariables, out SymbolDictionary cached)) return false;
+            if (cached.TryGetValue(Identifier, out Symbol holder) && HeldInThisSequence(holder)) return false;
+            if (holder == null ? cached.TryAdd(Identifier, this) : cached.TryUpdate(Identifier, this, holder)) {
+                IsUnregisteredGlobal = false;
+                if (holder != null) {
+                    SymbolDirty(holder);
+                    holder.Consumers.Clear();
+                }
+                return true;
+            }
+            return false;
+        }
+
         public static void Warn(string str) {
             Logger.Warning(str);
         }
@@ -181,8 +220,10 @@ namespace NINA.Plugin.SequencerPlus {
                         // We're saving a template?
                         return;
                     }
-                    if (SymbolCache.TryGetValue(LastSParent, out cached)) {
-                        if (cached.TryRemove(Identifier, out _)) {
+                    if (IsUnregisteredGlobal) {
+                        IsUnregisteredGlobal = false;
+                    } else if (SymbolCache.TryGetValue(LastSParent, out cached)) {
+                        if (RemoveIfHeldBy(cached, Identifier, this)) {
                             SymbolDirty(this);
                         } else {
                             Warn("Deleting " + this + " but not in SParent's cache?");
@@ -210,7 +251,10 @@ namespace NINA.Plugin.SequencerPlus {
                         if (!added && sParent == GlobalVariables) {
                             Symbol gv;
                             cached.TryGetValue(Identifier, out gv);
-                            if (gv != null) {
+                            if (HeldInThisSequence(gv)) {
+                                IsUnregisteredGlobal = true;
+                                Notification.ShowWarning(AlreadyDefined(Identifier));
+                            } else if (gv != null) {
                                 Logger.Warning("New Symbol for Global Variable: " + Identifier);
                                 SymbolDirty(gv);
                                 gv.Consumers.Clear();
@@ -272,14 +316,15 @@ namespace NINA.Plugin.SequencerPlus {
                     // If there was an old value, remove it from Parent's dictionary
                     if (!IsDuplicate && SymbolCache.TryGetValue(sParent, out cached)) { 
                         if (Debugging) {
-                            Logger.Info("Removing " + value + " from " + sParent.Name);
+                            Logger.Info("Removing " + _identifier + " from " + sParent.Name);
                         }
-                        cached.TryRemove(value, out _);
+                        RemoveIfHeldBy(cached, _identifier, this);
                         SymbolDirty(this);
                     }
                 }
 
                 _identifier = value;
+                IsUnregisteredGlobal = false;
 
                 if (value.Length == 0) return;
 
