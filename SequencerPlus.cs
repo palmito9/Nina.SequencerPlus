@@ -96,12 +96,39 @@ namespace NINA.Plugin.SequencerPlus {
             // Initialize conversion view model
             Conversion = new ConversionViewModel(profileService);
 
+            moonSeparationWatchdog = new NINA.Sequencer.Conditions.ConditionWatchdog(CheckMoonSeparationUses, TimeSpan.FromSeconds(5));
+            moonSeparationWatchdog.Start();
+
         }
 
         public override Task Teardown() {
             // Make sure to unregister an event when the object is no longer in use. Otherwise garbage collection will be prevented.
             ProfileService.ProfileChanged -= ProfileService_ProfileChanged;
+            moonSeparationWatchdog?.Cancel();
             return base.Teardown();
+        }
+
+        private static NINA.Sequencer.Conditions.ConditionWatchdog moonSeparationWatchdog;
+
+        private static Task CheckMoonSeparationUses() {
+            try {
+                MoonSeparationUses.Check(OpenSequence());
+            } catch (Exception ex) {
+                Logger.Error("Sequencer+: checking the open sequence for MoonSeparation outside a target container failed", ex);
+            }
+            return Task.CompletedTask;
+        }
+
+        private static ISequenceRootContainer OpenSequence() {
+            if (SequenceMediator == null) return null;
+            if (sequenceNavigationVM == null) {
+                FieldInfo fi = SequenceMediator.GetType().GetField("sequenceNavigation", BindingFlags.Instance | BindingFlags.NonPublic);
+                sequenceNavigationVM = fi?.GetValue(SequenceMediator) as ISequenceNavigationVM;
+            }
+            if (s2vm == null) {
+                s2vm = sequenceNavigationVM?.Sequence2VM;
+            }
+            return s2vm?.Sequencer?.MainContainer;
         }
         private Task ImageSaveMediator_BeforeFinalizeImageSaved(object sender, BeforeFinalizeImageSavedEventArgs e) {
             foreach (AddImagePattern.ImagePatternExpr pe in AddImagePattern.ImagePatterns) {

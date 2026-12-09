@@ -890,6 +890,17 @@ namespace NINA.Plugin.SequencerPlus {
             AddSymbol(i, "TargetRA", 0, null, true);
             AddSymbol(i, "TargetDec", 0, null, true);
             AddSymbol(i, "TargetName", "", null, true);
+            AddSymbol(i, "MoonSeparation", 0, null, true);
+        }
+
+        public static double AngularSeparation(Coordinates a, Coordinates b) {
+            return (a - b).Distance.Degree;
+        }
+
+        public static double MoonSeparation(Coordinates target, DateTime date, ObserverInfo observer) {
+            var moon = AstroUtil.GetMoonPosition(date, AstroUtil.GetJulianDate(date), observer);
+            Coordinates moonCoords = new Coordinates(moon.RA, moon.Dec, Epoch.JNOW, Coordinates.RAType.Hours);
+            return AngularSeparation(moonCoords, target);
         }
 
         private static int lastValidRoofStatus = -1;
@@ -906,6 +917,7 @@ namespace NINA.Plugin.SequencerPlus {
                 string targetName = null;
                 ISequenceItem runningItem = SequencerPlusPlugin.GetRunningItem();
                 InputTarget foundTarget = null;
+                Coordinates targetCoords = null;
                 if (runningItem != null && runningItem.Parent != null) {
                     foundTarget = DSOTarget.FindTarget(runningItem.Parent);
                     if (foundTarget != null) {
@@ -928,6 +940,7 @@ namespace NINA.Plugin.SequencerPlus {
                             AddSymbol(i, "TargetValid", 1);
                             AddSymbol(i, "TargetName", targetName);
                             AddSymbol(i, "TargetRotation", foundTarget.PositionAngle);
+                            targetCoords = c;
                         } else {
                             NoTarget(i);
                         }
@@ -956,6 +969,9 @@ namespace NINA.Plugin.SequencerPlus {
 
                 AddSymbol(i, "MoonAltitude", AstroUtil.GetMoonAltitude(DateTime.UtcNow, Observer));
                 AddSymbol(i, "MoonIllumination", AstroUtil.GetMoonIllumination(DateTime.Now));
+                if (targetCoords != null) {
+                    AddSymbol(i, "MoonSeparation", MoonSeparation(targetCoords, DateTime.UtcNow, Observer));
+                }
                 AddSymbol(i, "SunAltitude", tc.Altitude.Degree);
                 AddSymbol(i, "SunAzimuth", tc.Azimuth.Degree);
 
