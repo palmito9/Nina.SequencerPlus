@@ -9,8 +9,8 @@ using System.Runtime.Versioning;
 
 [assembly: SupportedOSPlatform("windows")]
 
-[assembly: AssemblyVersion("4.0.0.0")]
-[assembly: AssemblyFileVersion("4.0.0.0")]
+[assembly: AssemblyVersion("4.0.0.1")]
+[assembly: AssemblyFileVersion("4.0.0.1")]
 
 [assembly: AssemblyTitle("Sequencer+")]
 [assembly: AssemblyDescription("Advanced Sequencer on steroids.\n" +

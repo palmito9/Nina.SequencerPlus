@@ -1,5 +1,25 @@
 ﻿# Sequencer+ — Changelog
 
+## 4.0.0.1 — 2026-12-09
+
+**New**
+
+- New value MoonSeparation: the angular distance in degrees between the target and the Moon, next to N.I.N.A.'s NINA_MoonAltitude and NINA_MoonIllumination. It uses the target of the target container that is running, not where the mount points, so a slew doesn't change it. Without a running target container it is empty, as N.I.N.A.'s own target values are. A warning names each instruction, condition or trigger that uses it outside a target container. Sequencer+ 3.29.0.14's MoonSeparation keeps its name when a file is opened.
+
+**Changed**
+
+- RoofStatus, RoofOpen, RoofNotOpen and RoofCannotOpenOrRead keep their names when a Sequencer+ 3 file is opened. Only while Sequencer Powerups is installed, which defines them too, they are written with the SequencerPlus_ prefix, and the warning about the functions both plugins define now names them too.
+- When Becomes Unsafe stays one only where the sequence defines or sets SAFE, also in a template it uses. A Profile Global Variable named SAFE no longer keeps it: When Becomes Unsafe never read it, as Sequencer+ 3 never read its global constants there.
+- Not in the 4.0.0.0 notes: with no safety monitor connected and SAFE undefined, When Becomes Unsafe, Once Safe and Wait Until Safe + count the state as safe, as the documentation says; Sequencer+ 3 counted it as unsafe.
+
+**Bug fixes**
+
+- Fixed: Opening a Sequencer+ 3 file renamed no filter name such as Filter_MyIRFilter. It now becomes N.I.N.A. 3.3's Filter_My_IR_Filter, from the active profile's filter list.
+- Fixed: The {...} placeholders in a Send via Ground Station or Send via GNS message kept Sequencer+ 3's names when a file was opened.
+- Fixed: An array name that Sequencer+ 3 took from a Variable or another expression became a literal name when a file was opened. It is now written in braces, as {ArrayName}.
+
+---
+
 ## 4.0.0.0 — 2026-12-05
 
 Sequencer+ 4 is Sequencer+ for **N.I.N.A. 3.3**. It needs N.I.N.A. 3.3 build 1069 or later and does not run in N.I.N.A. 3.2, and Sequencer+ 3 (3.29.x) does not run in N.I.N.A. 3.3. Sequencer+ 4 includes the fixes of 3.29.0.13.
