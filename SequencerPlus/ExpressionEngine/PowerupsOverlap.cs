@@ -12,6 +12,9 @@ namespace NINA.Plugin.SequencerPlus {
     internal static class PowerupsOverlap {
 
         internal static readonly string[] SharedFunctions = { "array_length", "array_sum", "array_average", "string_concat", "format" };
+        internal static readonly string[] SharedValues = { "RoofStatus", "RoofOpen", "RoofNotOpen", "RoofCannotOpenOrRead" };
+        // Everything both plugins define, in the order the warnings name them.
+        internal static readonly string[] SharedNames = SharedFunctions.Concat(SharedValues).ToArray();
 
         private static readonly Regex Placeholder = new Regex(@"\{([^{}]*)\}", RegexOptions.Compiled);
 
@@ -31,16 +34,23 @@ namespace NINA.Plugin.SequencerPlus {
         internal static void Check(ISequenceRootContainer sequence) {
             if (!PowerupsInstalled()) return;
             lock (gate) {
-                if (!startupWarned) {
-                    startupWarned = true;
-                    Warn($"Sequencer Powerups is installed next to Sequencer+. Both define {Names(SharedFunctions)}, so while both are installed these work only written with the SequencerPlus. prefix, as in SequencerPlus.array_length('MyArray'). {Advice(SharedFunctions.Length)}");
-                }
+                WarnSharedNamesOnce();
                 if (sequence == null || warnedSequences.TryGetValue(sequence, out _)) return;
                 IList<string> used = FindPlainCalls(new object[] { sequence });
                 if (used.Count == 0) return;
                 warnedSequences.AddOrUpdate(sequence, Warned);
                 string which = string.IsNullOrWhiteSpace(sequence.Name) ? "The open sequence" : $"The sequence '{sequence.Name}'";
                 Warn($"{which} uses {Names(used)}. Sequencer Powerups defines {(used.Count == 1 ? "it" : "them")} too, so while both plugins are installed {(used.Count == 1 ? "it works" : "they work")} only written with the SequencerPlus. prefix, as in SequencerPlus.{used[0]}. {Advice(used.Count)}");
+            }
+        }
+
+        // The warning that names everything both plugins define, once per session: at start-up, or when the upgrader first
+        // writes a roof name with the prefix.
+        internal static void WarnSharedNamesOnce() {
+            lock (gate) {
+                if (startupWarned) return;
+                startupWarned = true;
+                Warn($"Sequencer Powerups is installed next to Sequencer+. Both define {Names(SharedNames)}, so while both are installed these work only written with the SequencerPlus. prefix, as in SequencerPlus.array_length('MyArray') or SequencerPlus.RoofStatus. {Advice(SharedNames.Length)}");
             }
         }
 
@@ -57,7 +67,7 @@ namespace NINA.Plugin.SequencerPlus {
                     found.UnionWith(ExpressionHelper.FindPowerupsSharedFunctions(placeholder.Groups[1].Value));
                 }
             });
-            return SharedFunctions.Where(found.Contains).ToList();
+            return SharedNames.Where(found.Contains).ToList();
         }
 
         internal static void Reset() {

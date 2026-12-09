@@ -384,10 +384,6 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         [TestCase("PierEast",                  "Mount_PierEast")]
         [TestCase("PierWest",                  "Mount_PierWest")]
         [TestCase("IsSafe",                    "(Safety_Connected && Safety_IsSafe)")]
-        [TestCase("RoofStatus",                "SequencerPlus_RoofStatus")]
-        [TestCase("RoofNotOpen",               "SequencerPlus_RoofNotOpen")]
-        [TestCase("RoofOpen",                  "SequencerPlus_RoofOpen")]
-        [TestCase("RoofCannotOpenOrRead",      "SequencerPlus_RoofCannotOpenOrRead")]
         [TestCase("FocuserPosition",           "Focuser_Position")]
         [TestCase("FocuserTemperature",        "Focuser_Temperature")]
         [TestCase("SensorTemp",                "Camera_Temperature")]
@@ -524,7 +520,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         }
 
         // ──────────────────────────────────────────────────────────
-        // SymbolUpgradeMap surface — guards the 76-entry contract
+        // SymbolUpgradeMap surface — guards the 72-entry contract
         // ──────────────────────────────────────────────────────────
 
         [Test]
@@ -535,7 +531,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
             mapField.Should().NotBeNull();
 
             var map = (IReadOnlyDictionary<string, string>)mapField!.GetValue(null)!;
-            map.Should().HaveCount(76, "the v3→v4 rename map is 76 entries; changes need a deliberate update here");
+            map.Should().HaveCount(72, "the v3→v4 rename map is 72 entries; changes need a deliberate update here");
             map.Keys.Should().Contain(new[] {
                 "TIME", "EXITCODE", "RightAscension", "Declination",
                 "FocuserPosition", "FocuserTemperature", "SensorTemp",

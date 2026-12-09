@@ -63,7 +63,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
 
             warnings.Should().ContainSingle().Which.Should()
                 .Contain("Sequencer Powerups is installed next to Sequencer+")
-                .And.Contain("array_length, array_sum, array_average, string_concat and format")
+                .And.Contain("array_length, array_sum, array_average, string_concat, format, RoofStatus, RoofOpen, RoofNotOpen and RoofCannotOpenOrRead")
                 .And.Contain("SequencerPlus.array_length('MyArray')")
                 .And.Contain("uninstall Sequencer Powerups in NINA's plugin manager, or move its folder out of %LOCALAPPDATA%\\NINA\\Plugins\\3.0.0");
         }

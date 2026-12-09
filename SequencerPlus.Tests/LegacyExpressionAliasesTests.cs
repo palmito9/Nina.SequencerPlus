@@ -62,7 +62,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
         }
 
         [TestCase("Weather.Temperature + Temperature", "Weather.Temperature + Weather_Temperature")]
-        [TestCase("SequencerPlus.RoofStatus == RoofOpen", "SequencerPlus.RoofStatus == SequencerPlus_RoofOpen")]
+        [TestCase("SequencerPlus.RoofStatus == RoofOpen", "SequencerPlus.RoofStatus == RoofOpen")]
         public void Rewrite_LeavesQualifiedNamesAlone(string source, string expected) {
             Rewrite(source).Should().Be(expected);
         }

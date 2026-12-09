@@ -15,6 +15,10 @@ namespace NINA.Plugin.SequencerPlus {
         private static readonly Regex PowerupsSharedFunctions =
             new Regex(@"(?<![\w.])(array_length|array_sum|array_average|string_concat|format)\s*\(", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
+        // Values Sequencer Powerups publishes under the same names: the roof status and its constants.
+        private static readonly Regex PowerupsSharedValues =
+            new Regex(@"(?<![\w.])(RoofStatus|RoofNotOpen|RoofOpen|RoofCannotOpenOrRead)(?![\w(])", RegexOptions.Compiled);
+
         public static Expression Expr(string definition, ISequenceContainer parent, ISymbolBroker broker, int? def) {
             Expression val = new Expression(definition, (ISequenceEntity)(object)parent);
             if (def.HasValue) {
@@ -44,6 +48,10 @@ namespace NINA.Plugin.SequencerPlus {
             foreach (Match match in PowerupsSharedFunctions.Matches(definition)) {
                 string function = match.Groups[1].Value.ToLowerInvariant();
                 if (!found.Contains(function)) found.Add(function);
+            }
+            foreach (Match match in PowerupsSharedValues.Matches(definition)) {
+                string value = match.Groups[1].Value;
+                if (!found.Contains(value)) found.Add(value);
             }
             return found;
         }

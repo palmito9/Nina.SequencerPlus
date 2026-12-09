@@ -52,10 +52,6 @@ namespace NINA.Plugin.SequencerPlus {
                 { "PierWest",                  "Mount_PierWest" },
                 // v3's IsSafe was false without a connected monitor, where NINA's Safety_IsSafe is empty.
                 { "IsSafe",                    "(Safety_Connected && Safety_IsSafe)" },
-                { "RoofStatus",                "SequencerPlus_RoofStatus" },
-                { "RoofNotOpen",               "SequencerPlus_RoofNotOpen" },
-                { "RoofOpen",                  "SequencerPlus_RoofOpen" },
-                { "RoofCannotOpenOrRead",      "SequencerPlus_RoofCannotOpenOrRead" },
                 { "FocuserPosition",           "Focuser_Position" },
                 { "FocuserTemperature",        "Focuser_Temperature" },
                 { "SensorTemp",                "Camera_Temperature" },
@@ -115,7 +111,21 @@ namespace NINA.Plugin.SequencerPlus {
         // active profile's filter list when a file opens, as Sequencer+ 3 took them from it.
         internal static Func<IEnumerable<string>> FilterNames = ActiveProfileFilterNames;
 
+        // Sequencer+ 3's roof names keep their names, under which Sequencer+ 4 publishes them. Sequencer Powerups publishes
+        // them too, so while it is installed they take the SequencerPlus_ prefix, and the warning on the names both plugins
+        // define says so.
+        private static readonly IReadOnlyDictionary<string, string> PowerupsRoofRenames =
+            new Dictionary<string, string>(StringComparer.Ordinal) {
+                { "RoofStatus",           "SequencerPlus_RoofStatus" },
+                { "RoofNotOpen",          "SequencerPlus_RoofNotOpen" },
+                { "RoofOpen",             "SequencerPlus_RoofOpen" },
+                { "RoofCannotOpenOrRead", "SequencerPlus_RoofCannotOpenOrRead" },
+            };
+
+        private const string RoofPrefix = "SequencerPlus_Roof";
+
         private sealed class SymbolAliases {
+            public bool Powerups;
             public string[] Names;
             public IReadOnlyDictionary<string, string> Map;
         }
@@ -155,18 +165,24 @@ namespace NINA.Plugin.SequencerPlus {
         // SymbolUpgradeMap with the filter renames of the active profile, made again when its filter names change.
         private static IReadOnlyDictionary<string, string> CurrentSymbolAliases() {
             string[] names = (FilterNames?.Invoke() ?? Enumerable.Empty<string>()).ToArray();
+            bool powerups = PowerupsOverlap.PowerupsInstalled();
             SymbolAliases known = symbolAliases;
-            if (known != null && known.Names.SequenceEqual(names, StringComparer.Ordinal)) return known.Map;
+            if (known != null && known.Powerups == powerups && known.Names.SequenceEqual(names, StringComparer.Ordinal)) return known.Map;
 
             IReadOnlyDictionary<string, string> map = SymbolUpgradeMap;
             IReadOnlyDictionary<string, string> renames = FilterSymbolRenames(names);
-            if (renames.Count > 0) {
+            if (renames.Count > 0 || powerups) {
                 var merged = new Dictionary<string, string>(SymbolUpgradeMap, StringComparer.Ordinal);
                 foreach (KeyValuePair<string, string> rename in renames) merged[rename.Key] = rename.Value;
+                if (powerups) {
+                    foreach (KeyValuePair<string, string> rename in PowerupsRoofRenames) merged[rename.Key] = rename.Value;
+                }
                 map = merged;
-                Logger.Info("Upgrader: Sequencer+ 3 filter names become NINA 3.3's: " + string.Join(", ", renames.Select(r => r.Key + " -> " + r.Value)));
+                if (renames.Count > 0) {
+                    Logger.Info("Upgrader: Sequencer+ 3 filter names become NINA 3.3's: " + string.Join(", ", renames.Select(r => r.Key + " -> " + r.Value)));
+                }
             }
-            symbolAliases = new SymbolAliases { Names = names, Map = map };
+            symbolAliases = new SymbolAliases { Powerups = powerups, Names = names, Map = map };
             return map;
         }
 
@@ -1310,8 +1326,15 @@ namespace NINA.Plugin.SequencerPlus {
             string upgraded = LegacyExpressionAliases.Rewrite(exprDef, CurrentSymbolAliases());
             if (upgraded != exprDef) {
                 Logger.Debug($"Updated symbols in expression '{exprDef}' to '{upgraded}'");
+                if (Occurrences(upgraded, RoofPrefix) > Occurrences(exprDef, RoofPrefix)) PowerupsOverlap.WarnSharedNamesOnce();
             }
             return upgraded;
+        }
+
+        private static int Occurrences(string text, string part) {
+            int count = 0;
+            for (int at = text.IndexOf(part, StringComparison.Ordinal); at >= 0; at = text.IndexOf(part, at + part.Length, StringComparison.Ordinal)) count++;
+            return count;
         }
 
         private static void UpdateIfContainer(ISequenceItem item) {
