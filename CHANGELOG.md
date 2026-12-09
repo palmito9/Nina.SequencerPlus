@@ -1,5 +1,17 @@
 ﻿# Sequencer+ — Changelog
 
+## 3.29.0.14 — 2026-12-08
+
+**New**
+
+- New symbol MoonSeparation: the angular distance in degrees between the target and the Moon, next to MoonAltitude and MoonIllumination. It uses the target of the target container that is running, like TargetRA and TargetDec, not where the mount points, so a slew doesn't change it. Outside a target container it keeps the last target; before any target it is 0. A warning names each instruction that uses it outside a target container.
+
+**Bug fixes**
+
+- Fixed: A duplicated Global Variable stayed linked to the original after it was renamed, so Set Variable on the original changed the copy. The original now keeps its name. A copy that still has the original's name, like any second Global Variable with the same name in a sequence, shows the "already defined" warning and a validation issue and is not run until it is renamed.
+
+---
+
 ## 3.29.0.13 — 2026-11-28
 
 **Bug fixes**
