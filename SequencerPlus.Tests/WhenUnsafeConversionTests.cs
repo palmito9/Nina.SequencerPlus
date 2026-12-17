@@ -355,7 +355,7 @@ namespace NINA.Plugin.SequencerPlus.Tests {
 
             using (new AssertionScope()) {
                 result.Should().BeSameAs(when);
-                result.Properties().Select(p => p.Name).Should().Equal("$id", "$type", "BeforeWaitForSafe", "AfterWaitForSafe", "IsExpanded", "Parent", "TriggerRunner");
+                result.Properties().Select(p => p.Name).Should().Equal("$id", "$type", "BeforeWaitForSafe", "AfterWaitForSafe", "IsExpanded", "Parent");
                 ((string?)result["$id"]).Should().Be("w");
                 ((string?)result["$type"]).Should().Be(TriggerOnUnsafeType);
                 ((string?)result["Parent"]?["$ref"]).Should().Be("o");
@@ -365,6 +365,63 @@ namespace NINA.Plugin.SequencerPlus.Tests {
                 string afterId = (string)result["AfterWaitForSafe"]!["$id"]!;
                 ((JArray)result["AfterWaitForSafe"]!["Items"]!["$values"]!).Select(i => (string?)i["Parent"]?["$ref"]).Should().Equal(afterId);
                 result.Descendants().OfType<JProperty>().Select(p => p.Name).Should().NotContain(new[] { "Instructions", "Interrupt" });
+            }
+        }
+
+        // ── Saved after it fired (issue #8) ───────────────────────
+        // Once Sequencer+ 3's When Becomes Unsafe has fired, its runner is its instruction list: a file saved after
+        // that holds the list in full in one place and a reference to it in the other.
+
+        private static JObject FiredWhen(bool listInRunner) {
+            JObject when = When("w", "o", true, null, p => Note("n1", p, "park"), p => Item("ws", p, NinaWaitUntilSafeType), p => Note("n2", p, "open"));
+            if (!listInRunner) {
+                when["TriggerRunner"] = Ref("w-i");
+                return when;
+            }
+            JObject list = (JObject)when["Instructions"]!;
+            var fired = new JObject { ["$id"] = "w", ["$type"] = WhenUnsafeConversion.WhenUnsafeType, ["TriggerRunner"] = list.DeepClone() };
+            fired["Instructions"] = Ref("w-i");
+            fired["Interrupt"] = true;
+            fired["Parent"] = Ref("o");
+            return fired;
+        }
+
+        [TestCase(false, TestName = "FiredBeforeSaving_RunnerRefersToTheList_IsLeftOut")]
+        [TestCase(true, TestName = "FiredBeforeSaving_ListInTheRunner_BecomesBeforeWaitingUntilSafe")]
+        public void FiredBeforeSaving_ConvertedWithoutRunner(bool listInRunner) {
+            string path = WriteFile(Path.Combine(folder, "Night.json"), Holding());
+
+            JObject result = WhenUnsafeConversion.Convert(FiredWhen(listInRunner), path)!;
+
+            using (new AssertionScope()) {
+                result.Properties().Select(p => p.Name).Should().NotContain("TriggerRunner");
+                JObject before = (JObject)result["BeforeWaitForSafe"]!;
+                ((string?)before["$id"]).Should().Be("w-i");
+                ((JArray)before["Items"]!["$values"]!).Select(i => (string?)i["Text"]).Should().Equal("park");
+                ((JArray)result["AfterWaitForSafe"]!["Items"]!["$values"]!).Select(i => (string?)i["Text"]).Should().Equal("open");
+                result.Descendants().OfType<JObject>().Where(o => (string?)o["$ref"] == "w-i")
+                    .Should().OnlyContain(o => o.Ancestors().Contains(before), "nothing outside the Before list refers to it");
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void FiredBeforeSaving_OpensWithARunnerOfItsOwn(bool listInRunner) {
+            string path = WriteSequence("Night.json", outer => {
+                JObject when = FiredWhen(listInRunner);
+                when["Parent"] = Ref(outer);
+                ((JObject)(when["Instructions"]!["$ref"] == null ? when["Instructions"]! : when["TriggerRunner"]!))["Parent"] = Ref(outer);
+                return new[] { when };
+            });
+
+            var (outer, _, errors) = Open(path);
+
+            using (new AssertionScope()) {
+                errors.Should().BeEmpty();
+                var trigger = outer.Triggers.Should().ContainSingle().Which.Should().BeOfType<TriggerOnUnsafe>().Subject;
+                Texts(trigger.BeforeWaitForSafe).Should().Equal("park");
+                Texts(trigger.AfterWaitForSafe).Should().Equal("open");
+                trigger.TriggerRunner.Should().NotBeSameAs(trigger.BeforeWaitForSafe).And.NotBeSameAs(trigger.AfterWaitForSafe);
             }
         }
 

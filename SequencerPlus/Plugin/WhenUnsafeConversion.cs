@@ -54,7 +54,16 @@ namespace NINA.Plugin.SequencerPlus {
                 return null;
             }
 
+            // Once Sequencer+ 3's When Becomes Unsafe has fired, its runner is its instruction list, so a file saved
+            // after that holds the list once in full and once as a reference to it. The runner is not carried over:
+            // a Trigger On Unsafe whose runner is its own Before list empties that list and adds it to itself when
+            // it fires, and NINA crashes (stack overflow, issue #8). Where the runner holds the list in full and
+            // Instructions only refers to it, the list comes from the runner.
             JObject before = when["Instructions"] as JObject;
+            if (before?["$ref"]?.Type == JTokenType.String && when["TriggerRunner"] is JObject runnerList
+                && runnerList["$id"]?.Type == JTokenType.String && (string)runnerList["$id"] == (string)before["$ref"]) {
+                before = runnerList;
+            }
             JArray items = before?["Items"]?["$values"] as JArray;
             if (before == null || items == null) {
                 before = NewSet(NewId(when, "before"));
@@ -81,7 +90,6 @@ namespace NINA.Plugin.SequencerPlus {
             JToken id = when["$id"]?.DeepClone();
             JToken parent = when["Parent"]?.DeepClone() ?? JValue.CreateNull();
             JToken expanded = when["IsExpanded"]?.DeepClone();
-            JToken runner = when["TriggerRunner"]?.DeepClone();
             bool interrupted = when["Interrupt"]?.Type != JTokenType.Boolean || (bool)when["Interrupt"];
             before = (JObject)before.DeepClone();
 
@@ -92,7 +100,6 @@ namespace NINA.Plugin.SequencerPlus {
             when.Add("AfterWaitForSafe", after);
             if (expanded != null) when.Add("IsExpanded", expanded);
             when.Add("Parent", parent);
-            if (runner != null) when.Add("TriggerRunner", runner);
 
             Logger.Info($"When Becomes Unsafe in '{sourcePath}' is now NINA's Trigger On Unsafe, as SAFE is not used: {items.Count} instruction(s) before waiting until safe, {afterItems.Count} after"
                 + (interrupted ? "" : "; it did not interrupt, Trigger On Unsafe always does"));
