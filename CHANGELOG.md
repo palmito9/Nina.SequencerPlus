@@ -1,5 +1,13 @@
 ﻿# Sequencer+ — Changelog
 
+## 4.0.0.2 — 2026-12-17
+
+**Bug fixes**
+
+- Fixed: N.I.N.A. crashed when a Trigger On Unsafe that Sequencer+ 4 had made from a Sequencer+ 3 When Becomes Unsafe fired, if the Sequencer+ 3 sequence had been saved after its When Becomes Unsafe had fired at least once. The crash came before any of its instructions ran, so nothing was parked or closed (GitHub issue #8). Such sequences now open correctly.
+
+---
+
 ## 4.0.0.1 — 2026-12-09
 
 **New**
